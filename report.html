@@ -79,6 +79,24 @@
     .role-tab.judge.active { background: #16a34a; }
     .role-tab.record.active { background: #d97706; }
 
+    /* 排序選單 */
+    .sort-select {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+      transition: .15s;
+    }
+    .sort-select:hover, .sort-select:focus {
+      border-color: #2563eb;
+      background: #fff;
+    }
+
     /* 圖例與按鈕 */
     .legend {
       display: flex;
@@ -88,6 +106,23 @@
       font-size: 12px;
       font-weight: 700;
     }
+    .legend-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .legend-pill.ok { background: #16a34a; }
+    .legend-pill.late { background: #f59e0b; }
+    .legend-pill.no { background: #dc2626; }
+    .legend-pill.sub { background: #2563eb; }
+    .legend-pill.empty { background: #e2e8f0; color: #64748b; }
+
     .btn {
       padding: 6px 12px;
       border: none;
@@ -206,58 +241,56 @@
       font-size: 12px;
       font-weight: 700;
       color: #64748b;
-      shrink: 0;
+      flex-shrink: 0;
     }
     .days {
       display: flex;
       flex-wrap: wrap;
-      gap: 4px;
+      align-items: center;
+      gap: 5px;
     }
 
-    /* 日期方塊狀態 */
-    .day {
-      width: 24px;
-      height: 24px;
-      line-height: 24px;
-      font-size: 12px;
-      text-align: center;
-      border-radius: 8px;
-      padding: 0 6px;
-      min-width: 24px;
+    /* 日期方塊狀態（強制覆蓋 common.css 的 .empty 樣式，確保所有格子尺寸一致） */
+    .days .day {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 24px !important;
+      height: 24px !important;
+      min-width: 24px !important;
+      min-height: 24px !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      line-height: 1 !important;
+      font-size: 11px !important;
+      text-align: center !important;
+      border-radius: 7px !important;
       cursor: pointer;
       font-weight: 700;
+      box-sizing: border-box !important;
       transition: .15s;
     }
-    .day:hover { transform: translateY(-1px); }
-    .day.ok { background: #16a34a; color: #fff; }
-    .day.late { background: #f59e0b; color: #fff; }
-    .day.no { background: #dc2626; color: #fff; }
-    .day.sub { background: #2563eb; color: #fff; }
-    .day.future { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
-    .day.future-sub { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
-    .day.empty { background: #f1f5f9; color: #94a3b8; }
+    .days .day:hover { transform: translateY(-1px); }
+    .days .day.ok { background: #16a34a !important; color: #fff !important; }
+    .days .day.late { background: #f59e0b !important; color: #fff !important; }
+    .days .day.no { background: #dc2626 !important; color: #fff !important; }
+    .days .day.sub { background: #2563eb !important; color: #fff !important; }
+    .days .day.future { background: #dcfce7 !important; color: #166534 !important; border: 1px solid #86efac !important; }
+    .days .day.future-sub { background: #dbeafe !important; color: #1e40af !important; border: 1px solid #93c5fd !important; }
+    .days .day.empty { background: #e2e8f0 !important; color: #64748b !important; border: none !important; }
 
-    @media (min-width: 900px) {
-      .day {
-        width: 22px;
-        height: 22px;
-        line-height: 22px;
-        font-size: 11px;
-        min-width: 22px;
-      }
-    }
     @media (max-width: 600px) {
       .user-name { font-size: 17px; }
-      .day {
-        width: 28px;
-        height: 28px;
-        line-height: 28px;
-        font-size: 13px;
-        min-width: 28px;
+      .days .day {
+        width: 28px !important;
+        height: 28px !important;
+        min-width: 28px !important;
+        min-height: 28px !important;
+        font-size: 12px !important;
       }
     }
 
-    .empty { text-align: center; color: #94a3b8; padding: 40px; font-weight: 700; }
+    .empty-box { text-align: center; color: #94a3b8; padding: 40px; font-weight: 700; }
 
     /* 彈窗樣式 */
     .modal {
@@ -392,7 +425,7 @@
             </button>
           </div>
 
-          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pt-4">
+          <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 pt-4">
             <div class="flex flex-wrap items-center gap-3">
               <div class="view-tabs">
                 <button class="view-tab active" id="btnSummary" onclick="switchView('summary')">年度總表</button>
@@ -400,17 +433,27 @@
               </div>
 
               <div class="legend">
-                <span class="day ok">完成</span>
-                <span class="day late">遲到</span>
-                <span class="day no">缺席</span>
-                <span class="day sub">支援</span>
+                <span class="legend-pill ok">完成</span>
+                <span class="legend-pill late">遲到</span>
+                <span class="legend-pill no">缺席</span>
+                <span class="legend-pill sub">支援</span>
+                <span class="legend-pill empty">未報名</span>
               </div>
             </div>
 
-            <div class="role-tabs">
-              <button id="roleAll" class="role-tab all active" onclick="switchRoleTab('all')">全部</button>
-              <button id="roleJudge" class="role-tab judge" onclick="switchRoleTab('judge')">裁判</button>
-              <button id="roleRecord" class="role-tab record" onclick="switchRoleTab('record')">紀錄</button>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <select id="sortSelect" class="sort-select" onchange="setSort(this.value)" title="排序方式">
+                <option value="score">排序：年度出勤（高→低）</option>
+                <option value="career">排序：生涯出勤（高→低）</option>
+                <option value="quality">排序：缺席次數（低→高）</option>
+                <option value="name">排序：姓名筆畫</option>
+              </select>
+
+              <div class="role-tabs">
+                <button id="roleAll" class="role-tab all active" onclick="switchRoleTab('all')">全部</button>
+                <button id="roleJudge" class="role-tab judge" onclick="switchRoleTab('judge')">裁判</button>
+                <button id="roleRecord" class="role-tab record" onclick="switchRoleTab('record')">紀錄</button>
+              </div>
             </div>
           </div>
         </div>
@@ -499,7 +542,7 @@
   function loadReport() {
     const area = document.getElementById('reportArea');
     if (!lastData) {
-      area.innerHTML = `<div class="panel"><div class="empty">⏳ 資料載入中...</div></div>`;
+      area.innerHTML = `<div class="panel"><div class="empty-box">⏳ 資料載入中...</div></div>`;
     }
 
     requestApi({
@@ -507,7 +550,7 @@
       month: currentMonth
     }, res => {
       if (!res || res.result !== 'ok') {
-        area.innerHTML = `<div class="panel"><div class="empty">❌ 讀取報表失敗</div></div>`;
+        area.innerHTML = `<div class="panel"><div class="empty-box">❌ 讀取報表失敗</div></div>`;
         return;
       }
 
@@ -519,13 +562,30 @@
     });
   }
 
+  function setSort(mode) {
+    currentSort = mode;
+    render(lastData, lastGameDays);
+  }
+
   function sortUsers(list) {
     const arr = [...list];
     if (currentSort === 'score') {
-      return arr.sort((a, b) => (b.summary?.yearAttendance || 0) - (a.summary?.yearAttendance || 0));
+      return arr.sort((a, b) =>
+        (b.summary?.yearAttendance || 0) - (a.summary?.yearAttendance || 0) ||
+        (b.summary?.careerAttendance || 0) - (a.summary?.careerAttendance || 0)
+      );
+    }
+    if (currentSort === 'career') {
+      return arr.sort((a, b) =>
+        (b.summary?.careerAttendance || 0) - (a.summary?.careerAttendance || 0) ||
+        (b.summary?.yearAttendance || 0) - (a.summary?.yearAttendance || 0)
+      );
     }
     if (currentSort === 'quality') {
-      return arr.sort((a, b) => (a.summary?.no_show || 0) - (b.summary?.no_show || 0));
+      return arr.sort((a, b) =>
+        (a.summary?.no_show || 0) - (b.summary?.no_show || 0) ||
+        (b.summary?.yearAttendance || 0) - (a.summary?.yearAttendance || 0)
+      );
     }
     return arr.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'zh-Hant'));
   }
@@ -559,7 +619,7 @@
     const area = document.getElementById('reportArea');
 
     if (!gameDays || gameDays.length === 0) {
-      area.innerHTML = `<div class="panel"><div class="empty">⚠️ 沒有比賽資料</div></div>`;
+      area.innerHTML = `<div class="panel"><div class="empty-box">⚠️ 沒有比賽資料</div></div>`;
       return;
     }
 
@@ -570,15 +630,19 @@
       monthMap[m].push(fullDate);
     });
 
-    let users = filterUsersByRole(Object.values(data));
+    // 只列出有執勤過的名單
+    let users = Object.values(data).filter(u => (u.summary?.careerAttendance || 0) > 0);
+    users = filterUsersByRole(users);
     users = sortUsers(users);
 
     if (!users.length) {
-      area.innerHTML = `<div class="panel"><div class="empty">目前此分類沒有出勤資料</div></div>`;
+      area.innerHTML = `<div class="panel"><div class="empty-box">目前此分類沒有出勤資料</div></div>`;
       return;
     }
 
-    let html = '';
+    let html = `
+      <div class="report-note">📌 只列出有執勤過的名單</div>
+    `;
 
     users.forEach(u => {
       const roleStats = u.roleStats || {};
@@ -787,7 +851,7 @@
 
     let html = `
       <div class="panel">
-        <div class="report-note">📌 僅顯示有出勤紀錄之人員</div>
+        <div class="report-note">📌 只列出有執勤過的名單</div>
         <div class="overflow-x-auto">
           <table class="summary-table">
             <thead>
@@ -806,7 +870,7 @@
     `;
 
     if (!users.length) {
-      html += `<tr><td colspan="8" class="empty">目前沒有符合條件的出勤紀錄</td></tr>`;
+      html += `<tr><td colspan="8" class="empty-box">目前沒有符合條件的出勤紀錄</td></tr>`;
     } else {
       users.forEach(u => {
         const s = u.summary || {};
