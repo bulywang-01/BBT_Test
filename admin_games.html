@@ -33,7 +33,40 @@
       border:1px solid #e2e8f0;
     }
     
-    .filter-bar{ display:flex; flex-wrap:wrap; gap:16px; align-items:center; }
+    .filter-bar{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px 18px;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .filter-range-group{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px 14px;
+      align-items:center;
+    }
+    .filter-item{
+      display:inline-flex;
+      align-items:center;
+      gap:5px;
+      font-size:13px;
+      font-weight:700;
+      color:#1e293b;
+      cursor:pointer;
+      white-space:nowrap;
+      user-select:none;
+    }
+    .filter-item input[type="radio"],
+    .filter-item input[type="checkbox"]{
+      width:15px;
+      height:15px;
+      margin:0;
+      padding:0;
+      flex:0 0 auto;
+      accent-color:#2563eb;
+      cursor:pointer;
+    }
     
     table{ width:100%; border-collapse:collapse; font-size:14px; }
     th, td{ border:1px solid #e0e0e0; padding:6px 8px; text-align:center; }
@@ -150,7 +183,7 @@
       background: #f8fafc;
     }
     
-    .page-header{ display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+    .page-header{ display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
     .page-title{ font-size:24px; font-weight:900; color:#0f172a; }
     .page-subtitle{ font-size:13px; margin-top:4px; color:#64748b; }
 
@@ -168,10 +201,40 @@
     .mobile-game-actions button{ height:36px; border:none; border-radius:8px; background:#f1f5f9; font-weight:700; }
     .mobile-game-close{ margin-top:10px; color:#94a3b8; font-weight:700; font-size:13px; text-align:center; }
 
-    .mobile-kpi-bar{ display:flex; justify-content:space-around; align-items:center; padding:12px; margin-bottom:16px; background:#fff; border-radius:14px; border:1px solid #e2e8f0; }
-    .mobile-kpi-bar div{ text-align:center; }
-    .mobile-kpi-bar span{ display:block; font-size:12px; color:#64748b; font-weight:700; }
-    .mobile-kpi-bar b{ font-size:20px; font-weight:900; color:#0f172a; }
+    .mobile-kpi-bar{
+      display:grid;
+      grid-template-columns:repeat(4, minmax(0, 1fr));
+      gap:4px;
+      padding:10px 8px;
+      margin-bottom:12px;
+      background:#fff;
+      border-radius:14px;
+      border:1px solid #e2e8f0;
+      box-shadow:0 2px 8px rgba(15,23,42,.04);
+    }
+    .mobile-kpi-bar > div{
+      text-align:center;
+      min-width:0;
+      padding:2px 4px;
+      border-right:1px solid #f1f5f9;
+    }
+    .mobile-kpi-bar > div:last-child{ border-right:none; }
+    .mobile-kpi-bar span{
+      display:block;
+      font-size:11px;
+      color:#64748b;
+      font-weight:700;
+      white-space:nowrap;
+    }
+    .mobile-kpi-bar b{
+      display:block;
+      margin-top:2px;
+      font-size:18px;
+      line-height:1.15;
+      font-weight:900;
+      color:#0f172a;
+      white-space:nowrap;
+    }
 
     #importPreview{ max-height:300px; overflow:auto; border-radius:10px; }
 
@@ -184,9 +247,24 @@
     @media(max-width:768px){
       .game-kpi-grid{ grid-template-columns:repeat(2,1fr); }
       .game-kpi-value{ font-size:26px; }
-      .main{ padding:12px; }
+      .main{ padding:10px 12px; }
+      .page-header{ margin-bottom:10px; }
+      .page-title{ font-size:20px; }
+      .page-subtitle{ font-size:12px; margin-top:2px; }
+      .panel{ padding:12px; border-radius:14px; margin-bottom:12px; }
+      .filter-bar{ gap:8px 10px; }
+      .filter-range-group{ gap:6px 10px; }
+      .filter-item{ font-size:12.5px; gap:4px; }
+      .tournament-title{ padding:11px 14px; font-size:15px; border-radius:12px; }
       .desktop-table{ display:none; }
       .mobile-game-list{ display:block; }
+    }
+
+    @media(max-width:380px){
+      .mobile-kpi-bar{ padding:8px 4px; gap:2px; }
+      .mobile-kpi-bar span{ font-size:10px; }
+      .mobile-kpi-bar b{ font-size:16px; }
+      .filter-item{ font-size:12px; }
     }
   </style>
 </head>
@@ -294,17 +372,23 @@
         <!-- Filter Panel -->
         <div class="panel">
           <div class="filter-bar">
-            <label class="font-bold text-sm cursor-pointer flex items-center gap-1.5">
-              <input type="radio" id="rangeAll" name="range" value="all" checked> 全部賽事
-            </label>
-            <label class="font-bold text-sm cursor-pointer flex items-center gap-1.5">
-              <input type="radio" id="rangeWeek" name="range" value="week"> 本週場次
-            </label>
-            <label class="font-bold text-sm cursor-pointer flex items-center gap-1.5">
-              <input type="radio" id="rangeMonth" name="range" value="month"> 本月場次
-            </label>
-            <label class="font-bold text-sm cursor-pointer flex items-center gap-1.5 ml-auto">
-              <input type="checkbox" id="showExpired"> 顯示已完成賽事
+            <div class="filter-range-group">
+              <label class="filter-item">
+                <input type="radio" id="rangeAll" name="range" value="all" checked>
+                <span>全部賽事</span>
+              </label>
+              <label class="filter-item">
+                <input type="radio" id="rangeWeek" name="range" value="week">
+                <span>本週場次</span>
+              </label>
+              <label class="filter-item">
+                <input type="radio" id="rangeMonth" name="range" value="month">
+                <span>本月場次</span>
+              </label>
+            </div>
+            <label class="filter-item">
+              <input type="checkbox" id="showExpired">
+              <span>顯示已完成賽事</span>
             </label>
           </div>
         </div>
@@ -830,7 +914,6 @@
 
     let html = '';
     Object.keys(groups).sort((a, b) => a.localeCompare(b, 'zh-Hant')).forEach(tournament => {
-      // 依日期分組（保持已排好的早到晚順序）
       const dateGroups = [];
       const dateMap = {};
       groups[tournament].forEach(g => {
@@ -965,7 +1048,7 @@
     box.className = 'panel';
 
     box.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
         <b style="font-size:16px; color:#0f172a;">➕ 新增賽事場次</b>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button onclick="addRow()" style="background:#2563eb; color:#fff; border:none; border-radius:8px; font-weight:700; padding:6px 12px;">＋新增列</button>
