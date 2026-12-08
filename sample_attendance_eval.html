@@ -286,19 +286,37 @@
       gap: 14px;
     }
     .drawer h2 { margin: 0; font-size: 18px; font-weight: 900; }
-    .grade-compare-box {
+    .grade-summary-card {
       background: #f8fafc;
       border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 12.5px;
+      border-radius: 12px;
+      padding: 12px 14px;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
+      flex-direction: column;
       gap: 8px;
-      flex-wrap: wrap;
     }
-    .grade-compare-box b { color: #0f172a; }
+    .grade-summary-role {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .grade-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      font-size: 12.5px;
+    }
+    .grade-summary-item span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .grade-summary-item b {
+      color: #0f172a;
+      font-weight: 900;
+    }
     .form-group label {
       display: flex;
       justify-content: space-between;
@@ -424,19 +442,20 @@
   <!-- 考核與升／降級抽屜 -->
   <div id="drawerBackdrop" class="drawer-backdrop" onclick="if(event.target===this) closeEvalModal()">
     <div class="drawer">
-      <div>
-        <h2 id="drawerTitle">人員考核與等級判定</h2>
-        <div id="drawerSub" class="sub-stat"></div>
-      </div>
+      <h2 id="drawerTitle">人員考核與等級判定</h2>
 
-      <div class="grade-compare-box">
-        <div><span>系統自動等級：</span><b id="cmpSysGrade">-</b></div>
-        <div><span>此次指定結果：</span><b id="cmpTargetGrade">-</b></div>
-      </div>
-
-      <div class="form-group">
-        <label>選擇考核對象</label>
-        <select id="fTargetMember" onchange="onTargetMemberChange()"></select>
+      <div class="grade-summary-card">
+        <div id="summaryRoleLine" class="grade-summary-role">-</div>
+        <div class="grade-summary-grid">
+          <div class="grade-summary-item">
+            <span>系統自動等級</span>
+            <b id="cmpSysGrade">-</b>
+          </div>
+          <div class="grade-summary-item">
+            <span>此次指定結果</span>
+            <b id="cmpTargetGrade">-</b>
+          </div>
+        </div>
       </div>
 
       <div class="form-group">
@@ -561,6 +580,10 @@
     let editingId = null;
     let userEditedNote = false;
 
+    function getCurrentMember() {
+      return sampleMembers.find(x => Number(x.id) === Number(editingId)) || null;
+    }
+
     function generatePresetNote(role, suitability, adj) {
       const isScorer = role === 'SCORER';
       const domainNoun = isScorer ? '紀錄精準度與臨場應變' : '執法節奏與臨場抗壓';
@@ -589,8 +612,12 @@
       return `${suitPhrase}。`;
     }
 
-    function updateGradeCompare(member, adj) {
-      const sysText = member ? member.sysLevel : '-';
+    function updateGradeSummary(member, adj) {
+      document.getElementById('summaryRoleLine').textContent = member
+        ? `身分：${member.roleLabel}（${member.number}）`
+        : '-';
+      document.getElementById('cmpSysGrade').textContent = member ? member.sysLevel : '-';
+
       let targetText = '維持系統現級';
       if (adj.startsWith('升級為 ') || adj.startsWith('降級為 ')) {
         const grade = adj.slice(-1);
@@ -598,18 +625,16 @@
       } else if (member) {
         targetText = `維持現級（${member.sysGrade} 級）`;
       }
-      document.getElementById('cmpSysGrade').textContent = sysText;
       document.getElementById('cmpTargetGrade').textContent = targetText;
     }
 
     function onCriteriaChange() {
-      const id = Number(document.getElementById('fTargetMember').value);
-      const m = sampleMembers.find(x => Number(x.id) === id);
+      const m = getCurrentMember();
       const role = m ? m.role : 'UMPIRE';
       const suitability = document.getElementById('fSuitability').value;
       const adj = document.getElementById('fAdj').value;
 
-      updateGradeCompare(m, adj);
+      updateGradeSummary(m, adj);
 
       if (!userEditedNote) {
         document.getElementById('fNote').value = generatePresetNote(role, suitability, adj);
@@ -618,8 +643,7 @@
 
     function resetPresetNote() {
       userEditedNote = false;
-      const id = Number(document.getElementById('fTargetMember').value);
-      const m = sampleMembers.find(x => Number(x.id) === id);
+      const m = getCurrentMember();
       const role = m ? m.role : 'UMPIRE';
       const suitability = document.getElementById('fSuitability').value;
       const adj = document.getElementById('fAdj').value;
@@ -707,37 +731,19 @@
       `).join('');
     }
 
-    function populateMemberSelect(selectedId) {
+    function openEvalModal(id) {
       const scoped = getScopedMembers();
-      const sel = document.getElementById('fTargetMember');
-      sel.innerHTML = scoped.map(m => `
-        <option value="${m.id}" ${Number(m.id) === Number(selectedId) ? 'selected' : ''}>
-          ${m.name}（${m.number}・${m.roleLabel}）
-        </option>
-      `).join('');
-    }
-
-    function onTargetMemberChange() {
-      const id = Number(document.getElementById('fTargetMember').value);
-      const m = sampleMembers.find(x => Number(x.id) === id);
-      if (!m) return;
+      if (!scoped.length) return;
+      const m = scoped.find(x => Number(x.id) === Number(id)) || scoped[0];
       editingId = m.id;
       userEditedNote = false;
-      document.getElementById('drawerTitle').textContent = `考核與判定：${m.name}（${m.number}）`;
-      document.getElementById('drawerSub').textContent = `${m.roleLabel}｜目前${m.sysLevel}`;
+
+      document.getElementById('drawerTitle').textContent = `考核與判定：${m.name}`;
       document.getElementById('fAssessor').value = m.assessor || (m.role === 'SCORER' ? '紀錄長' : '裁判長');
       document.getElementById('fSuitability').value = m.suitability;
       document.getElementById('fAdj').value = m.adj;
       document.getElementById('fNote').value = m.note || generatePresetNote(m.role, m.suitability, m.adj);
-      updateGradeCompare(m, m.adj);
-    }
-
-    function openEvalModal(id) {
-      const scoped = getScopedMembers();
-      if (!scoped.length) return;
-      const target = scoped.find(x => Number(x.id) === Number(id)) || scoped[0];
-      populateMemberSelect(target.id);
-      onTargetMemberChange();
+      updateGradeSummary(m, m.adj);
       document.getElementById('drawerBackdrop').classList.add('open');
     }
 
@@ -746,8 +752,7 @@
     }
 
     function saveEval() {
-      const id = Number(document.getElementById('fTargetMember').value);
-      const m = sampleMembers.find(x => Number(x.id) === id);
+      const m = getCurrentMember();
       if (m) {
         m.assessor = document.getElementById('fAssessor').value;
         m.suitability = document.getElementById('fSuitability').value;
