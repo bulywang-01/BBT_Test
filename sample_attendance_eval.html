@@ -407,7 +407,7 @@
         • 級別順序：金 ＞ 銀 ＞ 銅 ＞ 實習<br/>
         • 金為最高級別，無「降級為金」<br/>
         • 無等級一律稱「實習」，可升級為銅<br/>
-        • 管理員：全員｜裁判長：裁判｜紀錄長：紀錄
+        • 儲存升／降級後立即更新目前級別
       </div>
     </aside>
 
@@ -462,7 +462,7 @@
             <thead>
               <tr>
                 <th>人員</th>
-                <th>系統自動等級</th>
+                <th>目前等級（自動算分）</th>
                 <th>出勤紀錄</th>
                 <th>上課紀錄</th>
                 <th>盃賽強度經歷</th>
@@ -485,7 +485,7 @@
 
       <div class="member-profile-card">
         <div id="profileRoleNumber" class="member-profile-row">身分：裁判員（背號 #18）</div>
-        <div id="profileSysGrade" class="member-profile-row">系統自動等級：銀級（自動算分 84）</div>
+        <div id="profileSysGrade" class="member-profile-row">目前等級：銀級（自動算分 84）</div>
         <div id="profileTargetGrade" class="member-profile-row">此次指定結果：維持現有銀級</div>
       </div>
 
@@ -587,7 +587,6 @@
   </div>
 
   <script>
-    // 級別權重：金 > 銀 > 銅 > 實習（無等級一律稱「實習」）
     const GRADE_RANK = { '金': 3, '銀': 2, '銅': 1, '實習': 0 };
 
     function formatGradeLabel(grade) {
@@ -598,6 +597,17 @@
       return grade === '實習' ? '維持實習' : `維持現有${grade}級`;
     }
 
+    function formatLevelDisplay(grade, score) {
+      const base = grade === '實習' ? '實習' : `${grade}級`;
+      return score != null ? `${base}（自動算分 ${score}）` : base;
+    }
+
+    function resolveNewGrade(currentGrade, adj) {
+      if (!adj || isKeepAction(adj)) return currentGrade;
+      const target = adj.replace(/^(升級為 |降級為 )/, '').trim();
+      return GRADE_RANK[target] !== undefined ? target : currentGrade;
+    }
+
     const sampleMembers = [
       {
         id: 1,
@@ -606,6 +616,7 @@
         name: '林志豪',
         number: '#18',
         sysGrade: '銀',
+        sysScore: 84,
         sysLevel: '銀級（自動算分 84）',
         attendance: '出勤 28 場（準時 27 / 異動 1）',
         course: '裁判講習 4 堂 / 規則測驗通過',
@@ -622,6 +633,7 @@
         name: '陳冠宇',
         number: '#07',
         sysGrade: '銀',
+        sysScore: 89,
         sysLevel: '銀級（自動算分 89）',
         attendance: '出勤 46 場（準時 46 / 異動 0）',
         course: '裁判講習 6 堂 / 進階研習完訓',
@@ -638,6 +650,7 @@
         name: '張雅婷',
         number: 'R03',
         sysGrade: '銀',
+        sysScore: 88,
         sysLevel: '銀級（自動算分 88）',
         attendance: '出勤 31 場（準時 30 / 異動 1）',
         course: '棒球紀錄 5 堂 / 紀錄實作通過',
@@ -654,6 +667,7 @@
         name: '黃柏翰',
         number: 'R11',
         sysGrade: '銅',
+        sysScore: 76,
         sysLevel: '銅級（自動算分 76）',
         attendance: '出勤 12 場（準時 10 / 異動 2）',
         course: '棒球紀錄 2 堂 / 1 堂待補',
@@ -670,6 +684,7 @@
         name: '周宇軒',
         number: '#29',
         sysGrade: '實習',
+        sysScore: null,
         sysLevel: '實習（新進未定級）',
         attendance: '出勤 6 場（準時 6 / 異動 0）',
         course: '新進裁判講習 2 堂 / 測驗通過',
@@ -720,11 +735,7 @@
       selectEl.innerHTML = html;
 
       const allValid = [keepVal, ...upOptions, ...downOptions];
-      if (selectedAdj && allValid.includes(selectedAdj)) {
-        selectEl.value = selectedAdj;
-      } else {
-        selectEl.value = keepVal;
-      }
+      selectEl.value = (selectedAdj && allValid.includes(selectedAdj)) ? selectedAdj : keepVal;
     }
 
     function generatePresetNote(role, suitability, adj, grade) {
@@ -763,8 +774,8 @@
         ? `身分：${member.roleLabel}（背號 ${member.number}）`
         : '身分：-';
       document.getElementById('profileSysGrade').textContent = member
-        ? `系統自動等級：${member.sysLevel}`
-        : '系統自動等級：-';
+        ? `目前等級：${member.sysLevel}`
+        : '目前等級：-';
 
       let targetText = '維持現有級別';
       if (adj.startsWith('升級為 ') || adj.startsWith('降級為 ')) {
@@ -912,9 +923,13 @@
     function saveEval() {
       const m = getCurrentMember();
       if (m) {
+        const nextAdj = document.getElementById('fAdj').value;
+        const nextGrade = resolveNewGrade(m.sysGrade, nextAdj);
         m.assessor = document.getElementById('fAssessor').value;
         m.suitability = document.getElementById('fSuitability').value;
-        m.adj = document.getElementById('fAdj').value;
+        m.adj = nextAdj;
+        m.sysGrade = nextGrade;
+        m.sysLevel = formatLevelDisplay(nextGrade, m.sysScore);
         m.note = document.getElementById('fNote').value.trim();
       }
       closeEvalModal();
@@ -983,6 +998,9 @@
           m.adj = formatKeepLabel(m.sysGrade);
         } else if (adjVal !== '__KEEP__') {
           m.adj = adjVal;
+          const nextGrade = resolveNewGrade(m.sysGrade, m.adj);
+          m.sysGrade = nextGrade;
+          m.sysLevel = formatLevelDisplay(nextGrade, m.sysScore);
         }
         m.assessor = m.role === 'SCORER' ? '紀錄長' : '裁判長';
         m.note = customNote || generatePresetNote(m.role, m.suitability, m.adj, m.sysGrade);
