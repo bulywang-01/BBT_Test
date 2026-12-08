@@ -403,11 +403,11 @@
         <a class="nav-item active" href="#eval">人員考核與適性</a>
       </div>
       <div style="font-size:11.5px; color:#94a3b8; line-height:1.6; padding:10px; background:#1e293b; border-radius:10px;">
-        <b>權限與判定原則：</b><br/>
-        • 管理員：顯示全部（裁判＋紀錄）<br/>
-        • 裁判長：僅顯示裁判員<br/>
-        • 紀錄長：僅顯示紀錄員<br/>
-        • 單人判定或批次審核皆可指定 A/B/C
+        <b>級別與判定原則：</b><br/>
+        • 級別順序：金 ＞ 銀 ＞ 銅 ＞ 實習<br/>
+        • 金為最高級別，無「降級為金」<br/>
+        • 無等級一律稱「實習」，可升級為銅<br/>
+        • 管理員：全員｜裁判長：裁判｜紀錄長：紀錄
       </div>
     </aside>
 
@@ -446,13 +446,13 @@
         </select>
         <select id="filterAdj" onchange="applyFilters()">
           <option value="">升／降級判定：全部</option>
-          <option value="升級為 A">升級為 A</option>
-          <option value="升級為 B">升級為 B</option>
-          <option value="升級為 C">升級為 C</option>
-          <option value="降級為 C">降級為 C</option>
-          <option value="降級為 B">降級為 B</option>
-          <option value="降級為 A">降級為 A</option>
-          <option value="維持現級">維持現級</option>
+          <option value="升級為 金">升級為 金</option>
+          <option value="升級為 銀">升級為 銀</option>
+          <option value="升級為 銅">升級為 銅</option>
+          <option value="降級為 銀">降級為 銀</option>
+          <option value="降級為 銅">降級為 銅</option>
+          <option value="降級為實習">降級為實習</option>
+          <option value="維持現有級別">維持現有級別</option>
         </select>
       </div>
 
@@ -485,8 +485,8 @@
 
       <div class="member-profile-card">
         <div id="profileRoleNumber" class="member-profile-row">身分：裁判員（背號 #18）</div>
-        <div id="profileSysGrade" class="member-profile-row">系統自動等級：B級（自動算分 84）</div>
-        <div id="profileTargetGrade" class="member-profile-row">此次指定結果：維持現級（B 級）</div>
+        <div id="profileSysGrade" class="member-profile-row">系統自動等級：銀級（自動算分 84）</div>
+        <div id="profileTargetGrade" class="member-profile-row">此次指定結果：維持現有銀級</div>
       </div>
 
       <div class="form-group">
@@ -507,22 +507,8 @@
       </div>
 
       <div class="form-group">
-        <label for="fAdj">手動給予升／降級（指定 A / B / C）</label>
-        <select id="fAdj" onchange="onCriteriaChange()">
-          <optgroup label="維持">
-            <option value="維持現級">維持現級</option>
-          </optgroup>
-          <optgroup label="手動升級">
-            <option value="升級為 A">升級為 A</option>
-            <option value="升級為 B">升級為 B</option>
-            <option value="升級為 C">升級為 C</option>
-          </optgroup>
-          <optgroup label="手動降級">
-            <option value="降級為 C">降級為 C</option>
-            <option value="降級為 B">降級為 B</option>
-            <option value="降級為 A">降級為 A</option>
-          </optgroup>
-        </select>
+        <label for="fAdj">手動給予升／降級（金 ＞ 銀 ＞ 銅 ＞ 實習）</label>
+        <select id="fAdj" onchange="onCriteriaChange()"></select>
       </div>
 
       <div class="form-group">
@@ -553,7 +539,7 @@
       <div class="form-group">
         <div class="form-group-header">
           <label>勾選要批次審核的人員</label>
-          <div style="display:flex; gap:6px; shrink:0;">
+          <div style="display:flex; gap:6px;">
             <button type="button" class="btn sm" onclick="setAllBatchChecks(true)">全選</button>
             <button type="button" class="btn sm" onclick="setAllBatchChecks(false)">全不選</button>
           </div>
@@ -572,22 +558,22 @@
       </div>
 
       <div class="form-group">
-        <label for="bAdj">批次設定升／降級（指定 A / B / C）</label>
+        <label for="bAdj">批次設定升／降級（金 ＞ 銀 ＞ 銅 ＞ 實習）</label>
         <select id="bAdj">
           <option value="__KEEP__">（不變更既有升／降級）</option>
-          <option value="維持現級">維持現級</option>
-          <option value="升級為 A">升級為 A</option>
-          <option value="升級為 B">升級為 B</option>
-          <option value="升級為 C">升級為 C</option>
-          <option value="降級為 C">降級為 C</option>
-          <option value="降級為 B">降級為 B</option>
-          <option value="降級為 A">降級為 A</option>
+          <option value="__KEEP_GRADE__">維持現有級別（依每人現有級別）</option>
+          <option value="升級為 金">升級為 金</option>
+          <option value="升級為 銀">升級為 銀</option>
+          <option value="升級為 銅">升級為 銅</option>
+          <option value="降級為 銀">降級為 銀</option>
+          <option value="降級為 銅">降級為 銅</option>
+          <option value="降級為實習">降級為實習</option>
         </select>
       </div>
 
       <div class="form-group">
         <div class="form-group-header">
-          <label for="bNote">批次評語（選填；留空則依每人身分與設定套用預設句）</label>
+          <label for="bNote">批次評語（選填；留空則依每人身分與設定自動套用預設句）</label>
           <button type="button" class="btn sm" onclick="fillBatchPresetNote()">套用預設句</button>
         </div>
         <textarea id="bNote" rows="3" placeholder="留空時將依每位人員的身分（裁判／紀錄）與設定自動產生預設評語..."></textarea>
@@ -601,6 +587,17 @@
   </div>
 
   <script>
+    // 級別權重：金 > 銀 > 銅 > 實習（無等級一律稱「實習」）
+    const GRADE_RANK = { '金': 3, '銀': 2, '銅': 1, '實習': 0 };
+
+    function formatGradeLabel(grade) {
+      return grade === '實習' ? '實習' : `${grade}級`;
+    }
+
+    function formatKeepLabel(grade) {
+      return grade === '實習' ? '維持實習' : `維持現有${grade}級`;
+    }
+
     const sampleMembers = [
       {
         id: 1,
@@ -608,13 +605,13 @@
         roleLabel: '裁判員',
         name: '林志豪',
         number: '#18',
-        sysGrade: 'B',
-        sysLevel: 'B級（自動算分 84）',
+        sysGrade: '銀',
+        sysLevel: '銀級（自動算分 84）',
         attendance: '出勤 28 場（準時 27 / 異動 1）',
         course: '裁判講習 4 堂 / 規則測驗通過',
         cupExp: '高強度盃賽 2 場｜例行賽 26 場',
         suitability: '練場磨練中',
-        adj: '維持現級',
+        adj: '維持現有銀級',
         assessor: '裁判長',
         note: '場數夠但高強度盃賽判決經驗少，建議先安排中低強度賽事練場。'
       },
@@ -624,15 +621,15 @@
         roleLabel: '裁判員',
         name: '陳冠宇',
         number: '#07',
-        sysGrade: 'B',
-        sysLevel: 'B級（自動算分 89）',
+        sysGrade: '銀',
+        sysLevel: '銀級（自動算分 89）',
         attendance: '出勤 46 場（準時 46 / 異動 0）',
         course: '裁判講習 6 堂 / 進階研習完訓',
         cupExp: '高強度盃賽 14 場｜決賽 5 場',
         suitability: '高強度盃賽可排',
-        adj: '升級為 A',
+        adj: '升級為 金',
         assessor: '裁判長',
-        note: '好壞球判決與壘包站位抗壓穩定，手動核定升級為 A。'
+        note: '好壞球判決與壘包站位抗壓穩定，手動核定升級為金。'
       },
       {
         id: 3,
@@ -640,15 +637,15 @@
         roleLabel: '紀錄員',
         name: '張雅婷',
         number: 'R03',
-        sysGrade: 'B',
-        sysLevel: 'B級（自動算分 88）',
+        sysGrade: '銀',
+        sysLevel: '銀級（自動算分 88）',
         attendance: '出勤 31 場（準時 30 / 異動 1）',
         course: '棒球紀錄 5 堂 / 紀錄實作通過',
         cupExp: '高強度盃賽 8 場｜例行賽 23 場',
         suitability: '高強度盃賽可排',
-        adj: '升級為 A',
+        adj: '升級為 金',
         assessor: '紀錄長',
-        note: '守備失誤與投手自責分認定精準，可扛高強度盃賽，手動核定升級為 A。'
+        note: '守備失誤與投手自責分認定精準，可扛高強度盃賽，手動核定升級為金。'
       },
       {
         id: 4,
@@ -656,15 +653,31 @@
         roleLabel: '紀錄員',
         name: '黃柏翰',
         number: 'R11',
-        sysGrade: 'B',
-        sysLevel: 'B級（自動算分 76）',
+        sysGrade: '銅',
+        sysLevel: '銅級（自動算分 76）',
         attendance: '出勤 12 場（準時 10 / 異動 2）',
         course: '棒球紀錄 2 堂 / 1 堂待補',
         cupExp: '高強度盃賽 0 場｜例行賽 12 場',
         suitability: '一般賽事穩定',
-        adj: '降級為 C',
+        adj: '降級為實習',
         assessor: '紀錄長',
-        note: '近期出勤異動較多且缺一堂紀錄課程，手動調整降級為 C。'
+        note: '近期出勤異動較多且缺一堂紀錄課程，手動調整為實習。'
+      },
+      {
+        id: 5,
+        role: 'UMPIRE',
+        roleLabel: '裁判員',
+        name: '周宇軒',
+        number: '#29',
+        sysGrade: '實習',
+        sysLevel: '實習（新進未定級）',
+        attendance: '出勤 6 場（準時 6 / 異動 0）',
+        course: '新進裁判講習 2 堂 / 測驗通過',
+        cupExp: '高強度盃賽 0 場｜例行賽 6 場',
+        suitability: '練場磨練中',
+        adj: '升級為 銅',
+        assessor: '裁判長',
+        note: '實習期間場次與講習皆達標，核定升級為銅級。'
       }
     ];
 
@@ -676,7 +689,45 @@
       return sampleMembers.find(x => Number(x.id) === Number(editingId)) || null;
     }
 
-    function generatePresetNote(role, suitability, adj) {
+    function isKeepAction(adj) {
+      return !adj || adj.startsWith('維持');
+    }
+
+    function buildAdjOptionsForMember(member, selectedAdj) {
+      const grade = member ? member.sysGrade : '銀';
+      const rank = GRADE_RANK[grade] ?? 2;
+      const keepVal = formatKeepLabel(grade);
+
+      const upOptions = [];
+      if (rank < 3) upOptions.push('升級為 金');
+      if (rank < 2) upOptions.push('升級為 銀');
+      if (rank < 1) upOptions.push('升級為 銅');
+
+      const downOptions = [];
+      if (rank > 2) downOptions.push('降級為 銀');
+      if (rank > 1) downOptions.push('降級為 銅');
+      if (rank > 0) downOptions.push('降級為實習');
+
+      let html = `<optgroup label="維持"><option value="${keepVal}">${keepVal}</option></optgroup>`;
+      if (upOptions.length) {
+        html += `<optgroup label="手動升級">${upOptions.map(o => `<option value="${o}">${o}</option>`).join('')}</optgroup>`;
+      }
+      if (downOptions.length) {
+        html += `<optgroup label="手動降級">${downOptions.map(o => `<option value="${o}">${o}</option>`).join('')}</optgroup>`;
+      }
+
+      const selectEl = document.getElementById('fAdj');
+      selectEl.innerHTML = html;
+
+      const allValid = [keepVal, ...upOptions, ...downOptions];
+      if (selectedAdj && allValid.includes(selectedAdj)) {
+        selectEl.value = selectedAdj;
+      } else {
+        selectEl.value = keepVal;
+      }
+    }
+
+    function generatePresetNote(role, suitability, adj, grade) {
       const isScorer = role === 'SCORER';
       const domainFocus = isScorer ? '紀錄精準度與臨場應變' : '判決節奏與臨場抗壓';
       const practiceAction = isScorer ? '累積實戰紀錄經驗' : '累積實戰判決與站位輪轉經驗';
@@ -690,16 +741,19 @@
         suitPhrase = `目前一般賽事表現穩定，可依盃賽強度與場次需求妥善排班`;
       }
 
-      if (adj === '維持現級') {
-        return `${suitPhrase}，本次維持現級。`;
+      if (isKeepAction(adj)) {
+        const keepDesc = grade === '實習' ? '本次維持實習' : `本次維持現有${grade}級`;
+        return `${suitPhrase}，${keepDesc}。`;
       }
       if (adj.startsWith('升級為 ')) {
-        const targetGrade = adj.replace('升級為 ', '');
-        return `${suitPhrase}，經考核核定升級為 ${targetGrade} 級。`;
+        const target = adj.replace('升級為 ', '').trim();
+        const targetText = target === '實習' ? '實習' : `${target}級`;
+        return `${suitPhrase}，經考核核定升級為${targetText}。`;
       }
       if (adj.startsWith('降級為 ')) {
-        const targetGrade = adj.replace('降級為 ', '');
-        return `${suitPhrase}，經考核調整降級為 ${targetGrade} 級，後續持續觀察。`;
+        const target = adj.replace('降級為 ', '').trim();
+        const targetText = target === '實習' ? '實習' : `${target}級`;
+        return `${suitPhrase}，經考核調整為${targetText}，後續持續觀察。`;
       }
       return `${suitPhrase}。`;
     }
@@ -712,12 +766,12 @@
         ? `系統自動等級：${member.sysLevel}`
         : '系統自動等級：-';
 
-      let targetText = '維持現級';
+      let targetText = '維持現有級別';
       if (adj.startsWith('升級為 ') || adj.startsWith('降級為 ')) {
-        const grade = adj.slice(-1);
-        targetText = `${adj}（指定 ${grade} 級）`;
+        const rawTarget = adj.replace(/^(升級為 |降級為 )/, '').trim();
+        targetText = `${adj}（指定${formatGradeLabel(rawTarget)}）`;
       } else if (member) {
-        targetText = `維持現級（${member.sysGrade} 級）`;
+        targetText = formatKeepLabel(member.sysGrade);
       }
       document.getElementById('profileTargetGrade').textContent = `此次指定結果：${targetText}`;
     }
@@ -725,13 +779,14 @@
     function onCriteriaChange() {
       const m = getCurrentMember();
       const role = m ? m.role : 'UMPIRE';
+      const grade = m ? m.sysGrade : '銀';
       const suitability = document.getElementById('fSuitability').value;
       const adj = document.getElementById('fAdj').value;
 
       updateMemberProfileCard(m, adj);
 
       if (!userEditedNote) {
-        document.getElementById('fNote').value = generatePresetNote(role, suitability, adj);
+        document.getElementById('fNote').value = generatePresetNote(role, suitability, adj, grade);
       }
     }
 
@@ -739,9 +794,10 @@
       userEditedNote = false;
       const m = getCurrentMember();
       const role = m ? m.role : 'UMPIRE';
+      const grade = m ? m.sysGrade : '銀';
       const suitability = document.getElementById('fSuitability').value;
       const adj = document.getElementById('fAdj').value;
-      document.getElementById('fNote').value = generatePresetNote(role, suitability, adj);
+      document.getElementById('fNote').value = generatePresetNote(role, suitability, adj, grade);
     }
 
     function getAllowedRoleFilter() {
@@ -794,7 +850,13 @@
       const list = getScopedMembers().filter(m => {
         if (q && !(`${m.name}${m.number}`.toLowerCase().includes(q))) return false;
         if (suit && m.suitability !== suit) return false;
-        if (adj && m.adj !== adj) return false;
+        if (adj) {
+          if (adj === '維持現有級別') {
+            if (!isKeepAction(m.adj)) return false;
+          } else if (m.adj !== adj) {
+            return false;
+          }
+        }
         return true;
       });
       currentFilteredList = list;
@@ -802,7 +864,7 @@
       document.getElementById('kpiTotal').textContent = list.length;
       document.getElementById('kpiHigh').textContent = list.filter(x => x.suitability === '高強度盃賽可排').length;
       document.getElementById('kpiTrain').textContent = list.filter(x => x.suitability === '練場磨練中').length;
-      document.getElementById('kpiAdj').textContent = list.filter(x => x.adj !== '維持現級').length;
+      document.getElementById('kpiAdj').textContent = list.filter(x => !isKeepAction(x.adj)).length;
 
       document.getElementById('evalTbody').innerHTML = list.map(m => `
         <tr>
@@ -836,9 +898,10 @@
       document.getElementById('drawerTitle').textContent = `考核與判定：${m.name}`;
       document.getElementById('fAssessor').value = m.assessor || (m.role === 'SCORER' ? '紀錄長' : '裁判長');
       document.getElementById('fSuitability').value = m.suitability;
-      document.getElementById('fAdj').value = m.adj;
-      document.getElementById('fNote').value = m.note || generatePresetNote(m.role, m.suitability, m.adj);
-      updateMemberProfileCard(m, m.adj);
+      buildAdjOptionsForMember(m, m.adj);
+      const currentAdj = document.getElementById('fAdj').value;
+      document.getElementById('fNote').value = m.note || generatePresetNote(m.role, m.suitability, currentAdj, m.sysGrade);
+      updateMemberProfileCard(m, currentAdj);
       document.getElementById('drawerBackdrop').classList.add('open');
     }
 
@@ -869,7 +932,7 @@
       document.getElementById('batchCheckList').innerHTML = candidates.map(m => `
         <label class="batch-check-item">
           <input type="checkbox" class="batch-member-cb" value="${m.id}" checked onchange="updateBatchSelectedCount()" />
-          <span class="batch-check-text">${m.name}（${m.number}・${m.roleLabel}）— ${m.suitability} / ${m.adj}</span>
+          <span class="batch-check-text">${m.name}（${m.number}・${m.roleLabel}・${formatGradeLabel(m.sysGrade)}）— ${m.suitability} / ${m.adj}</span>
         </label>
       `).join('');
 
@@ -898,8 +961,8 @@
       const suitVal = document.getElementById('bSuitability').value;
       const adjVal = document.getElementById('bAdj').value;
       const suit = suitVal === '__KEEP__' ? '一般賽事穩定' : suitVal;
-      const adj = adjVal === '__KEEP__' ? '維持現級' : adjVal;
-      document.getElementById('bNote').value = generatePresetNote('UMPIRE', suit, adj);
+      const adj = (adjVal === '__KEEP__' || adjVal === '__KEEP_GRADE__') ? '維持現有銀級' : adjVal;
+      document.getElementById('bNote').value = generatePresetNote('UMPIRE', suit, adj, '銀');
     }
 
     function saveBatchEval() {
@@ -916,9 +979,13 @@
         const m = sampleMembers.find(x => Number(x.id) === id);
         if (!m) return;
         if (suitVal !== '__KEEP__') m.suitability = suitVal;
-        if (adjVal !== '__KEEP__') m.adj = adjVal;
+        if (adjVal === '__KEEP_GRADE__') {
+          m.adj = formatKeepLabel(m.sysGrade);
+        } else if (adjVal !== '__KEEP__') {
+          m.adj = adjVal;
+        }
         m.assessor = m.role === 'SCORER' ? '紀錄長' : '裁判長';
-        m.note = customNote || generatePresetNote(m.role, m.suitability, m.adj);
+        m.note = customNote || generatePresetNote(m.role, m.suitability, m.adj, m.sysGrade);
       });
 
       closeBatchModal();
