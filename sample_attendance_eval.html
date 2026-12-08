@@ -286,37 +286,24 @@
       gap: 14px;
     }
     .drawer h2 { margin: 0; font-size: 18px; font-weight: 900; }
-    .grade-summary-card {
+
+    /* 統一受評核人員基本資料字體大小與顏色 */
+    .member-profile-card {
       background: #f8fafc;
       border: 1px solid var(--line);
       border-radius: 12px;
       padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
     }
-    .grade-summary-role {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--muted);
+    .member-profile-row {
+      line-height: 1.5;
     }
-    .grade-summary-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      font-size: 12.5px;
-    }
-    .grade-summary-item span {
-      display: block;
-      font-size: 11.5px;
-      color: var(--muted);
-      font-weight: 700;
-      margin-bottom: 2px;
-    }
-    .grade-summary-item b {
-      color: #0f172a;
-      font-weight: 900;
-    }
+
     .form-group label {
       display: flex;
       justify-content: space-between;
@@ -356,11 +343,11 @@
     <aside class="sidebar">
       <div class="brand">
         BBT 管理中心
-        <small>出勤管理結構範本（Demo）</small>
+        <small>棒球出勤與賽事後端範本</small>
       </div>
       <div>
         <div class="nav-group-title">出勤管理</div>
-        <a class="nav-item" href="#confirm" onclick="alert('範本示意：此處為原本的現場出勤簽到與確認畫面'); return false;">出勤確認</a>
+        <a class="nav-item" href="#confirm" onclick="alert('範本示意：此處為現場出勤簽到與確認畫面'); return false;">出勤確認</a>
         <a class="nav-item active" href="#eval">人員考核與適性</a>
       </div>
       <div style="font-size:11.5px; color:#94a3b8; line-height:1.6; padding:10px; background:#1e293b; border-radius:10px;">
@@ -375,7 +362,7 @@
     <main class="main">
       <div class="topbar">
         <div>
-          <h1>📋 人員考核與適性判定（介面範本）</h1>
+          <h1>⚾ 裁判／紀錄考核與盃賽適性（介面範本）</h1>
           <p id="roleScopeDesc">目前身分：管理員（顯示全部人員）</p>
         </div>
         <div class="toolbar-actions">
@@ -392,18 +379,18 @@
 
       <div class="kpi-row">
         <div class="kpi-card"><span>受評人數</span><b id="kpiTotal">0</b></div>
-        <div class="kpi-card"><span>高強度可排</span><b id="kpiHigh">0</b></div>
-        <div class="kpi-card"><span>練經驗中</span><b id="kpiTrain">0</b></div>
+        <div class="kpi-card"><span>高強度盃賽可排</span><b id="kpiHigh">0</b></div>
+        <div class="kpi-card"><span>練場磨練中</span><b id="kpiTrain">0</b></div>
         <div class="kpi-card"><span>手動升／降級判定</span><b id="kpiAdj">0</b></div>
       </div>
 
       <div class="filter-card">
         <input id="searchName" type="text" placeholder="搜尋姓名或背號..." oninput="applyFilters()" />
         <select id="filterSuitability" onchange="applyFilters()">
-          <option value="">適性定位：全部</option>
-          <option value="高強度可排">高強度可排</option>
-          <option value="一般例行穩定">一般例行穩定</option>
-          <option value="練經驗中">練經驗中</option>
+          <option value="">盃賽強度適性：全部</option>
+          <option value="高強度盃賽可排">高強度盃賽可排</option>
+          <option value="一般賽事穩定">一般賽事穩定</option>
+          <option value="練場磨練中">練場磨練中</option>
         </select>
         <select id="filterAdj" onchange="applyFilters()">
           <option value="">升／降級判定：全部</option>
@@ -427,7 +414,7 @@
                 <th>出勤紀錄</th>
                 <th>上課紀錄</th>
                 <th>盃賽強度經歷</th>
-                <th>適性定位</th>
+                <th>盃賽適性</th>
                 <th>升／降級判定與評語</th>
                 <th class="sticky-action">操作</th>
               </tr>
@@ -442,20 +429,12 @@
   <!-- 考核與升／降級抽屜 -->
   <div id="drawerBackdrop" class="drawer-backdrop" onclick="if(event.target===this) closeEvalModal()">
     <div class="drawer">
-      <h2 id="drawerTitle">人員考核與等級判定</h2>
+      <h2 id="drawerTitle">考核與判定：林志豪</h2>
 
-      <div class="grade-summary-card">
-        <div id="summaryRoleLine" class="grade-summary-role">-</div>
-        <div class="grade-summary-grid">
-          <div class="grade-summary-item">
-            <span>系統自動等級</span>
-            <b id="cmpSysGrade">-</b>
-          </div>
-          <div class="grade-summary-item">
-            <span>此次指定結果</span>
-            <b id="cmpTargetGrade">-</b>
-          </div>
-        </div>
+      <div class="member-profile-card">
+        <div id="profileRoleNumber" class="member-profile-row">身分：裁判員（背號 #18）</div>
+        <div id="profileSysGrade" class="member-profile-row">系統自動等級：B級（自動算分 84）</div>
+        <div id="profileTargetGrade" class="member-profile-row">此次指定結果：維持現級（B 級）</div>
       </div>
 
       <div class="form-group">
@@ -469,9 +448,9 @@
       <div class="form-group">
         <label>盃賽強度適性</label>
         <select id="fSuitability" onchange="onCriteriaChange()">
-          <option value="練經驗中">練經驗中（建議先排一般／練場場次）</option>
-          <option value="一般例行穩定">一般例行穩定（可獨立承擔常規賽事）</option>
-          <option value="高強度可排">高強度可排（可支援關鍵盃賽／高張力賽事）</option>
+          <option value="練場磨練中">練場磨練中（建議先排一般或中低強度場次練場）</option>
+          <option value="一般賽事穩定">一般賽事穩定（可獨立承擔一般例行／盃賽場次）</option>
+          <option value="高強度盃賽可排">高強度盃賽可排（可支援高強度盃賽／關鍵戰役）</option>
         </select>
       </div>
 
@@ -499,7 +478,7 @@
           <span>考核觀察重點／評語（改選單自動帶入，可自行修改）</span>
           <button type="button" class="btn sm" onclick="resetPresetNote()">重設為預設句</button>
         </label>
-        <textarea id="fNote" rows="4" oninput="userEditedNote = true" placeholder="填寫升／降級理由或盃賽強度適性建議..."></textarea>
+        <textarea id="fNote" rows="4" oninput="userEditedNote = true" placeholder="填寫吹判／紀錄觀察重點或升／降級理由..."></textarea>
       </div>
 
       <div class="drawer-footer">
@@ -520,12 +499,12 @@
         sysGrade: 'B',
         sysLevel: 'B級（自動算分 84）',
         attendance: '出勤 28 場（準時 27 / 異動 1）',
-        course: '研習 4 堂 / 測驗通過',
+        course: '裁判講習 4 堂 / 規則測驗通過',
         cupExp: '高強度盃賽 2 場｜例行賽 26 場',
-        suitability: '練經驗中',
+        suitability: '練場磨練中',
         adj: '維持現級',
         assessor: '裁判長',
-        note: '累積場數夠但高強度盃賽經驗少，建議先練中強度賽事。'
+        note: '場數夠但高強度盃賽吹判經驗少，建議先安排中低強度賽事練場。'
       },
       {
         id: 2,
@@ -536,12 +515,12 @@
         sysGrade: 'B',
         sysLevel: 'B級（自動算分 89）',
         attendance: '出勤 46 場（準時 46 / 異動 0）',
-        course: '研習 6 堂 / 進階講習完訓',
+        course: '裁判講習 6 堂 / 進階研習完訓',
         cupExp: '高強度盃賽 14 場｜決賽 5 場',
-        suitability: '高強度可排',
+        suitability: '高強度盃賽可排',
         adj: '升級為 A',
         assessor: '裁判長',
-        note: '臨場抗壓與站位穩定，手動核定升級為 A。'
+        note: '好壞球與壘包站位抗壓穩定，手動核定升級為 A。'
       },
       {
         id: 3,
@@ -552,12 +531,12 @@
         sysGrade: 'B',
         sysLevel: 'B級（自動算分 88）',
         attendance: '出勤 31 場（準時 30 / 異動 1）',
-        course: '紀錄規範 5 堂 / 系統實作通過',
+        course: '棒球紀錄 5 堂 / 紀錄實作通過',
         cupExp: '高強度盃賽 8 場｜例行賽 23 場',
-        suitability: '高強度可排',
+        suitability: '高強度盃賽可排',
         adj: '升級為 A',
         assessor: '紀錄長',
-        note: '紀錄正確率高且能扛高張力盃賽，手動核定升級為 A。'
+        note: '守備失誤與投手自責分認定精準，可扛高強度盃賽，手動核定升級為 A。'
       },
       {
         id: 4,
@@ -568,12 +547,12 @@
         sysGrade: 'B',
         sysLevel: 'B級（自動算分 76）',
         attendance: '出勤 12 場（準時 10 / 異動 2）',
-        course: '紀錄規範 2 堂 / 1 堂待補',
+        course: '棒球紀錄 2 堂 / 1 堂待補',
         cupExp: '高強度盃賽 0 場｜例行賽 12 場',
-        suitability: '一般例行穩定',
+        suitability: '一般賽事穩定',
         adj: '降級為 C',
         assessor: '紀錄長',
-        note: '近期出勤異動較多且缺一堂課程，手動調整降級為 C。'
+        note: '近期出勤異動較多且缺一堂紀錄課程，手動調整降級為 C。'
       }
     ];
 
@@ -586,16 +565,16 @@
 
     function generatePresetNote(role, suitability, adj) {
       const isScorer = role === 'SCORER';
-      const domainNoun = isScorer ? '紀錄精準度與臨場應變' : '執法節奏與臨場抗壓';
-      const fieldAction = isScorer ? '累積實務紀錄經驗' : '累積實戰吹判經驗';
+      const domainFocus = isScorer ? '紀錄精準度與臨場應變' : '吹判節奏與臨場抗壓';
+      const practiceAction = isScorer ? '累積實戰紀錄經驗' : '累積實戰吹判與跑位經驗';
 
       let suitPhrase = '';
-      if (suitability === '高強度可排') {
-        suitPhrase = `目前${domainNoun}已達高強度盃賽需求，可支援關鍵與高張力賽事`;
-      } else if (suitability === '練經驗中') {
-        suitPhrase = `目前仍處於${fieldAction}階段，建議先安排一般或中低強度場次磨練`;
+      if (suitability === '高強度盃賽可排') {
+        suitPhrase = `目前${domainFocus}已達高強度盃賽需求，可支援高強度盃賽與關鍵戰役`;
+      } else if (suitability === '練場磨練中') {
+        suitPhrase = `目前仍在${practiceAction}階段，建議先安排一般或中低強度場次練場`;
       } else {
-        suitPhrase = `目前一般例行賽表現穩定，可依賽事強度與場次需求妥善安排`;
+        suitPhrase = `目前一般賽事表現穩定，可依盃賽強度與場次需求妥善排班`;
       }
 
       if (adj === '維持現級') {
@@ -612,20 +591,22 @@
       return `${suitPhrase}。`;
     }
 
-    function updateGradeSummary(member, adj) {
-      document.getElementById('summaryRoleLine').textContent = member
-        ? `身分：${member.roleLabel}（${member.number}）`
-        : '-';
-      document.getElementById('cmpSysGrade').textContent = member ? member.sysLevel : '-';
+    function updateMemberProfileCard(member, adj) {
+      document.getElementById('profileRoleNumber').textContent = member
+        ? `身分：${member.roleLabel}（背號 ${member.number}）`
+        : '身分：-';
+      document.getElementById('profileSysGrade').textContent = member
+        ? `系統自動等級：${member.sysLevel}`
+        : '系統自動等級：-';
 
-      let targetText = '維持系統現級';
+      let targetText = '維持現級';
       if (adj.startsWith('升級為 ') || adj.startsWith('降級為 ')) {
         const grade = adj.slice(-1);
         targetText = `${adj}（指定 ${grade} 級）`;
       } else if (member) {
         targetText = `維持現級（${member.sysGrade} 級）`;
       }
-      document.getElementById('cmpTargetGrade').textContent = targetText;
+      document.getElementById('profileTargetGrade').textContent = `此次指定結果：${targetText}`;
     }
 
     function onCriteriaChange() {
@@ -634,7 +615,7 @@
       const suitability = document.getElementById('fSuitability').value;
       const adj = document.getElementById('fAdj').value;
 
-      updateGradeSummary(m, adj);
+      updateMemberProfileCard(m, adj);
 
       if (!userEditedNote) {
         document.getElementById('fNote').value = generatePresetNote(role, suitability, adj);
@@ -676,8 +657,8 @@
     }
 
     function badgeSuit(val) {
-      if (val === '高強度可排') return `<span class="badge b-high">${val}</span>`;
-      if (val === '練經驗中') return `<span class="badge b-train">${val}</span>`;
+      if (val === '高強度盃賽可排') return `<span class="badge b-high">${val}</span>`;
+      if (val === '練場磨練中') return `<span class="badge b-train">${val}</span>`;
       return `<span class="badge b-sys">${val}</span>`;
     }
 
@@ -705,8 +686,8 @@
       });
 
       document.getElementById('kpiTotal').textContent = list.length;
-      document.getElementById('kpiHigh').textContent = list.filter(x => x.suitability === '高強度可排').length;
-      document.getElementById('kpiTrain').textContent = list.filter(x => x.suitability === '練經驗中').length;
+      document.getElementById('kpiHigh').textContent = list.filter(x => x.suitability === '高強度盃賽可排').length;
+      document.getElementById('kpiTrain').textContent = list.filter(x => x.suitability === '練場磨練中').length;
       document.getElementById('kpiAdj').textContent = list.filter(x => x.adj !== '維持現級').length;
 
       document.getElementById('evalTbody').innerHTML = list.map(m => `
@@ -743,7 +724,7 @@
       document.getElementById('fSuitability').value = m.suitability;
       document.getElementById('fAdj').value = m.adj;
       document.getElementById('fNote').value = m.note || generatePresetNote(m.role, m.suitability, m.adj);
-      updateGradeSummary(m, m.adj);
+      updateMemberProfileCard(m, m.adj);
       document.getElementById('drawerBackdrop').classList.add('open');
     }
 
