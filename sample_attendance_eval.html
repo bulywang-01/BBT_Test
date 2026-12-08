@@ -370,10 +370,6 @@
       color: #475569;
       font-size: 12px;
     }
-    .ac-warn {
-      color: #b45309;
-      font-weight: 700;
-    }
 
     /* 簡潔對齊：盃賽強度經歷 */
     .cup-list {
@@ -1023,26 +1019,23 @@
     }
 
     function formatAttCourseHtml(member) {
-      const hasPending = String(member.course || '').includes('待補');
-      const attParts = String(member.attendance || '').split('/').map(s => s.trim());
-      const courseParts = String(member.course || '').split('/').map(s => s.trim());
+      const attTotal = member.attendanceTotal ?? 0;
+      const attDone = member.attendanceDone ?? 0;
+      const attLate = member.attendanceLate ?? 0;
+      const courseCount = member.courseCount ?? 0;
 
       return `
         <div class="ac-list">
           <div class="ac-line">
             <span class="ac-label">出勤</span>
             <span>
-              <b>${attParts[0] || member.attendance}</b>
-              ${attParts[1] ? `<span class="ac-detail">（${attParts[1]}）</span>` : ''}
+              <b>${attTotal} 場</b><span class="ac-detail">（完成 ${attDone}・遲到 ${attLate}）</span>
             </span>
           </div>
           <div class="ac-line">
             <span class="ac-label">上課</span>
             <span>
-              <b>${courseParts[0] || member.course}</b>
-              ${courseParts[1]
-                ? `<span class="ac-detail ${hasPending ? 'ac-warn' : ''}">／${courseParts[1]}</span>`
-                : ''}
+              <b>${courseCount} 堂</b>
             </span>
           </div>
         </div>
@@ -1099,8 +1092,10 @@
         number: '#18',
         ctbaGrade: 'B',
         sysGrade: '銀',
-        attendance: '28 場 / 準時 27・異動 1',
-        course: '裁判講習 4 堂 / 規則測驗通過',
+        attendanceTotal: 28,
+        attendanceDone: 27,
+        attendanceLate: 1,
+        courseCount: 4,
         cupExp: {
           major: { regular: 1, post: 0, season: 1, total: 2 },
           minor: { regular: 11, post: 1, season: 12, total: 24 },
@@ -1119,8 +1114,10 @@
         number: '#07',
         ctbaGrade: 'A',
         sysGrade: '銀',
-        attendance: '46 場 / 準時 46・異動 0',
-        course: '裁判講習 6 堂 / 進階研習完訓',
+        attendanceTotal: 46,
+        attendanceDone: 46,
+        attendanceLate: 0,
+        courseCount: 6,
         cupExp: {
           major: { regular: 14, post: 5, season: 19, total: 38 },
           minor: { regular: 18, post: 3, season: 21, total: 42 },
@@ -1139,8 +1136,10 @@
         number: 'R03',
         ctbaGrade: 'B',
         sysGrade: '銀',
-        attendance: '31 場 / 準時 30・異動 1',
-        course: '棒球紀錄 5 堂 / 紀錄實作通過',
+        attendanceTotal: 31,
+        attendanceDone: 30,
+        attendanceLate: 1,
+        courseCount: 5,
         cupExp: {
           major: { regular: 8, post: 2, season: 10, total: 20 },
           minor: { regular: 14, post: 2, season: 16, total: 32 },
@@ -1159,8 +1158,10 @@
         number: 'R11',
         ctbaGrade: '',
         sysGrade: '銅',
-        attendance: '12 場 / 準時 10・異動 2',
-        course: '棒球紀錄 2 堂 / 1 堂待補',
+        attendanceTotal: 12,
+        attendanceDone: 10,
+        attendanceLate: 2,
+        courseCount: 2,
         cupExp: {
           major: { regular: 0, post: 0, season: 0, total: 0 },
           minor: { regular: 4, post: 0, season: 4, total: 8 },
@@ -1179,8 +1180,10 @@
         number: '#29',
         ctbaGrade: 'C',
         sysGrade: '育成',
-        attendance: '6 場 / 準時 6・異動 0',
-        course: '新進裁判講習 2 堂 / 測驗通過',
+        attendanceTotal: 6,
+        attendanceDone: 6,
+        attendanceLate: 0,
+        courseCount: 2,
         cupExp: {
           major: { regular: 0, post: 0, season: 0, total: 0 },
           minor: { regular: 0, post: 0, season: 0, total: 0 },
