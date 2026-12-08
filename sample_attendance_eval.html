@@ -469,7 +469,7 @@
     .drawer-backdrop.open { display: flex; }
     .drawer {
       width: 100%;
-      max-width: 460px;
+      max-width: 500px;
       background: #fff;
       height: 100%;
       padding: 20px;
@@ -502,7 +502,7 @@
       border: 1px solid var(--line);
       border-radius: 10px;
       padding: 8px 10px;
-      max-height: 170px;
+      max-height: 150px;
       overflow-y: auto;
       background: #f8fafc;
       display: flex;
@@ -534,6 +534,54 @@
       min-width: 0;
       word-break: break-word;
     }
+    .batch-individual-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .batch-person-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 11px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .batch-person-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .batch-person-title {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .batch-person-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .batch-person-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .batch-empty-hint {
+      text-align: center;
+      padding: 18px 12px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
     .form-group {
       display: flex;
       flex-direction: column;
@@ -555,8 +603,8 @@
       width: 100%;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 13px;
+      padding: 7px 9px;
+      font-size: 12.5px;
       font-family: inherit;
       background: #fff;
       color: #0f172a;
@@ -605,6 +653,9 @@
         display: flex;
         flex-direction: column;
         gap: 8px;
+      }
+      .batch-person-grid {
+        grid-template-columns: 1fr;
       }
     }
   </style>
@@ -806,19 +857,19 @@
     </div>
   </div>
 
-  <!-- 批次審核抽屜 -->
+  <!-- 批次審核抽屜：勾選人員後，下方逐一擁有獨立的適性、升／降級與評語選項 -->
   <div id="batchBackdrop" class="drawer-backdrop" onclick="if(event.target===this) closeBatchModal()">
     <div class="drawer">
       <h2>☑️ 批次審核</h2>
 
       <div class="member-profile-card">
         <div id="batchScopeInfo" class="member-profile-row">適用範圍：目前篩選清單人員</div>
-        <div id="batchSelectedCount" class="member-profile-row">已勾選：0 人</div>
+        <div id="batchSelectedCount" class="member-profile-row">已勾選：0 人（下方逐人獨立設定，最後一次送出更新）</div>
       </div>
 
       <div class="form-group">
         <div class="form-group-header">
-          <label>勾選要批次審核的人員</label>
+          <label>1. 勾選要處理的人員</label>
           <div style="display:flex; gap:6px;">
             <button type="button" class="btn sm" onclick="setAllBatchChecks(true)">全選</button>
             <button type="button" class="btn sm" onclick="setAllBatchChecks(false)">全不選</button>
@@ -828,40 +879,13 @@
       </div>
 
       <div class="form-group">
-        <label for="bSuitability">批次設定盃賽強度適性</label>
-        <select id="bSuitability">
-          <option value="__KEEP__">（不變更既有適性）</option>
-          <option value="練場磨練中">練場磨練中</option>
-          <option value="一般賽事穩定">一般賽事穩定</option>
-          <option value="高強度盃賽可排">高強度盃賽可排</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label for="bAdj">批次設定升／降級（金 ＞ 銀 ＞ 銅 ＞ 育成・立即生效）</label>
-        <select id="bAdj">
-          <option value="__KEEP__">（不變更既有升／降級）</option>
-          <option value="__KEEP_GRADE__">維持現有級別（依每人現有級別）</option>
-          <option value="升級為 金">升級為 金</option>
-          <option value="升級為 銀">升級為 銀</option>
-          <option value="升級為 銅">升級為 銅</option>
-          <option value="降級為 銀">降級為 銀</option>
-          <option value="降級為 銅">降級為 銅</option>
-          <option value="降級為 育成">降級為 育成</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <div class="form-group-header">
-          <label for="bNote">批次評語（選填；留空則依每人身分與設定自動套用預設句）</label>
-          <button type="button" class="btn sm" onclick="fillBatchPresetNote()">套用預設句</button>
-        </div>
-        <textarea id="bNote" rows="3" placeholder="留空時將依每位人員的身分（裁判／紀錄）與設定自動產生預設評語..."></textarea>
+        <label>2. 已勾選人員各自獨立設定（適性／升、降級／評語）</label>
+        <div id="batchIndividualList" class="batch-individual-list"></div>
       </div>
 
       <div class="drawer-footer">
         <button class="btn" onclick="closeBatchModal()">取消</button>
-        <button class="btn primary" onclick="saveBatchEval()">套用批次審核（立即生效）</button>
+        <button class="btn primary" onclick="saveBatchEval()">送出更新（立即生效）</button>
       </div>
     </div>
   </div>
@@ -1037,6 +1061,7 @@
     let editingId = null;
     let userEditedNote = false;
     let currentFilteredList = [];
+    let batchDraftMap = {};
 
     function getCurrentMember() {
       return sampleMembers.find(x => Number(x.id) === Number(editingId)) || null;
@@ -1046,8 +1071,7 @@
       return !adj || adj.startsWith('維持');
     }
 
-    function buildAdjOptionsForMember(member, selectedAdj) {
-      const grade = member ? member.sysGrade : '銀';
+    function getAdjOptionsHtmlForGrade(grade, selectedAdj) {
       const rank = GRADE_RANK[grade] ?? 2;
       const keepVal = formatKeepLabel(grade);
 
@@ -1061,19 +1085,26 @@
       if (rank > 1) downOptions.push('降級為 銅');
       if (rank > 0) downOptions.push('降級為 育成');
 
-      let html = `<optgroup label="維持"><option value="${keepVal}">${keepVal}</option></optgroup>`;
+      const allValid = [keepVal, ...upOptions, ...downOptions];
+      const finalValue = (selectedAdj && allValid.includes(selectedAdj)) ? selectedAdj : keepVal;
+
+      let html = `<optgroup label="維持"><option value="${keepVal}" ${finalValue === keepVal ? 'selected' : ''}>${keepVal}</option></optgroup>`;
       if (upOptions.length) {
-        html += `<optgroup label="手動升級">${upOptions.map(o => `<option value="${o}">${o}</option>`).join('')}</optgroup>`;
+        html += `<optgroup label="手動升級">${upOptions.map(o => `<option value="${o}" ${finalValue === o ? 'selected' : ''}>${o}</option>`).join('')}</optgroup>`;
       }
       if (downOptions.length) {
-        html += `<optgroup label="手動降級">${downOptions.map(o => `<option value="${o}">${o}</option>`).join('')}</optgroup>`;
+        html += `<optgroup label="手動降級">${downOptions.map(o => `<option value="${o}" ${finalValue === o ? 'selected' : ''}>${o}</option>`).join('')}</optgroup>`;
       }
 
-      const selectEl = document.getElementById('fAdj');
-      selectEl.innerHTML = html;
+      return { html, value: finalValue };
+    }
 
-      const allValid = [keepVal, ...upOptions, ...downOptions];
-      selectEl.value = (selectedAdj && allValid.includes(selectedAdj)) ? selectedAdj : keepVal;
+    function buildAdjOptionsForMember(member, selectedAdj) {
+      const grade = member ? member.sysGrade : '銀';
+      const selectEl = document.getElementById('fAdj');
+      const built = getAdjOptionsHtmlForGrade(grade, selectedAdj);
+      selectEl.innerHTML = built.html;
+      selectEl.value = built.value;
     }
 
     function generatePresetNote(role, suitability, adj, grade) {
@@ -1332,9 +1363,24 @@
       applyFilters();
     }
 
+    function ensureBatchDraft(member) {
+      if (!batchDraftMap[member.id]) {
+        const built = getAdjOptionsHtmlForGrade(member.sysGrade, member.adj);
+        batchDraftMap[member.id] = {
+          suitability: member.suitability,
+          adj: built.value,
+          note: member.note || generatePresetNote(member.role, member.suitability, built.value, member.sysGrade),
+          customNote: false
+        };
+      }
+      return batchDraftMap[member.id];
+    }
+
     function openBatchModal() {
       const candidates = currentFilteredList.length ? currentFilteredList : getScopedMembers();
       const roleFilter = getAllowedRoleFilter();
+      batchDraftMap = {};
+
       document.getElementById('batchScopeInfo').textContent =
         roleFilter === 'UMPIRE' ? '適用範圍：裁判員（目前篩選清單）' :
         roleFilter === 'SCORER' ? '適用範圍：紀錄員（目前篩選清單）' :
@@ -1342,15 +1388,12 @@
 
       document.getElementById('batchCheckList').innerHTML = candidates.map(m => `
         <label class="batch-check-item">
-          <input type="checkbox" class="batch-member-cb" value="${m.id}" checked onchange="updateBatchSelectedCount()" />
-          <span class="batch-check-text">${m.name}（${m.number}・${m.roleLabel}・${formatCombinedGrade(m)}）— ${m.suitability} / ${m.adj}</span>
+          <input type="checkbox" class="batch-member-cb" value="${m.id}" checked onchange="onBatchCheckToggle()" />
+          <span class="batch-check-text">${m.name}（${m.number}・${m.roleLabel}・${formatCombinedGrade(m)}）</span>
         </label>
       `).join('');
 
-      document.getElementById('bSuitability').value = '__KEEP__';
-      document.getElementById('bAdj').value = '__KEEP__';
-      document.getElementById('bNote').value = '';
-      updateBatchSelectedCount();
+      renderBatchIndividualCards();
       document.getElementById('batchBackdrop').classList.add('open');
     }
 
@@ -1358,46 +1401,127 @@
       document.getElementById('batchBackdrop').classList.remove('open');
     }
 
+    function getCheckedBatchMembers() {
+      const checkedIds = Array.from(document.querySelectorAll('.batch-member-cb:checked')).map(cb => Number(cb.value));
+      return checkedIds
+        .map(id => sampleMembers.find(m => Number(m.id) === id))
+        .filter(Boolean);
+    }
+
+    function onBatchCheckToggle() {
+      renderBatchIndividualCards();
+    }
+
     function setAllBatchChecks(checked) {
       document.querySelectorAll('.batch-member-cb').forEach(cb => { cb.checked = checked; });
-      updateBatchSelectedCount();
+      renderBatchIndividualCards();
     }
 
-    function updateBatchSelectedCount() {
-      const count = document.querySelectorAll('.batch-member-cb:checked').length;
-      document.getElementById('batchSelectedCount').textContent = `已勾選：${count} 人`;
+    function renderBatchIndividualCards() {
+      const checkedMembers = getCheckedBatchMembers();
+      document.getElementById('batchSelectedCount').textContent =
+        `已勾選：${checkedMembers.length} 人（下方逐人獨立設定，最後一次送出更新）`;
+
+      const container = document.getElementById('batchIndividualList');
+      if (!checkedMembers.length) {
+        container.innerHTML = `<div class="batch-empty-hint">尚未勾選人員，請先在上方勾選要處理的成員。</div>`;
+        return;
+      }
+
+      container.innerHTML = checkedMembers.map(m => {
+        const draft = ensureBatchDraft(m);
+        const adjBuilt = getAdjOptionsHtmlForGrade(m.sysGrade, draft.adj);
+        draft.adj = adjBuilt.value;
+
+        return `
+          <div class="batch-person-card" data-member-id="${m.id}">
+            <div class="batch-person-head">
+              <div>
+                <span class="batch-person-title">${m.name}</span>
+                <span class="batch-person-meta">${m.number}・${m.roleLabel}・${formatCombinedGrade(m)}</span>
+              </div>
+              <button type="button" class="btn sm" onclick="resetBatchPersonPreset(${m.id})">重設預設句</button>
+            </div>
+            <div class="batch-person-grid">
+              <div class="form-group">
+                <label for="bSuit_${m.id}">盃賽適性</label>
+                <select id="bSuit_${m.id}" onchange="onBatchPersonChange(${m.id})">
+                  <option value="練場磨練中" ${draft.suitability === '練場磨練中' ? 'selected' : ''}>練場磨練中</option>
+                  <option value="一般賽事穩定" ${draft.suitability === '一般賽事穩定' ? 'selected' : ''}>一般賽事穩定</option>
+                  <option value="高強度盃賽可排" ${draft.suitability === '高強度盃賽可排' ? 'selected' : ''}>高強度盃賽可排</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="bAdj_${m.id}">升／降級判定</label>
+                <select id="bAdj_${m.id}" onchange="onBatchPersonChange(${m.id})">${adjBuilt.html}</select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="bNote_${m.id}">考核評語</label>
+              <textarea id="bNote_${m.id}" rows="2" oninput="onBatchPersonNoteInput(${m.id})" placeholder="填寫該員觀察重點或評語...">${draft.note}</textarea>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
-    function fillBatchPresetNote() {
-      const suitVal = document.getElementById('bSuitability').value;
-      const adjVal = document.getElementById('bAdj').value;
-      const suit = suitVal === '__KEEP__' ? '一般賽事穩定' : suitVal;
-      const adj = (adjVal === '__KEEP__' || adjVal === '__KEEP_GRADE__') ? '維持現有銀級' : adjVal;
-      document.getElementById('bNote').value = generatePresetNote('UMPIRE', suit, adj, '銀');
+    function onBatchPersonChange(id) {
+      const m = sampleMembers.find(x => Number(x.id) === Number(id));
+      if (!m) return;
+      const draft = ensureBatchDraft(m);
+      const suitEl = document.getElementById(`bSuit_${id}`);
+      const adjEl = document.getElementById(`bAdj_${id}`);
+      const noteEl = document.getElementById(`bNote_${id}`);
+
+      draft.suitability = suitEl.value;
+      draft.adj = adjEl.value;
+
+      if (!draft.customNote) {
+        draft.note = generatePresetNote(m.role, draft.suitability, draft.adj, m.sysGrade);
+        noteEl.value = draft.note;
+      }
+    }
+
+    function onBatchPersonNoteInput(id) {
+      const m = sampleMembers.find(x => Number(x.id) === Number(id));
+      if (!m) return;
+      const draft = ensureBatchDraft(m);
+      draft.customNote = true;
+      draft.note = document.getElementById(`bNote_${id}`).value;
+    }
+
+    function resetBatchPersonPreset(id) {
+      const m = sampleMembers.find(x => Number(x.id) === Number(id));
+      if (!m) return;
+      const draft = ensureBatchDraft(m);
+      draft.customNote = false;
+      draft.note = generatePresetNote(m.role, draft.suitability, draft.adj, m.sysGrade);
+      const noteEl = document.getElementById(`bNote_${id}`);
+      if (noteEl) noteEl.value = draft.note;
     }
 
     function saveBatchEval() {
-      const ids = Array.from(document.querySelectorAll('.batch-member-cb:checked')).map(cb => Number(cb.value));
-      if (!ids.length) {
+      const checkedMembers = getCheckedBatchMembers();
+      if (!checkedMembers.length) {
         alert('請至少勾選一位人員');
         return;
       }
-      const suitVal = document.getElementById('bSuitability').value;
-      const adjVal = document.getElementById('bAdj').value;
-      const customNote = document.getElementById('bNote').value.trim();
 
-      ids.forEach(id => {
-        const m = sampleMembers.find(x => Number(x.id) === id);
-        if (!m) return;
-        if (suitVal !== '__KEEP__') m.suitability = suitVal;
-        if (adjVal === '__KEEP_GRADE__') {
-          m.adj = formatKeepLabel(m.sysGrade);
-        } else if (adjVal !== '__KEEP__') {
-          m.adj = adjVal;
-          m.sysGrade = resolveNewGrade(m.sysGrade, m.adj);
-        }
+      checkedMembers.forEach(m => {
+        const draft = ensureBatchDraft(m);
+        const suitEl = document.getElementById(`bSuit_${m.id}`);
+        const adjEl = document.getElementById(`bAdj_${m.id}`);
+        const noteEl = document.getElementById(`bNote_${m.id}`);
+
+        const nextSuit = suitEl ? suitEl.value : draft.suitability;
+        const nextAdj = adjEl ? adjEl.value : draft.adj;
+        const nextNote = noteEl ? noteEl.value.trim() : draft.note.trim();
+
+        m.suitability = nextSuit;
+        m.adj = nextAdj;
+        m.sysGrade = resolveNewGrade(m.sysGrade, nextAdj);
         m.assessor = m.role === 'SCORER' ? '紀錄長' : '裁判長';
-        m.note = customNote || generatePresetNote(m.role, m.suitability, m.adj, m.sysGrade);
+        m.note = nextNote || generatePresetNote(m.role, m.suitability, m.adj, m.sysGrade);
       });
 
       closeBatchModal();
