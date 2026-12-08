@@ -22,39 +22,39 @@
       --down-bg: #fee2e2;
       --down-ink: #991b1b;
 
-      /* 聯盟等級配色 */
+      /* 最佳化聯盟等級配色（金 > 銀 > 銅 > 育成） */
       --lg-gold-bg: #fef3c7;
       --lg-gold-ink: #92400e;
-      --lg-gold-bd: #fcd34d;
+      --lg-gold-bd: #f59e0b;
 
-      --lg-silver-bg: #e0e7ff;
-      --lg-silver-ink: #1e40af;
-      --lg-silver-bd: #a5b4fc;
+      --lg-silver-bg: #e2e8f0;
+      --lg-silver-ink: #1e293b;
+      --lg-silver-bd: #94a3b8;
 
       --lg-bronze-bg: #ffedd5;
       --lg-bronze-ink: #9a3412;
-      --lg-bronze-bd: #fdba74;
+      --lg-bronze-bd: #fb923c;
 
       --lg-dev-bg: #f1f5f9;
-      --lg-dev-ink: #475569;
+      --lg-dev-ink: #64748b;
       --lg-dev-bd: #cbd5e1;
 
-      /* 棒協等級配色 */
+      /* 最佳化棒協等級配色（A / B / C / 無，避免與聯盟撞色） */
       --ctba-a-bg: #d1fae5;
       --ctba-a-ink: #065f46;
-      --ctba-a-bd: #6ee7b7;
+      --ctba-a-bd: #34d399;
 
       --ctba-b-bg: #e0f2fe;
       --ctba-b-ink: #075985;
-      --ctba-b-bd: #7dd3fc;
+      --ctba-b-bd: #38bdf8;
 
-      --ctba-c-bg: #ede9fe;
-      --ctba-c-ink: #5b21b6;
-      --ctba-c-bd: #c4b5fd;
+      --ctba-c-bg: #f3e8ff;
+      --ctba-c-ink: #6b21a8;
+      --ctba-c-bd: #c084fc;
 
       --ctba-none-bg: #f8fafc;
       --ctba-none-ink: #94a3b8;
-      --ctba-none-bd: #e2e8f0;
+      --ctba-none-bd: #cbd5e1;
     }
     * { box-sizing: border-box; }
     body {
@@ -325,12 +325,27 @@
       background: #f8fbff;
     }
 
+    /* 桌機雙列徽章：大小與寬度一致 */
     .grade-stack {
       display: inline-flex;
       flex-direction: column;
-      align-items: flex-start;
-      gap: 4px;
+      align-items: stretch;
+      gap: 5px;
+      min-width: 86px;
     }
+    .grade-stack .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 24px;
+      padding: 0 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
     .att-course-stack {
       display: flex;
       flex-direction: column;
@@ -360,11 +375,15 @@
       font-weight: 800;
     }
     .badge {
-      display: inline-block;
-      padding: 3px 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 24px;
+      padding: 0 9px;
       border-radius: 999px;
       font-size: 11.5px;
       font-weight: 800;
+      line-height: 1;
       white-space: nowrap;
       border: 1px solid transparent;
     }
@@ -401,7 +420,7 @@
       max-width: 300px;
     }
 
-    /* 手機版卡片清單：3 格配置（左 2 格上下堆疊，右 1 大格） */
+    /* 手機版卡片清單：3 格配置（左 2 格上下等高，右 1 大格） */
     .mobile-card-list {
       display: none;
     }
@@ -436,8 +455,8 @@
     }
     .m-grid-3 {
       display: grid;
-      grid-template-columns: 112px minmax(0, 1fr);
-      grid-template-rows: auto auto;
+      grid-template-columns: 108px minmax(0, 1fr);
+      grid-template-rows: 34px 34px;
       gap: 6px;
       align-items: stretch;
     }
@@ -445,10 +464,12 @@
       background: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: 8px;
-      padding: 6px 9px;
+      padding: 0 9px;
+      height: 34px;
       display: flex;
       align-items: center;
-      font-size: 13px;
+      justify-content: center;
+      font-size: 12.5px;
       font-weight: 900;
       color: var(--ink);
       white-space: nowrap;
@@ -475,13 +496,20 @@
       background: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: 8px;
-      padding: 8px 10px;
+      padding: 6px 10px;
       display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: flex-start;
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      align-items: center;
+      align-content: center;
       gap: 6px;
       min-width: 0;
+    }
+    .m-box-right .badge {
+      height: 24px;
+      padding: 0 9px;
+      font-size: 11.5px;
     }
     .m-card-stats {
       background: #f8fafc;
