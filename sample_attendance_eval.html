@@ -554,7 +554,7 @@
             <thead>
               <tr>
                 <th>人員</th>
-                <th>目前等級（自動算分）</th>
+                <th>目前等級</th>
                 <th>出勤紀錄</th>
                 <th>上課紀錄</th>
                 <th>盃賽強度經歷</th>
@@ -579,7 +579,7 @@
 
       <div class="member-profile-card">
         <div id="profileRoleNumber" class="member-profile-row">身分：裁判員（背號 #18）</div>
-        <div id="profileSysGrade" class="member-profile-row">目前等級：銀級（自動算分 84）</div>
+        <div id="profileSysGrade" class="member-profile-row">目前等級：銀級</div>
         <div id="profileTargetGrade" class="member-profile-row">此次指定結果：維持現有銀級</div>
       </div>
 
@@ -691,11 +691,6 @@
       return grade === '育成' ? '維持育成' : `維持現有${grade}級`;
     }
 
-    function formatLevelDisplay(grade, score) {
-      const base = grade === '育成' ? '育成' : `${grade}級`;
-      return score != null ? `${base}（自動算分 ${score}）` : `${base}（育成階段）`;
-    }
-
     function parseTargetGrade(adj) {
       if (!adj || isKeepAction(adj)) return null;
       const target = adj.replace(/^(升級為|降級為)\s*/, '').trim();
@@ -715,8 +710,7 @@
         name: '林志豪',
         number: '#18',
         sysGrade: '銀',
-        sysScore: 84,
-        sysLevel: '銀級（自動算分 84）',
+        sysLevel: '銀級',
         attendance: '出勤 28 場（準時 27 / 異動 1）',
         course: '裁判講習 4 堂 / 規則測驗通過',
         cupExp: '高強度盃賽 2 場｜例行賽 26 場',
@@ -732,8 +726,7 @@
         name: '陳冠宇',
         number: '#07',
         sysGrade: '銀',
-        sysScore: 89,
-        sysLevel: '銀級（自動算分 89）',
+        sysLevel: '銀級',
         attendance: '出勤 46 場（準時 46 / 異動 0）',
         course: '裁判講習 6 堂 / 進階研習完訓',
         cupExp: '高強度盃賽 14 場｜決賽 5 場',
@@ -749,8 +742,7 @@
         name: '張雅婷',
         number: 'R03',
         sysGrade: '銀',
-        sysScore: 88,
-        sysLevel: '銀級（自動算分 88）',
+        sysLevel: '銀級',
         attendance: '出勤 31 場（準時 30 / 異動 1）',
         course: '棒球紀錄 5 堂 / 紀錄實作通過',
         cupExp: '高強度盃賽 8 場｜例行賽 23 場',
@@ -766,8 +758,7 @@
         name: '黃柏翰',
         number: 'R11',
         sysGrade: '銅',
-        sysScore: 76,
-        sysLevel: '銅級（自動算分 76）',
+        sysLevel: '銅級',
         attendance: '出勤 12 場（準時 10 / 異動 2）',
         course: '棒球紀錄 2 堂 / 1 堂待補',
         cupExp: '高強度盃賽 0 場｜例行賽 12 場',
@@ -783,8 +774,7 @@
         name: '周宇軒',
         number: '#29',
         sysGrade: '育成',
-        sysScore: null,
-        sysLevel: '育成（育成階段）',
+        sysLevel: '育成',
         attendance: '出勤 6 場（準時 6 / 異動 0）',
         course: '新進裁判講習 2 堂 / 測驗通過',
         cupExp: '高強度盃賽 0 場｜例行賽 6 場',
@@ -1053,7 +1043,7 @@
         m.suitability = document.getElementById('fSuitability').value;
         m.adj = nextAdj;
         m.sysGrade = nextGrade;
-        m.sysLevel = formatLevelDisplay(nextGrade, m.sysScore);
+        m.sysLevel = formatGradeLabel(nextGrade);
         m.note = document.getElementById('fNote').value.trim();
       }
       closeEvalModal();
@@ -1124,7 +1114,7 @@
           m.adj = adjVal;
           const nextGrade = resolveNewGrade(m.sysGrade, m.adj);
           m.sysGrade = nextGrade;
-          m.sysLevel = formatLevelDisplay(nextGrade, m.sysScore);
+          m.sysLevel = formatGradeLabel(nextGrade);
         }
         m.assessor = m.role === 'SCORER' ? '紀錄長' : '裁判長';
         m.note = customNote || generatePresetNote(m.role, m.suitability, m.adj, m.sysGrade);
