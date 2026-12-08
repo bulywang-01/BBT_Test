@@ -295,7 +295,7 @@
       font-size: 13px;
     }
     th, td {
-      padding: 10px 10px;
+      padding: 11px 12px;
       border-bottom: 1px solid #f1f5f9;
       text-align: left;
       vertical-align: middle;
@@ -346,122 +346,64 @@
       line-height: 1;
     }
 
-    /* 優化：出勤／上課紀錄 */
-    .att-course-box {
+    /* 簡潔對齊：出勤／上課紀錄 */
+    .ac-list {
       display: flex;
       flex-direction: column;
       gap: 6px;
-      min-width: 220px;
     }
-    .ac-row {
+    .ac-line {
       display: grid;
-      grid-template-columns: 44px minmax(0, 1fr);
-      align-items: center;
-      gap: 8px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 5px 8px;
-    }
-    .ac-tag {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      height: 20px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 900;
-      letter-spacing: 0.5px;
-    }
-    .ac-tag.att {
-      background: #dbeafe;
-      color: #1d4ed8;
-    }
-    .ac-tag.course {
-      background: #e0f2fe;
-      color: #0369a1;
-    }
-    .ac-content {
-      display: flex;
-      flex-direction: column;
-      gap: 1px;
-      min-width: 0;
-    }
-    .ac-main {
+      grid-template-columns: 38px minmax(0, 1fr);
+      align-items: baseline;
+      gap: 6px;
       font-size: 12.5px;
-      font-weight: 800;
-      color: var(--ink);
-      line-height: 1.3;
+      line-height: 1.45;
+      color: #1e293b;
     }
-    .ac-sub {
-      font-size: 11px;
-      color: var(--muted);
-      font-weight: 600;
-      line-height: 1.3;
+    .ac-label {
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .ac-detail {
+      color: #475569;
+      font-size: 12px;
     }
     .ac-warn {
       color: #b45309;
-      font-weight: 800;
+      font-weight: 700;
     }
 
-    /* 優化：盃賽強度經歷 */
-    .cup-box {
+    /* 簡潔對齊：盃賽強度經歷 */
+    .cup-list {
       display: flex;
       flex-direction: column;
       gap: 4px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 6px 8px;
-      min-width: 245px;
     }
-    .cup-row {
+    .cup-line {
       display: grid;
-      grid-template-columns: 52px minmax(0, 1fr);
-      align-items: center;
-      gap: 8px;
-      font-size: 11.5px;
-      line-height: 1.35;
+      grid-template-columns: 52px auto;
+      align-items: baseline;
+      gap: 6px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #334155;
+      white-space: nowrap;
     }
-    .cup-row + .cup-row {
-      padding-top: 4px;
-      border-top: 1px dashed #e2e8f0;
-    }
-    .cup-tier {
+    .cup-name {
       font-weight: 900;
       color: var(--ink);
-      font-size: 11.5px;
     }
-    .cup-tier.major { color: #92400e; }
-    .cup-tier.minor { color: #1e40af; }
-    .cup-tier.dev { color: #475569; }
-    .cup-metrics {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 4px;
-      color: #334155;
-      font-weight: 600;
-    }
-    .cup-chip {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 5px;
-      padding: 1px 5px;
-      font-size: 11px;
+    .cup-val {
       color: #475569;
     }
-    .cup-chip b {
+    .cup-val b {
       color: var(--ink);
       font-weight: 800;
     }
-    .cup-total {
-      background: #e2e8f0;
-      color: #0f172a;
-      border-radius: 5px;
-      padding: 1px 6px;
-      font-size: 11px;
-      font-weight: 800;
+    .cup-sep {
+      color: #cbd5e1;
+      margin: 0 3px;
     }
 
     .badge {
@@ -507,7 +449,7 @@
       color: #475569;
       margin-top: 4px;
       line-height: 1.45;
-      max-width: 280px;
+      max-width: 290px;
     }
 
     /* 手機版卡片清單：3 格配置（左 2 格上下等高，右 1 大格） */
@@ -602,9 +544,12 @@
       font-size: 11.5px;
     }
     .m-card-stats {
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 8px 10px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
     }
     .m-card-note {
       font-size: 12px;
@@ -816,9 +761,8 @@
       .batch-person-grid {
         grid-template-columns: 1fr;
       }
-      .att-course-box, .cup-box {
-        min-width: 0;
-        width: 100%;
+      .cup-line {
+        white-space: normal;
       }
     }
   </style>
@@ -1089,36 +1033,28 @@
       `;
     }
 
-    function splitSlashDetail(text) {
-      const parts = String(text || '').split('/').map(s => s.trim()).filter(Boolean);
-      if (parts.length >= 2) {
-        return { primary: parts[0], secondary: parts.slice(1).join(' / ') };
-      }
-      return { primary: text || '-', secondary: '' };
-    }
-
-    function formatAttCourseBox(member) {
-      const attDetail = splitSlashDetail(member.attendance);
-      const courseDetail = splitSlashDetail(member.course);
+    function formatAttCourseHtml(member) {
       const hasPending = String(member.course || '').includes('待補');
+      const attParts = String(member.attendance || '').split('/').map(s => s.trim());
+      const courseParts = String(member.course || '').split('/').map(s => s.trim());
 
       return `
-        <div class="att-course-box">
-          <div class="ac-row">
-            <span class="ac-tag att">出勤</span>
-            <div class="ac-content">
-              <div class="ac-main">${attDetail.primary}</div>
-              ${attDetail.secondary ? `<div class="ac-sub">${attDetail.secondary}</div>` : ''}
-            </div>
+        <div class="ac-list">
+          <div class="ac-line">
+            <span class="ac-label">出勤</span>
+            <span>
+              <b>${attParts[0] || member.attendance}</b>
+              ${attParts[1] ? `<span class="ac-detail">（${attParts[1]}）</span>` : ''}
+            </span>
           </div>
-          <div class="ac-row">
-            <span class="ac-tag course">上課</span>
-            <div class="ac-content">
-              <div class="ac-main">${courseDetail.primary}</div>
-              ${courseDetail.secondary
-                ? `<div class="ac-sub ${hasPending ? 'ac-warn' : ''}">${courseDetail.secondary}</div>`
+          <div class="ac-line">
+            <span class="ac-label">上課</span>
+            <span>
+              <b>${courseParts[0] || member.course}</b>
+              ${courseParts[1]
+                ? `<span class="ac-detail ${hasPending ? 'ac-warn' : ''}">／${courseParts[1]}</span>`
                 : ''}
-            </div>
+            </span>
           </div>
         </div>
       `;
@@ -1129,30 +1065,22 @@
       const minor = cupExp?.minor || { regular: 0, post: 0, season: 0, total: 0 };
       const dev = cupExp?.dev ?? 0;
       return `
-        <div class="cup-box">
-          <div class="cup-row">
-            <span class="cup-tier major">大聯盟</span>
-            <div class="cup-metrics">
-              <span class="cup-chip">例行 <b>${major.regular}</b></span>
-              <span class="cup-chip">季後 <b>${major.post}</b></span>
-              <span class="cup-chip">季 <b>${major.season}</b></span>
-              <span class="cup-total">總 ${major.total}</span>
-            </div>
+        <div class="cup-list">
+          <div class="cup-line">
+            <span class="cup-name">大聯盟</span>
+            <span class="cup-val">
+              例行 <b>${major.regular}</b><span class="cup-sep">｜</span>季後 <b>${major.post}</b><span class="cup-sep">｜</span>季 <b>${major.season}</b><span class="cup-sep">｜</span>總 <b>${major.total}</b>
+            </span>
           </div>
-          <div class="cup-row">
-            <span class="cup-tier minor">小聯盟</span>
-            <div class="cup-metrics">
-              <span class="cup-chip">例行 <b>${minor.regular}</b></span>
-              <span class="cup-chip">季後 <b>${minor.post}</b></span>
-              <span class="cup-chip">季 <b>${minor.season}</b></span>
-              <span class="cup-total">總 ${minor.total}</span>
-            </div>
+          <div class="cup-line">
+            <span class="cup-name">小聯盟</span>
+            <span class="cup-val">
+              例行 <b>${minor.regular}</b><span class="cup-sep">｜</span>季後 <b>${minor.post}</b><span class="cup-sep">｜</span>季 <b>${minor.season}</b><span class="cup-sep">｜</span>總 <b>${minor.total}</b>
+            </span>
           </div>
-          <div class="cup-row">
-            <span class="cup-tier dev">育成組</span>
-            <div class="cup-metrics">
-              <span class="cup-chip">累計 <b>${dev}</b> 場</span>
-            </div>
+          <div class="cup-line">
+            <span class="cup-name">育成組</span>
+            <span class="cup-val">累計 <b>${dev}</b> 場</span>
           </div>
         </div>
       `;
@@ -1503,7 +1431,7 @@
             <span class="sub-stat">${m.roleLabel}</span>
           </td>
           <td class="nowrap">${formatDesktopGradeStack(m)}</td>
-          <td class="nowrap">${formatAttCourseBox(m)}</td>
+          <td class="nowrap">${formatAttCourseHtml(m)}</td>
           <td class="nowrap">${formatCupExpHtml(m.cupExp)}</td>
           <td class="nowrap">${badgeSuit(m.suitability)}</td>
           <td>
@@ -1534,7 +1462,7 @@
             </div>
           </div>
           <div class="m-card-stats">
-            ${formatAttCourseBox(m)}
+            ${formatAttCourseHtml(m)}
             ${formatCupExpHtml(m.cupExp)}
           </div>
           <div class="m-card-note">
