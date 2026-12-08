@@ -324,6 +324,12 @@
     tr:hover td.sticky-action {
       background: #f8fbff;
     }
+    .action-group {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 5px;
+      align-items: stretch;
+    }
 
     /* 桌機雙列徽章：大小與寬度一致 */
     .grade-stack {
@@ -477,6 +483,11 @@
       font-weight: 700;
       margin-left: 4px;
     }
+    .m-card-actions {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
     .m-grid-3 {
       display: grid;
       grid-template-columns: 108px minmax(0, 1fr);
@@ -568,9 +579,6 @@
       flex-direction: column;
       gap: 14px;
     }
-    .drawer.wide {
-      max-width: 680px;
-    }
     .drawer h2 {
       margin: 0;
       font-size: 18px;
@@ -591,15 +599,13 @@
     }
     .member-profile-row { line-height: 1.45; }
 
-    /* 歷年升降及評語查詢樣式 */
-    .history-filter-grid {
+    /* 個人歷年升降及評語樣式 */
+    .history-filter-row {
       display: grid;
-      grid-template-columns: 110px minmax(0, 1fr) 130px;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
-      align-items: center;
     }
-    .history-filter-grid input,
-    .history-filter-grid select {
+    .history-filter-row select {
       height: 34px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
@@ -607,7 +613,6 @@
       font-size: 12.5px;
       background: #fff;
       color: var(--ink);
-      min-width: 0;
     }
     .history-list {
       display: flex;
@@ -630,15 +635,10 @@
       align-items: center;
       gap: 6px;
     }
-    .history-person {
-      font-size: 13.5px;
-      font-weight: 900;
-      color: var(--ink);
-    }
     .history-meta {
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--muted);
-      font-weight: 700;
+      font-weight: 800;
     }
     .history-sub {
       font-size: 12px;
@@ -814,9 +814,6 @@
         flex-direction: column;
         gap: 8px;
       }
-      .history-filter-grid {
-        grid-template-columns: 1fr;
-      }
       .batch-person-grid {
         grid-template-columns: 1fr;
       }
@@ -861,7 +858,6 @@
             <option value="CHIEF_SCORER">紀錄長（紀錄）</option>
           </select>
           <span id="lockedScopeBadge" class="role-lock-tag">範圍：裁判＋紀錄</span>
-          <button class="btn" onclick="openHistoryModal()">📜 歷年升降及評語查詢</button>
           <button class="btn primary" onclick="openBatchModal()">☑️ 批次審核</button>
         </div>
       </div>
@@ -976,24 +972,23 @@
     </main>
   </div>
 
-  <!-- 歷年升降及評語查詢抽屜 -->
+  <!-- 個人歷年升降及評語抽屜 -->
   <div id="historyBackdrop" class="drawer-backdrop" onclick="if(event.target===this) closeHistoryModal()">
-    <div class="drawer wide">
-      <h2>📜 歷年升降及評語查詢</h2>
+    <div class="drawer">
+      <h2 id="historyTitle">歷年升降及評語：林志豪</h2>
 
       <div class="member-profile-card">
-        <div id="historyScopeInfo" class="member-profile-row">查詢範圍：全部人員（裁判＋紀錄）</div>
-        <div id="historyResultSummary" class="member-profile-row">符合條件紀錄：0 筆</div>
+        <div id="historyMemberMeta" class="member-profile-row">身分：裁判員（背號 #18）・目前等級：聯盟：銀・棒協：B</div>
+        <div id="historyCountSummary" class="member-profile-row">歷年紀錄：0 筆</div>
       </div>
 
-      <div class="history-filter-grid">
+      <div class="history-filter-row">
         <select id="hFilterYear" onchange="renderHistoryList()">
           <option value="">年度：全部</option>
           <option value="2026">2026 年</option>
           <option value="2025">2025 年</option>
           <option value="2024">2024 年</option>
         </select>
-        <input id="hSearchPerson" type="text" placeholder="搜尋姓名、背號或評語關鍵字..." oninput="renderHistoryList()" />
         <select id="hFilterType" onchange="renderHistoryList()">
           <option value="">升降類型：全部</option>
           <option value="升級">僅升級</option>
@@ -1311,10 +1306,6 @@
         year: '2026',
         date: '2026-10-18',
         memberId: 1,
-        role: 'UMPIRE',
-        roleLabel: '裁判員',
-        name: '林志豪',
-        number: '#18',
         fromGrade: '銀',
         toGrade: '銀',
         adj: '維持現有銀級',
@@ -1327,10 +1318,6 @@
         year: '2025',
         date: '2025-11-05',
         memberId: 1,
-        role: 'UMPIRE',
-        roleLabel: '裁判員',
-        name: '林志豪',
-        number: '#18',
         fromGrade: '銅',
         toGrade: '銀',
         adj: '升級為 銀',
@@ -1343,10 +1330,6 @@
         year: '2026',
         date: '2026-11-12',
         memberId: 2,
-        role: 'UMPIRE',
-        roleLabel: '裁判員',
-        name: '陳冠宇',
-        number: '#07',
         fromGrade: '銀',
         toGrade: '金',
         adj: '升級為 金',
@@ -1359,10 +1342,6 @@
         year: '2024',
         date: '2024-09-22',
         memberId: 2,
-        role: 'UMPIRE',
-        roleLabel: '裁判員',
-        name: '陳冠宇',
-        number: '#07',
         fromGrade: '銅',
         toGrade: '銀',
         adj: '升級為 銀',
@@ -1375,10 +1354,6 @@
         year: '2026',
         date: '2026-11-10',
         memberId: 3,
-        role: 'SCORER',
-        roleLabel: '紀錄員',
-        name: '張雅婷',
-        number: 'R03',
         fromGrade: '銀',
         toGrade: '金',
         adj: '升級為 金',
@@ -1391,10 +1366,6 @@
         year: '2025',
         date: '2025-08-19',
         memberId: 3,
-        role: 'SCORER',
-        roleLabel: '紀錄員',
-        name: '張雅婷',
-        number: 'R03',
         fromGrade: '銅',
         toGrade: '銀',
         adj: '升級為 銀',
@@ -1407,10 +1378,6 @@
         year: '2026',
         date: '2026-11-01',
         memberId: 4,
-        role: 'SCORER',
-        roleLabel: '紀錄員',
-        name: '黃柏翰',
-        number: 'R11',
         fromGrade: '銅',
         toGrade: '育成',
         adj: '降級為 育成',
@@ -1423,10 +1390,6 @@
         year: '2025',
         date: '2025-05-14',
         memberId: 4,
-        role: 'SCORER',
-        roleLabel: '紀錄員',
-        name: '黃柏翰',
-        number: 'R11',
         fromGrade: '育成',
         toGrade: '銅',
         adj: '升級為 銅',
@@ -1439,10 +1402,6 @@
         year: '2026',
         date: '2026-10-29',
         memberId: 5,
-        role: 'UMPIRE',
-        roleLabel: '裁判員',
-        name: '周宇軒',
-        number: '#29',
         fromGrade: '育成',
         toGrade: '銅',
         adj: '升級為 銅',
@@ -1453,6 +1412,7 @@
     ];
 
     let editingId = null;
+    let historyMemberId = null;
     let userEditedNote = false;
     let currentFilteredList = [];
     let batchDraftMap = {};
@@ -1467,10 +1427,6 @@
         year: yyyy,
         date: `${yyyy}-${mm}-${dd}`,
         memberId: member.id,
-        role: member.role,
-        roleLabel: member.roleLabel,
-        name: member.name,
-        number: member.number,
         fromGrade: prevGrade,
         toGrade: nextGrade,
         adj: nextAdj,
@@ -1480,16 +1436,15 @@
       });
     }
 
-    function openHistoryModal(presetName = '') {
-      const roleFilter = getAllowedRoleFilter();
-      const scopeText =
-        roleFilter === 'UMPIRE' ? '查詢範圍：裁判員（依目前身分限制）' :
-        roleFilter === 'SCORER' ? '查詢範圍：紀錄員（依目前身分限制）' :
-        '查詢範圍：全部人員（裁判＋紀錄）';
-      document.getElementById('historyScopeInfo').textContent = scopeText;
+    function openHistoryModal(memberId) {
+      const m = sampleMembers.find(x => Number(x.id) === Number(memberId));
+      if (!m) return;
+      historyMemberId = m.id;
 
+      document.getElementById('historyTitle').textContent = `歷年升降及評語：${m.name}`;
+      document.getElementById('historyMemberMeta').textContent =
+        `身分：${m.roleLabel}（背號 ${m.number}）・目前等級：${formatCombinedGrade(m)}`;
       document.getElementById('hFilterYear').value = '';
-      document.getElementById('hSearchPerson').value = presetName || '';
       document.getElementById('hFilterType').value = '';
       renderHistoryList();
       document.getElementById('historyBackdrop').classList.add('open');
@@ -1500,43 +1455,34 @@
     }
 
     function renderHistoryList() {
-      const roleFilter = getAllowedRoleFilter();
+      if (historyMemberId === null) return;
       const yearVal = document.getElementById('hFilterYear').value;
-      const qVal = document.getElementById('hSearchPerson').value.trim().toLowerCase();
       const typeVal = document.getElementById('hFilterType').value;
 
       const filtered = historyRecords.filter(rec => {
-        if (roleFilter !== 'ALL' && rec.role !== roleFilter) return false;
+        if (Number(rec.memberId) !== Number(historyMemberId)) return false;
         if (yearVal && rec.year !== yearVal) return false;
         if (typeVal && !String(rec.adj || '').startsWith(typeVal)) return false;
-        if (qVal) {
-          const hay = `${rec.name}${rec.number}${rec.note}${rec.assessor}`.toLowerCase();
-          if (!hay.includes(qVal)) return false;
-        }
         return true;
       });
 
-      document.getElementById('historyResultSummary').textContent = `符合條件紀錄：${filtered.length} 筆`;
+      document.getElementById('historyCountSummary').textContent = `符合條件紀錄：${filtered.length} 筆`;
 
       const listEl = document.getElementById('historyList');
       if (!filtered.length) {
-        listEl.innerHTML = `<div class="batch-empty-hint">查無符合條件的歷年升降或評語紀錄。</div>`;
+        listEl.innerHTML = `<div class="batch-empty-hint">該員在此篩選條件下尚無歷年紀錄。</div>`;
         return;
       }
 
       listEl.innerHTML = filtered.map(rec => `
         <div class="history-item">
           <div class="history-item-top">
-            <div>
-              <span class="history-person">${rec.name}</span>
-              <span class="history-meta">${rec.number}・${rec.roleLabel}・${rec.date}</span>
-            </div>
+            <span class="history-meta">${rec.date}・主責：${rec.assessor}</span>
             <div>${badgeAdj(rec.adj)}</div>
           </div>
           <div class="history-sub">
             <span>等級變動：<b>${formatGradeLabel(rec.fromGrade)} → ${formatGradeLabel(rec.toGrade)}</b></span>
             <span>適性：${badgeSuit(rec.suitability)}</span>
-            <span>主責：${rec.assessor}</span>
           </div>
           <div class="history-note">${rec.note || '（無評語）'}</div>
         </div>
@@ -1773,7 +1719,10 @@
             <div class="eval-note">由${m.assessor}評：${m.note}</div>
           </td>
           <td class="sticky-action">
-            <button class="btn" onclick="openEvalModal(${m.id})">考核／判定</button>
+            <div class="action-group">
+              <button class="btn" onclick="openEvalModal(${m.id})">考核／判定</button>
+              <button class="btn sm" onclick="openHistoryModal(${m.id})">歷年紀錄</button>
+            </div>
           </td>
         </tr>
       `).join('');
@@ -1785,7 +1734,10 @@
               <span class="m-card-title">${m.name}</span>
               <span class="m-card-sub">${m.number}・${m.roleLabel}</span>
             </div>
-            <button class="btn sm" onclick="openEvalModal(${m.id})">考核／判定</button>
+            <div class="m-card-actions">
+              <button class="btn sm" onclick="openHistoryModal(${m.id})">歷年紀錄</button>
+              <button class="btn sm" onclick="openEvalModal(${m.id})">考核／判定</button>
+            </div>
           </div>
           <div class="m-grid-3">
             <div class="m-box-left league ${getLeagueClass(m.sysGrade)}">${formatLeagueShort(m.sysGrade)}</div>
