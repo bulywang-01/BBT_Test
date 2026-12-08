@@ -866,9 +866,9 @@
         <input id="searchName" type="text" placeholder="搜尋姓名或背號..." oninput="applyFilters()" />
         <select id="filterSuitability" onchange="applyFilters()">
           <option value="">盃賽強度適性：全部</option>
-          <option value="高強度盃賽可排">高強度盃賽可排</option>
-          <option value="一般賽事穩定">一般賽事穩定</option>
-          <option value="練場磨練中">練場磨練中</option>
+          <option value="可排高強度賽事">可排高強度賽事</option>
+          <option value="適合一般賽事">適合一般賽事</option>
+          <option value="累積經驗中">累積經驗中</option>
         </select>
         <select id="filterAdj" onchange="applyFilters()">
           <option value="">升／降級判定：全部</option>
@@ -927,9 +927,9 @@
       <div class="form-group">
         <label for="fSuitability">盃賽強度適性</label>
         <select id="fSuitability" onchange="onCriteriaChange()">
-          <option value="練場磨練中">練場磨練中（建議先排一般或中低強度場次練場）</option>
-          <option value="一般賽事穩定">一般賽事穩定（可獨立承擔一般例行／盃賽場次）</option>
-          <option value="高強度盃賽可排">高強度盃賽可排（可支援高強度盃賽／關鍵戰役）</option>
+          <option value="累積經驗中">累積經驗中（建議先排一般或中低強度場次練場）</option>
+          <option value="適合一般賽事">適合一般賽事（可獨立承擔一般例行／盃賽場次）</option>
+          <option value="可排高強度賽事">可排高強度賽事（可支援高強度盃賽／關鍵戰役）</option>
         </select>
       </div>
 
@@ -1069,7 +1069,7 @@
           </div>
           <div class="cup-line">
             <span class="cup-name">育成組</span>
-            <span class="cup-val">累計 <b>${dev}</b> 場</span>
+            <span class="cup-val">例行 <b>${dev}</b></span>
           </div>
         </div>
       `;
@@ -1106,7 +1106,7 @@
           minor: { regular: 11, post: 1, season: 12, total: 24 },
           dev: 14
         },
-        suitability: '練場磨練中',
+        suitability: '累積經驗中',
         adj: '維持現有銀級',
         assessor: '裁判長',
         note: '場數夠但大聯盟與季後經驗少，建議先安排小聯盟與育成組場次練場。'
@@ -1126,7 +1126,7 @@
           minor: { regular: 18, post: 3, season: 21, total: 42 },
           dev: 6
         },
-        suitability: '高強度盃賽可排',
+        suitability: '可排高強度賽事',
         adj: '升級為 金',
         assessor: '裁判長',
         note: '大聯盟季後與例行賽事抗壓穩定，手動核定升級為金。'
@@ -1146,7 +1146,7 @@
           minor: { regular: 14, post: 2, season: 16, total: 32 },
           dev: 5
         },
-        suitability: '高強度盃賽可排',
+        suitability: '可排高強度賽事',
         adj: '升級為 金',
         assessor: '紀錄長',
         note: '守備失誤與投手自責分認定精準，可扛大聯盟盃賽，手動核定升級為金。'
@@ -1166,7 +1166,7 @@
           minor: { regular: 4, post: 0, season: 4, total: 8 },
           dev: 8
         },
-        suitability: '一般賽事穩定',
+        suitability: '適合一般賽事',
         adj: '降級為 育成',
         assessor: '紀錄長',
         note: '近期出勤異動較多且缺一堂紀錄課程，手動調整為育成。'
@@ -1186,7 +1186,7 @@
           minor: { regular: 0, post: 0, season: 0, total: 0 },
           dev: 6
         },
-        suitability: '練場磨練中',
+        suitability: '累積經驗中',
         adj: '升級為 銅',
         assessor: '裁判長',
         note: '育成組場次與講習皆達標，核定升級為銅級。'
@@ -1248,12 +1248,12 @@
       const practiceAction = isScorer ? '累積實戰紀錄經驗' : '累積實戰判決與站位輪轉經驗';
 
       let suitPhrase = '';
-      if (suitability === '高強度盃賽可排') {
-        suitPhrase = `目前${domainFocus}已達高強度盃賽需求，可支援高強度盃賽與關鍵戰役`;
-      } else if (suitability === '練場磨練中') {
-        suitPhrase = `目前仍在${practiceAction}階段，建議先安排一般或中低強度場次練場`;
+      if (suitability === '可排高強度賽事') {
+        suitPhrase = `目前${domainFocus}已達高強度賽事需求，可排高強度賽事與關鍵戰役`;
+      } else if (suitability === '累積經驗中') {
+        suitPhrase = `目前仍在${practiceAction}階段，建議先安排一般或中低強度場次累積經驗`;
       } else {
-        suitPhrase = `目前一般賽事表現穩定，可依盃賽強度與場次需求妥善排班`;
+        suitPhrase = `目前適合一般賽事，可依賽事強度與場次需求妥善排班`;
       }
 
       if (isKeepAction(adj)) {
@@ -1339,8 +1339,8 @@
     }
 
     function badgeSuit(val) {
-      if (val === '高強度盃賽可排') return `<span class="status-text t-high">${val}</span>`;
-      if (val === '練場磨練中') return `<span class="status-text t-train">${val}</span>`;
+      if (val === '可排高強度賽事') return `<span class="status-text t-high">${val}</span>`;
+      if (val === '累積經驗中') return `<span class="status-text t-train">${val}</span>`;
       return `<span class="status-text t-sys">${val}</span>`;
     }
 
@@ -1580,9 +1580,9 @@
               <div class="form-group">
                 <label for="bSuit_${m.id}">盃賽適性</label>
                 <select id="bSuit_${m.id}" onchange="onBatchPersonChange(${m.id})">
-                  <option value="練場磨練中" ${draft.suitability === '練場磨練中' ? 'selected' : ''}>練場磨練中</option>
-                  <option value="一般賽事穩定" ${draft.suitability === '一般賽事穩定' ? 'selected' : ''}>一般賽事穩定</option>
-                  <option value="高強度盃賽可排" ${draft.suitability === '高強度盃賽可排' ? 'selected' : ''}>高強度盃賽可排</option>
+                  <option value="累積經驗中" ${draft.suitability === '累積經驗中' ? 'selected' : ''}>累積經驗中</option>
+                  <option value="適合一般賽事" ${draft.suitability === '適合一般賽事' ? 'selected' : ''}>適合一般賽事</option>
+                  <option value="可排高強度賽事" ${draft.suitability === '可排高強度賽事' ? 'selected' : ''}>可排高強度賽事</option>
                 </select>
               </div>
               <div class="form-group">
