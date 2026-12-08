@@ -297,6 +297,18 @@
       align-items: flex-start;
       gap: 4px;
     }
+    .att-course-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: #1e293b;
+    }
+    .att-course-sub {
+      color: #475569;
+      font-size: 12px;
+    }
     .cup-lines {
       display: flex;
       flex-direction: column;
@@ -730,8 +742,7 @@
               <tr>
                 <th>人員</th>
                 <th>聯盟／棒協等級</th>
-                <th>出勤紀錄</th>
-                <th>上課紀錄</th>
+                <th>出勤／上課紀錄</th>
                 <th>盃賽強度經歷</th>
                 <th>盃賽適性</th>
                 <th>升／降級判定與評語</th>
@@ -879,6 +890,15 @@
         <div class="grade-stack">
           <span class="badge b-sys">${formatLeagueShort(member.sysGrade)}</span>
           <span class="badge b-ctba">${formatCtbaShort(member.ctbaGrade)}</span>
+        </div>
+      `;
+    }
+
+    function formatAttCourseStack(member) {
+      return `
+        <div class="att-course-stack">
+          <div>${member.attendance}</div>
+          <div class="att-course-sub">${member.course}</div>
         </div>
       `;
     }
@@ -1234,8 +1254,7 @@
             <span class="sub-stat">${m.roleLabel}</span>
           </td>
           <td class="nowrap">${formatDesktopGradeStack(m)}</td>
-          <td class="nowrap">${m.attendance}</td>
-          <td class="nowrap">${m.course}</td>
+          <td class="nowrap">${formatAttCourseStack(m)}</td>
           <td class="nowrap">${formatCupExpHtml(m.cupExp)}</td>
           <td class="nowrap">${badgeSuit(m.suitability)}</td>
           <td>
