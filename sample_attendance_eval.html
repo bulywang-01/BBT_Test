@@ -79,7 +79,7 @@
       color: #fff;
     }
     .main {
-      padding: 18px 20px;
+      padding: 16px 20px;
       max-width: 1400px;
       width: 100%;
       margin: 0 auto;
@@ -89,22 +89,22 @@
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: 14px;
-      padding: 14px 18px;
+      padding: 12px 16px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 14px;
+      gap: 10px;
+      margin-bottom: 10px;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
     .topbar h1 {
       margin: 0;
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 900;
     }
     .topbar p {
-      margin: 3px 0 0;
+      margin: 2px 0 0;
       font-size: 12px;
       color: var(--muted);
     }
@@ -118,7 +118,7 @@
       background: #f1f5f9;
       border: 1px solid #cbd5e1;
       color: #1e293b;
-      padding: 6px 10px;
+      padding: 5px 10px;
       border-radius: 8px;
       font-size: 12px;
       font-weight: 800;
@@ -147,40 +147,47 @@
       border-radius: 7px;
       font-weight: 700;
     }
+
+    /* 緊湊型 KPI 條 */
     .kpi-row {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 8px;
+      margin-bottom: 10px;
     }
     .kpi-card {
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px 14px;
+      border-radius: 10px;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
     .kpi-card span {
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--muted);
       font-weight: 700;
-      display: block;
+      white-space: nowrap;
     }
     .kpi-card b {
-      font-size: 22px;
+      font-size: 18px;
       font-weight: 900;
-      margin-top: 4px;
-      display: block;
+      color: var(--ink);
+      line-height: 1;
     }
+
     .filter-card {
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: 12px;
-      padding: 12px 14px;
+      padding: 10px 12px;
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .filter-card select, .filter-card input {
       height: 34px;
@@ -248,13 +255,14 @@
     .b-high { background: var(--high-bg); color: var(--high-ink); }
     .b-up { background: var(--ok-bg); color: var(--ok-ink); }
     .b-down { background: var(--down-bg); color: var(--down-ink); }
+    .b-pending { background: #f1f5f9; color: #475569; border: 1px dashed #94a3b8; }
 
     .sub-stat {
       font-size: 11.5px;
       color: var(--muted);
       display: block;
-      margin-top: 2px;
-      line-height: 1.45;
+      margin-top: 3px;
+      line-height: 1.4;
     }
     .eval-note {
       font-size: 12px;
@@ -264,7 +272,7 @@
       max-width: 300px;
     }
 
-    /* 手機版卡片清單（預設隱藏，<= 900px 顯示） */
+    /* 手機版卡片清單 */
     .mobile-card-list {
       display: none;
     }
@@ -272,11 +280,11 @@
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: 12px;
-      padding: 12px;
+      padding: 11px 12px;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
     .m-card-top {
       display: flex;
@@ -298,23 +306,23 @@
     .m-card-badges {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 5px;
       align-items: center;
     }
     .m-card-stats {
       background: #f8fafc;
       border-radius: 8px;
-      padding: 8px 10px;
+      padding: 7px 10px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
       font-size: 12px;
       color: #334155;
-      line-height: 1.45;
+      line-height: 1.4;
     }
     .m-card-stat-row {
       display: flex;
-      gap: 6px;
+      gap: 4px;
     }
     .m-card-stat-label {
       color: var(--muted);
@@ -324,7 +332,7 @@
     .m-card-note {
       font-size: 12px;
       color: #475569;
-      line-height: 1.45;
+      line-height: 1.4;
       border-top: 1px dashed #e2e8f0;
       padding-top: 6px;
     }
@@ -349,7 +357,7 @@
       box-shadow: -8px 0 24px rgba(15, 23, 42, 0.18);
       display: flex;
       flex-direction: column;
-      gap: 15px;
+      gap: 14px;
     }
     .drawer h2 {
       margin: 0;
@@ -357,7 +365,6 @@
       font-weight: 900;
       color: #0f172a;
     }
-
     .member-profile-card {
       background: #f8fafc;
       border: 1px solid var(--line);
@@ -365,20 +372,17 @@
       padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
       font-size: 13px;
       font-weight: 600;
       color: #334155;
     }
-    .member-profile-row {
-      line-height: 1.5;
-    }
-
+    .member-profile-row { line-height: 1.45; }
     .batch-check-list {
       border: 1px solid var(--line);
       border-radius: 10px;
       padding: 8px 10px;
-      max-height: 176px;
+      max-height: 170px;
       overflow-y: auto;
       background: #f8fafc;
       display: flex;
@@ -398,9 +402,7 @@
       cursor: pointer;
       line-height: 1.4;
     }
-    .batch-check-item:hover {
-      background: #eff6ff;
-    }
+    .batch-check-item:hover { background: #eff6ff; }
     .batch-check-item input[type="checkbox"] {
       width: 15px;
       height: 15px;
@@ -412,7 +414,6 @@
       min-width: 0;
       word-break: break-word;
     }
-
     .form-group {
       display: flex;
       flex-direction: column;
@@ -452,32 +453,32 @@
     @media (max-width: 900px) {
       .layout { grid-template-columns: 1fr; }
       .sidebar { display: none; }
-      .main { padding: 12px; }
-      .topbar { padding: 12px 14px; }
-      .topbar h1 { font-size: 17px; }
+      .main { padding: 10px 12px; }
+      .topbar { padding: 10px 12px; margin-bottom: 8px; }
+      .topbar h1 { font-size: 16.5px; }
       .kpi-row {
         grid-template-columns: repeat(2, 1fr);
-        gap: 8px;
-        margin-bottom: 10px;
+        gap: 6px;
+        margin-bottom: 8px;
       }
-      .kpi-card { padding: 10px 12px; }
-      .kpi-card b { font-size: 19px; }
+      .kpi-card {
+        padding: 7px 10px;
+        border-radius: 9px;
+      }
+      .kpi-card span { font-size: 11px; }
+      .kpi-card b { font-size: 16px; }
       .filter-card {
-        padding: 10px;
-        gap: 8px;
-        margin-bottom: 10px;
+        padding: 8px 10px;
+        gap: 6px;
+        margin-bottom: 8px;
       }
-      .filter-card input {
-        flex: 1 1 100%;
-      }
-      .filter-card select {
-        flex: 1 1 calc(50% - 4px);
-      }
+      .filter-card input { flex: 1 1 100%; }
+      .filter-card select { flex: 1 1 calc(50% - 3px); }
       .table-card { display: none; }
       .mobile-card-list {
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 8px;
       }
     }
   </style>
@@ -499,7 +500,7 @@
         • 級別順序：金 ＞ 銀 ＞ 銅 ＞ 實習<br/>
         • 金為最高級別，無「降級為金」<br/>
         • 無等級一律稱「實習」，可升級為銅<br/>
-        • 儲存升／降級後立即更新目前級別
+        • 正式上線時異動須存至後端工作表
       </div>
     </aside>
 
@@ -510,11 +511,16 @@
           <p id="roleScopeDesc">目前身分：管理員（顯示全部人員）</p>
         </div>
         <div class="toolbar-actions">
-          <label style="font-size:12px; font-weight:800; color:#475569;">模擬身分：</label>
-          <select id="demoRole" onchange="onDemoRoleChange()" style="height:34px; border:1px solid #cbd5e1; border-radius:8px; padding:0 8px; font-size:12.5px; font-weight:700;">
-            <option value="ADMIN">管理員（顯示全部）</option>
-            <option value="CHIEF_UMPIRE">裁判長（僅顯示裁判）</option>
-            <option value="CHIEF_SCORER">紀錄長（僅顯示紀錄）</option>
+          <label style="font-size:12px; font-weight:800; color:#475569;">身分：</label>
+          <select id="demoRole" onchange="onDemoRoleChange()" style="height:32px; border:1px solid #cbd5e1; border-radius:8px; padding:0 8px; font-size:12px; font-weight:700;">
+            <option value="ADMIN">管理員（全部）</option>
+            <option value="CHIEF_UMPIRE">裁判長（裁判）</option>
+            <option value="CHIEF_SCORER">紀錄長（紀錄）</option>
+          </select>
+          <label style="font-size:12px; font-weight:800; color:#475569;">生效：</label>
+          <select id="effectiveMode" onchange="onEffectiveModeChange()" style="height:32px; border:1px solid #cbd5e1; border-radius:8px; padding:0 8px; font-size:12px; font-weight:700;">
+            <option value="IMMEDIATE">立即生效</option>
+            <option value="NEXT_MONTH">每月 1 日生效</option>
           </select>
           <span id="lockedScopeBadge" class="role-lock-tag">範圍：裁判＋紀錄</span>
           <button class="btn primary" onclick="openBatchModal()">☑️ 批次審核</button>
@@ -525,7 +531,7 @@
         <div class="kpi-card"><span>受評人數</span><b id="kpiTotal">0</b></div>
         <div class="kpi-card"><span>高強度盃賽可排</span><b id="kpiHigh">0</b></div>
         <div class="kpi-card"><span>練場磨練中</span><b id="kpiTrain">0</b></div>
-        <div class="kpi-card"><span>手動升／降級判定</span><b id="kpiAdj">0</b></div>
+        <div class="kpi-card"><span>升／降級異動</span><b id="kpiAdj">0</b></div>
       </div>
 
       <div class="filter-card">
@@ -683,6 +689,13 @@
   <script>
     const GRADE_RANK = { '金': 3, '銀': 2, '銅': 1, '實習': 0 };
 
+    function getNextFirstOfMonthLabel() {
+      const now = new Date();
+      const nextMonthDate = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+      const mm = String(nextMonthDate.getMonth() + 1).padStart(2, '0');
+      return `${mm}/01 生效`;
+    }
+
     function formatGradeLabel(grade) {
       return grade === '實習' ? '實習' : `${grade}級`;
     }
@@ -710,6 +723,7 @@
         name: '林志豪',
         number: '#18',
         sysGrade: '銀',
+        pendingGrade: null,
         sysScore: 84,
         sysLevel: '銀級（自動算分 84）',
         attendance: '出勤 28 場（準時 27 / 異動 1）',
@@ -727,6 +741,7 @@
         name: '陳冠宇',
         number: '#07',
         sysGrade: '銀',
+        pendingGrade: null,
         sysScore: 89,
         sysLevel: '銀級（自動算分 89）',
         attendance: '出勤 46 場（準時 46 / 異動 0）',
@@ -744,6 +759,7 @@
         name: '張雅婷',
         number: 'R03',
         sysGrade: '銀',
+        pendingGrade: null,
         sysScore: 88,
         sysLevel: '銀級（自動算分 88）',
         attendance: '出勤 31 場（準時 30 / 異動 1）',
@@ -761,6 +777,7 @@
         name: '黃柏翰',
         number: 'R11',
         sysGrade: '銅',
+        pendingGrade: null,
         sysScore: 76,
         sysLevel: '銅級（自動算分 76）',
         attendance: '出勤 12 場（準時 10 / 異動 2）',
@@ -778,6 +795,7 @@
         name: '周宇軒',
         number: '#29',
         sysGrade: '實習',
+        pendingGrade: null,
         sysScore: null,
         sysLevel: '實習（新進未定級）',
         attendance: '出勤 6 場（準時 6 / 異動 0）',
@@ -794,6 +812,32 @@
     let userEditedNote = false;
     let currentFilteredList = [];
 
+    function getEffectiveMode() {
+      return document.getElementById('effectiveMode').value;
+    }
+
+    function onEffectiveModeChange() {
+      applyFilters();
+    }
+
+    function applyGradeChangeToMember(m, nextGrade) {
+      if (getEffectiveMode() === 'IMMEDIATE') {
+        m.sysGrade = nextGrade;
+        m.pendingGrade = null;
+        m.sysLevel = formatLevelDisplay(nextGrade, m.sysScore);
+      } else {
+        m.pendingGrade = (nextGrade !== m.sysGrade) ? nextGrade : null;
+      }
+    }
+
+    function renderLevelCell(m) {
+      let html = `<span class="badge b-sys">${m.sysLevel}</span>`;
+      if (m.pendingGrade && m.pendingGrade !== m.sysGrade) {
+        html += `<span class="sub-stat"><span class="badge b-pending">${getNextFirstOfMonthLabel()}：${formatGradeLabel(m.pendingGrade)}</span></span>`;
+      }
+      return html;
+    }
+
     function getCurrentMember() {
       return sampleMembers.find(x => Number(x.id) === Number(editingId)) || null;
     }
@@ -803,6 +847,7 @@
     }
 
     function buildAdjOptionsForMember(member, selectedAdj) {
+      const baseGrade = member ? (member.pendingGrade || member.sysGrade) : '銀';
       const grade = member ? member.sysGrade : '銀';
       const rank = GRADE_RANK[grade] ?? 2;
       const keepVal = formatKeepLabel(grade);
@@ -829,7 +874,16 @@
       selectEl.innerHTML = html;
 
       const allValid = [keepVal, ...upOptions, ...downOptions];
-      selectEl.value = (selectedAdj && allValid.includes(selectedAdj)) ? selectedAdj : keepVal;
+      if (selectedAdj && allValid.includes(selectedAdj)) {
+        selectEl.value = selectedAdj;
+      } else if (member && member.pendingGrade && member.pendingGrade !== grade) {
+        const prefix = GRADE_RANK[member.pendingGrade] > rank ? '升級為 ' : '降級為 ';
+        const cand = `${prefix}${member.pendingGrade === '實習' ? '實習' : ' ' + member.pendingGrade}`.replace('  ', ' ');
+        selectEl.value = allValid.includes(cand) ? cand : keepVal;
+      } else {
+        selectEl.value = keepVal;
+      }
+      return baseGrade;
     }
 
     function generatePresetNote(role, suitability, adj, grade) {
@@ -871,12 +925,13 @@
         ? `目前等級：${member.sysLevel}`
         : '目前等級：-';
 
+      const timingText = getEffectiveMode() === 'IMMEDIATE' ? '儲存後立即生效' : `於 ${getNextFirstOfMonthLabel()}`;
       let targetText = '維持現有級別';
       if (adj.startsWith('升級為 ') || adj.startsWith('降級為 ')) {
         const rawTarget = adj.replace(/^(升級為 |降級為 )/, '').trim();
-        targetText = `${adj}（指定${formatGradeLabel(rawTarget)}）`;
+        targetText = `${adj}（指定${formatGradeLabel(rawTarget)}・${timingText}）`;
       } else if (member) {
-        targetText = formatKeepLabel(member.sysGrade);
+        targetText = `${formatKeepLabel(member.sysGrade)}（${timingText}）`;
       }
       document.getElementById('profileTargetGrade').textContent = `此次指定結果：${targetText}`;
     }
@@ -977,7 +1032,7 @@
             <b>${m.name}</b> <span style="color:#64748b; font-size:12px;">${m.number}</span>
             <span class="sub-stat">${m.roleLabel}</span>
           </td>
-          <td class="nowrap"><span class="badge b-sys">${m.sysLevel}</span></td>
+          <td class="nowrap">${renderLevelCell(m)}</td>
           <td class="nowrap">${m.attendance}</td>
           <td class="nowrap">${m.course}</td>
           <td class="nowrap">${m.cupExp}</td>
@@ -1000,8 +1055,9 @@
                 <b style="font-size:15px;">${m.name}</b>
                 <span class="m-card-meta">${m.number}・${m.roleLabel}</span>
               </div>
-              <div class="m-card-badges" style="margin-top:6px;">
+              <div class="m-card-badges" style="margin-top:5px;">
                 <span class="badge b-sys">${m.sysLevel}</span>
+                ${m.pendingGrade && m.pendingGrade !== m.sysGrade ? `<span class="badge b-pending">${getNextFirstOfMonthLabel()}：${formatGradeLabel(m.pendingGrade)}</span>` : ''}
                 ${badgeSuit(m.suitability)}
                 ${badgeAdj(m.adj)}
               </div>
@@ -1049,8 +1105,7 @@
         m.assessor = document.getElementById('fAssessor').value;
         m.suitability = document.getElementById('fSuitability').value;
         m.adj = nextAdj;
-        m.sysGrade = nextGrade;
-        m.sysLevel = formatLevelDisplay(nextGrade, m.sysScore);
+        applyGradeChangeToMember(m, nextGrade);
         m.note = document.getElementById('fNote').value.trim();
       }
       closeEvalModal();
@@ -1117,11 +1172,11 @@
         if (suitVal !== '__KEEP__') m.suitability = suitVal;
         if (adjVal === '__KEEP_GRADE__') {
           m.adj = formatKeepLabel(m.sysGrade);
+          m.pendingGrade = null;
         } else if (adjVal !== '__KEEP__') {
           m.adj = adjVal;
           const nextGrade = resolveNewGrade(m.sysGrade, m.adj);
-          m.sysGrade = nextGrade;
-          m.sysLevel = formatLevelDisplay(nextGrade, m.sysScore);
+          applyGradeChangeToMember(m, nextGrade);
         }
         m.assessor = m.role === 'SCORER' ? '紀錄長' : '裁判長';
         m.note = customNote || generatePresetNote(m.role, m.suitability, m.adj, m.sysGrade);
