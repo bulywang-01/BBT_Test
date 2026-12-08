@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BBT 出勤管理 - 人員考核與適性範本</title>
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --ok-bg: #dcfce7;
+      --ok-ink: #166534;
+      --warn-bg: #fef9c3;
+      --warn-ink: #854d0e;
+      --high-bg: #e0e7ff;
+      --high-ink: #3730a3;
+      --down-bg: #fee2e2;
+      --down-ink: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 14px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      min-height: 100vh;
+    }
+    .sidebar {
+      background: #0f172a;
+      color: #cbd5e1;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .brand {
+      font-weight: 900;
+      font-size: 16px;
+      color: #fff;
+      padding: 6px 8px 12px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .brand small {
+      display: block;
+      font-size: 11px;
+      color: #94a3b8;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .nav-group-title {
+      font-size: 11px;
+      color: #64748b;
+      font-weight: 800;
+      padding: 4px 10px;
+      text-transform: uppercase;
+    }
+    .nav-item {
+      display: block;
+      padding: 9px 12px;
+      border-radius: 10px;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .nav-item.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .main {
+      padding: 18px 20px;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .topbar {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .topbar h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 900;
+    }
+    .topbar p {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .kpi-card span {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 700;
+      display: block;
+    }
+    .kpi-card b {
+      font-size: 22px;
+      font-weight: 900;
+      margin-top: 4px;
+      display: block;
+    }
+    .filter-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .filter-card select, .filter-card input {
+      height: 34px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0 10px;
+      font-size: 13px;
+      background: #fff;
+    }
+    .table-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 10px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      text-align: left;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    th {
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 800;
+      border-bottom: 2px solid var(--line);
+    }
+    tr:hover td { background: #f8fbff; }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+    .b-sys { background: var(--primary-soft); color: var(--primary); }
+    .b-train { background: var(--warn-bg); color: var(--warn-ink); }
+    .b-high { background: var(--high-bg); color: var(--high-ink); }
+    .b-up { background: var(--ok-bg); color: var(--ok-ink); }
+    .b-down { background: var(--down-bg); color: var(--down-ink); }
+    .sub-stat {
+      font-size: 11.5px;
+      color: var(--muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* 考核抽屜 */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      justify-content: flex-end;
+      z-index: 50;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: 100%;
+      max-width: 440px;
+      background: #fff;
+      height: 100%;
+      padding: 20px;
+      overflow-y: auto;
+      box-shadow: -8px 0 24px rgba(15, 23, 42, 0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .drawer h2 { margin: 0; font-size: 18px; font-weight: 900; }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+    .form-group select, .form-group textarea {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    .drawer-footer {
+      margin-top: auto;
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .kpi-row { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        BBT 管理中心
+        <small>出勤管理結構範本（Demo）</small>
+      </div>
+      <div>
+        <div class="nav-group-title">出勤管理</div>
+        <a class="nav-item" href="#confirm" onclick="alert('範本示意：此處為原本的現場出勤簽到與確認畫面'); return false;">出勤確認</a>
+        <a class="nav-item active" href="#eval">人員考核與適性</a>
+      </div>
+      <div style="font-size:11.5px; color:#94a3b8; line-height:1.6; padding:10px; background:#1e293b; border-radius:10px;">
+        <b>設計重點：</b><br/>
+        • 系統自動等級 ≠ 盃賽強度適性<br/>
+        • 由裁判長／紀錄長做考核與升／降判定<br/>
+        • 主畫面整合出勤、上課、強度經歷與考核狀態
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h1>📋 人員考核與適性判定（介面範本）</h1>
+          <p>整合出勤紀錄、上課紀錄、盃賽強度經歷與長官考核，輔助升／降級與適性指派</p>
+        </div>
+        <div class="toolbar-actions">
+          <select id="roleScope" onchange="applyFilters()" title="切換視角">
+            <option value="ALL">全部人員（裁判＋紀錄）</option>
+            <option value="UMPIRE">裁判長視角（裁判員）</option>
+            <option value="SCORER">紀錄長視角（紀錄員）</option>
+          </select>
+          <button class="btn primary" onclick="openEvalModal(1)">＋ 新增考核／判定</button>
+        </div>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi-card"><span>受評總人數</span><b id="kpiTotal">4</b></div>
+        <div class="kpi-card"><span>可支援高強度盃賽</span><b id="kpiHigh">2</b></div>
+        <div class="kpi-card"><span>需練場／觀察中</span><b id="kpiTrain">1</b></div>
+        <div class="kpi-card"><span>本季升／降級判定</span><b id="kpiAdj">2</b></div>
+      </div>
+
+      <div class="filter-card">
+        <input id="searchName" type="text" placeholder="搜尋姓名或背號..." oninput="applyFilters()" />
+        <select id="filterSuitability" onchange="applyFilters()">
+          <option value="">適性定位：全部</option>
+          <option value="高強度可排">高強度可排</option>
+          <option value="一般例行穩定">一般例行穩定</option>
+          <option value="練經驗中">練經驗中</option>
+        </select>
+        <select id="filterAdj" onchange="applyFilters()">
+          <option value="">升／降級判定：全部</option>
+          <option value="建議升階">建議升階</option>
+          <option value="維持現級">維持現級</option>
+          <option value="觀察／建議降階">觀察／建議降階</option>
+        </select>
+      </div>
+
+      <div class="table-card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>人員</th>
+                <th>系統自動等級</th>
+                <th>出勤紀錄</th>
+                <th>上課紀錄</th>
+                <th>盃賽強度經歷</th>
+                <th>適性定位</th>
+                <th>考核與升／降判定</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="evalTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 考核與升／降級抽屜 -->
+  <div id="drawerBackdrop" class="drawer-backdrop" onclick="if(event.target===this) closeEvalModal()">
+    <div class="drawer">
+      <div>
+        <h2 id="drawerTitle">人員考核與等級判定</h2>
+        <div id="drawerSub" class="sub-stat"></div>
+      </div>
+
+      <div class="form-group">
+        <label>考核主責（裁判長／紀錄長）</label>
+        <select id="fAssessor">
+          <option value="裁判長">裁判長</option>
+          <option value="紀錄長">紀錄長</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>盃賽強度適性（非單純看累積場數）</label>
+        <select id="fSuitability">
+          <option value="練經驗中">練經驗中（建議先排一般／練場場次）</option>
+          <option value="一般例行穩定">一般例行穩定（可獨立承擔常規賽事）</option>
+          <option value="高強度可排">高強度可排（可支援關鍵盃賽／高張力賽事）</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>升／降級判定</label>
+        <select id="fAdj">
+          <option value="維持現級">維持現級</option>
+          <option value="建議升階">建議升階（升一級）</option>
+          <option value="觀察／建議降階">觀察／建議降階（降一級或列觀察）</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>考核觀察重點／評語</label>
+        <textarea id="fNote" rows="4" placeholder="例如：場次多但高張力盃賽判罰節奏仍需磨練，建議先安排中強度盃賽累積經驗..."></textarea>
+      </div>
+
+      <div class="drawer-footer">
+        <button class="btn" onclick="closeEvalModal()">取消</button>
+        <button class="btn primary" onclick="saveEval()">儲存判定（範本）</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const sampleMembers = [
+      {
+        id: 1,
+        role: 'UMPIRE',
+        roleLabel: '裁判員',
+        name: '林志豪',
+        number: '#18',
+        sysLevel: 'B級（自動算分 84）',
+        attendance: '出勤 28 場（準時 27 / 異動 1）',
+        course: '研習 4 堂 / 測驗通過',
+        cupExp: '高強度盃賽 2 場｜例行賽 26 場',
+        suitability: '練經驗中',
+        adj: '維持現級',
+        assessor: '裁判長',
+        note: '累積場數夠但高強度盃賽經驗少，建議先練中強度賽事。'
+      },
+      {
+        id: 2,
+        role: 'UMPIRE',
+        roleLabel: '裁判員',
+        name: '陳冠宇',
+        number: '#07',
+        sysLevel: 'A級（自動算分 92）',
+        attendance: '出勤 46 場（準時 46 / 異動 0）',
+        course: '研習 6 堂 / 進階講習完訓',
+        cupExp: '高強度盃賽 14 場｜決賽 5 場',
+        suitability: '高強度可排',
+        adj: '建議升階',
+        assessor: '裁判長',
+        note: '臨場抗壓與站位穩定，符合高強度盃賽與升階標準。'
+      },
+      {
+        id: 3,
+        role: 'SCORER',
+        roleLabel: '紀錄員',
+        name: '張雅婷',
+        number: 'R03',
+        sysLevel: 'B級（自動算分 88）',
+        attendance: '出勤 31 場（準時 30 / 異動 1）',
+        course: '紀錄規範 5 堂 / 系統實作通過',
+        cupExp: '高強度盃賽 8 場｜例行賽 23 場',
+        suitability: '高強度可排',
+        adj: '維持現級',
+        assessor: '紀錄長',
+        note: '特殊Play與更替紀錄正確率高，可支援高強度盃賽。'
+      },
+      {
+        id: 4,
+        role: 'SCORER',
+        roleLabel: '紀錄員',
+        name: '黃柏翰',
+        number: 'R11',
+        sysLevel: 'C級（自動算分 71）',
+        attendance: '出勤 12 場（準時 10 / 異動 2）',
+        course: '紀錄規範 2 堂 / 1 堂待補',
+        cupExp: '高強度盃賽 0 場｜例行賽 12 場',
+        suitability: '一般例行穩定',
+        adj: '觀察／建議降階',
+        assessor: '紀錄長',
+        note: '近期出勤異動較多且缺一堂課程，先列觀察並留意級別調整。'
+      }
+    ];
+
+    let editingId = null;
+
+    function badgeSuit(val) {
+      if (val === '高強度可排') return `<span class="badge b-high">${val}</span>`;
+      if (val === '練經驗中') return `<span class="badge b-train">${val}</span>`;
+      return `<span class="badge b-sys">${val}</span>`;
+    }
+
+    function badgeAdj(val) {
+      if (val === '建議升階') return `<span class="badge b-up">${val}</span>`;
+      if (val === '觀察／建議降階') return `<span class="badge b-down">${val}</span>`;
+      return `<span class="badge b-sys">${val}</span>`;
+    }
+
+    function applyFilters() {
+      const scope = document.getElementById('roleScope').value;
+      const q = document.getElementById('searchName').value.trim().toLowerCase();
+      const suit = document.getElementById('filterSuitability').value;
+      const adj = document.getElementById('filterAdj').value;
+
+      const list = sampleMembers.filter(m => {
+        if (scope !== 'ALL' && m.role !== scope) return false;
+        if (q && !(`${m.name}${m.number}`.toLowerCase().includes(q))) return false;
+        if (suit && m.suitability !== suit) return false;
+        if (adj && m.adj !== adj) return false;
+        return true;
+      });
+
+      document.getElementById('kpiTotal').textContent = list.length;
+      document.getElementById('kpiHigh').textContent = list.filter(x => x.suitability === '高強度可排').length;
+      document.getElementById('kpiTrain').textContent = list.filter(x => x.suitability === '練經驗中').length;
+      document.getElementById('kpiAdj').textContent = list.filter(x => x.adj !== '維持現級').length;
+
+      document.getElementById('evalTbody').innerHTML = list.map(m => `
+        <tr>
+          <td>
+            <b>${m.name}</b> <span class="sub-stat" style="display:inline;">${m.number}</span>
+            <span class="sub-stat">${m.roleLabel}</span>
+          </td>
+          <td><span class="badge b-sys">${m.sysLevel}</span></td>
+          <td>${m.attendance}</td>
+          <td>${m.course}</td>
+          <td>${m.cupExp}</td>
+          <td>${badgeSuit(m.suitability)}</td>
+          <td>
+            ${badgeAdj(m.adj)}
+            <span class="sub-stat">由${m.assessor}評：${m.note}</span>
+          </td>
+          <td>
+            <button class="btn" onclick="openEvalModal(${m.id})">考核／判定</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openEvalModal(id) {
+      const m = sampleMembers.find(x => x.id === id) || sampleMembers[0];
+      editingId = m.id;
+      document.getElementById('drawerTitle').textContent = `考核與判定：${m.name}（${m.number}）`;
+      document.getElementById('drawerSub').textContent = `${m.roleLabel}｜目前${m.sysLevel}`;
+      document.getElementById('fAssessor').value = m.assessor || (m.role === 'SCORER' ? '紀錄長' : '裁判長');
+      document.getElementById('fSuitability').value = m.suitability;
+      document.getElementById('fAdj').value = m.adj;
+      document.getElementById('fNote').value = m.note;
+      document.getElementById('drawerBackdrop').classList.add('open');
+    }
+
+    function closeEvalModal() {
+      document.getElementById('drawerBackdrop').classList.remove('open');
+    }
+
+    function saveEval() {
+      const m = sampleMembers.find(x => x.id === editingId);
+      if (m) {
+        m.assessor = document.getElementById('fAssessor').value;
+        m.suitability = document.getElementById('fSuitability').value;
+        m.adj = document.getElementById('fAdj').value;
+        m.note = document.getElementById('fNote').value.trim();
+      }
+      closeEvalModal();
+      applyFilters();
+    }
+
+    applyFilters();
+  </script>
+</body>
+</html>
