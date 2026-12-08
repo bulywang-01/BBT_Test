@@ -305,6 +305,10 @@
       line-height: 1.4;
       color: #1e293b;
     }
+    .att-course-stack b {
+      color: var(--ink);
+      font-weight: 800;
+    }
     .att-course-sub {
       color: #475569;
       font-size: 12px;
@@ -921,8 +925,8 @@
     function formatAttCourseStack(member) {
       return `
         <div class="att-course-stack">
-          <div>${member.attendance}</div>
-          <div class="att-course-sub">${member.course}</div>
+          <div><b>出勤</b> ${member.attendance}</div>
+          <div class="att-course-sub"><b>上課</b> ${member.course}</div>
         </div>
       `;
     }
@@ -964,7 +968,7 @@
         number: '#18',
         ctbaGrade: 'B',
         sysGrade: '銀',
-        attendance: '出勤 28 場（準時 27 / 異動 1）',
+        attendance: '28 場（準時 27 / 異動 1）',
         course: '裁判講習 4 堂 / 規則測驗通過',
         cupExp: {
           major: { regular: 1, post: 0, season: 1, total: 2 },
@@ -984,7 +988,7 @@
         number: '#07',
         ctbaGrade: 'A',
         sysGrade: '銀',
-        attendance: '出勤 46 場（準時 46 / 異動 0）',
+        attendance: '46 場（準時 46 / 異動 0）',
         course: '裁判講習 6 堂 / 進階研習完訓',
         cupExp: {
           major: { regular: 14, post: 5, season: 19, total: 38 },
@@ -1004,7 +1008,7 @@
         number: 'R03',
         ctbaGrade: 'B',
         sysGrade: '銀',
-        attendance: '出勤 31 場（準時 30 / 異動 1）',
+        attendance: '31 場（準時 30 / 異動 1）',
         course: '棒球紀錄 5 堂 / 紀錄實作通過',
         cupExp: {
           major: { regular: 8, post: 2, season: 10, total: 20 },
@@ -1024,7 +1028,7 @@
         number: 'R11',
         ctbaGrade: '',
         sysGrade: '銅',
-        attendance: '出勤 12 場（準時 10 / 異動 2）',
+        attendance: '12 場（準時 10 / 異動 2）',
         course: '棒球紀錄 2 堂 / 1 堂待補',
         cupExp: {
           major: { regular: 0, post: 0, season: 0, total: 0 },
@@ -1044,7 +1048,7 @@
         number: '#29',
         ctbaGrade: 'C',
         sysGrade: '育成',
-        attendance: '出勤 6 場（準時 6 / 異動 0）',
+        attendance: '6 場（準時 6 / 異動 0）',
         course: '新進裁判講習 2 堂 / 測驗通過',
         cupExp: {
           major: { regular: 0, post: 0, season: 0, total: 0 },
