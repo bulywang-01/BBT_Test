@@ -287,7 +287,6 @@
     }
     .drawer h2 { margin: 0; font-size: 18px; font-weight: 900; }
 
-    /* 統一受評核人員基本資料字體大小與顏色 */
     .member-profile-card {
       background: #f8fafc;
       border: 1px solid var(--line);
@@ -302,6 +301,32 @@
     }
     .member-profile-row {
       line-height: 1.5;
+    }
+    .batch-check-list {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 10px;
+      max-height: 170px;
+      overflow-y: auto;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .batch-check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e293b;
+      cursor: pointer;
+    }
+    .batch-check-item input {
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      cursor: pointer;
     }
 
     .form-group label {
@@ -355,7 +380,7 @@
         • 管理員：顯示全部（裁判＋紀錄）<br/>
         • 裁判長：僅顯示裁判員<br/>
         • 紀錄長：僅顯示紀錄員<br/>
-        • 可手動指定升級 A/B/C 或降級 C/B/A
+        • 單人判定或批次審核皆可指定 A/B/C
       </div>
     </aside>
 
@@ -373,7 +398,7 @@
             <option value="CHIEF_SCORER">紀錄長（僅顯示紀錄）</option>
           </select>
           <span id="lockedScopeBadge" class="role-lock-tag">範圍：裁判＋紀錄</span>
-          <button class="btn primary" onclick="openEvalModal()">＋ 新增考核／判定</button>
+          <button class="btn primary" onclick="openBatchModal()">☑️ 批次審核</button>
         </div>
       </div>
 
@@ -426,7 +451,7 @@
     </main>
   </div>
 
-  <!-- 考核與升／降級抽屜 -->
+  <!-- 單人考核與升／降級抽屜 -->
   <div id="drawerBackdrop" class="drawer-backdrop" onclick="if(event.target===this) closeEvalModal()">
     <div class="drawer">
       <h2 id="drawerTitle">考核與判定：林志豪</h2>
@@ -484,6 +509,65 @@
       <div class="drawer-footer">
         <button class="btn" onclick="closeEvalModal()">取消</button>
         <button class="btn primary" onclick="saveEval()">儲存判定（範本）</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 批次審核抽屜 -->
+  <div id="batchBackdrop" class="drawer-backdrop" onclick="if(event.target===this) closeBatchModal()">
+    <div class="drawer">
+      <h2>☑️ 批次審核</h2>
+      <div class="member-profile-card">
+        <div id="batchScopeInfo" class="member-profile-row">適用範圍：目前篩選清單人員</div>
+        <div id="batchSelectedCount" class="member-profile-row">已勾選：0 人</div>
+      </div>
+
+      <div class="form-group">
+        <label>
+          <span>勾選要批次審核的人員</span>
+          <span style="display:flex; gap:6px;">
+            <button type="button" class="btn sm" onclick="setAllBatchChecks(true)">全選</button>
+            <button type="button" class="btn sm" onclick="setAllBatchChecks(false)">全不選</button>
+          </span>
+        </label>
+        <div id="batchCheckList" class="batch-check-list"></div>
+      </div>
+
+      <div class="form-group">
+        <label>批次設定盃賽強度適性</label>
+        <select id="bSuitability" onchange="onBatchCriteriaChange()">
+          <option value="__KEEP__">（不變更既有適性）</option>
+          <option value="練場磨練中">練場磨練中</option>
+          <option value="一般賽事穩定">一般賽事穩定</option>
+          <option value="高強度盃賽可排">高強度盃賽可排</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>批次設定升／降級（指定 A / B / C）</label>
+        <select id="bAdj" onchange="onBatchCriteriaChange()">
+          <option value="__KEEP__">（不變更既有升／降級）</option>
+          <option value="維持現級">維持現級</option>
+          <option value="升級為 A">升級為 A</option>
+          <option value="升級為 B">升級為 B</option>
+          <option value="升級為 C">升級為 C</option>
+          <option value="降級為 C">降級為 C</option>
+          <option value="降級為 B">降級為 B</option>
+          <option value="降級為 A">降級為 A</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>
+          <span>批次評語（選填；留空則依每人身分與設定自動套用預設句）</span>
+          <button type="button" class="btn sm" onclick="fillBatchPresetNote()">套用預設句</button>
+        </label>
+        <textarea id="bNote" rows="3" placeholder="留空時將依每位人員的身分（裁判／紀錄）與設定自動產生預設評語..."></textarea>
+      </div>
+
+      <div class="drawer-footer">
+        <button class="btn" onclick="closeBatchModal()">取消</button>
+        <button class="btn primary" onclick="saveBatchEval()">套用批次審核（範本）</button>
       </div>
     </div>
   </div>
@@ -558,6 +642,7 @@
 
     let editingId = null;
     let userEditedNote = false;
+    let currentFilteredList = [];
 
     function getCurrentMember() {
       return sampleMembers.find(x => Number(x.id) === Number(editingId)) || null;
@@ -684,6 +769,7 @@
         if (adj && m.adj !== adj) return false;
         return true;
       });
+      currentFilteredList = list;
 
       document.getElementById('kpiTotal').textContent = list.length;
       document.getElementById('kpiHigh').textContent = list.filter(x => x.suitability === '高強度盃賽可排').length;
@@ -741,6 +827,77 @@
         m.note = document.getElementById('fNote').value.trim();
       }
       closeEvalModal();
+      applyFilters();
+    }
+
+    function openBatchModal() {
+      const candidates = currentFilteredList.length ? currentFilteredList : getScopedMembers();
+      const roleFilter = getAllowedRoleFilter();
+      document.getElementById('batchScopeInfo').textContent =
+        roleFilter === 'CHIEF_UMPIRE' ? '適用範圍：裁判員（目前篩選清單）' :
+        roleFilter === 'CHIEF_SCORER' ? '適用範圍：紀錄員（目前篩選清單）' :
+        '適用範圍：目前篩選清單人員';
+
+      document.getElementById('batchCheckList').innerHTML = candidates.map(m => `
+        <label class="batch-check-item">
+          <input type="checkbox" class="batch-member-cb" value="${m.id}" checked onchange="updateBatchSelectedCount()" />
+          <span>${m.name}（${m.number}・${m.roleLabel}）— ${m.suitability} / ${m.adj}</span>
+        </label>
+      `).join('');
+
+      document.getElementById('bSuitability').value = '__KEEP__';
+      document.getElementById('bAdj').value = '__KEEP__';
+      document.getElementById('bNote').value = '';
+      updateBatchSelectedCount();
+      document.getElementById('batchBackdrop').classList.add('open');
+    }
+
+    function closeBatchModal() {
+      document.getElementById('batchBackdrop').classList.remove('open');
+    }
+
+    function setAllBatchChecks(checked) {
+      document.querySelectorAll('.batch-member-cb').forEach(cb => { cb.checked = checked; });
+      updateBatchSelectedCount();
+    }
+
+    function updateBatchSelectedCount() {
+      const count = document.querySelectorAll('.batch-member-cb:checked').length;
+      document.getElementById('batchSelectedCount').textContent = `已勾選：${count} 人`;
+    }
+
+    function fillBatchPresetNote() {
+      const suitVal = document.getElementById('bSuitability').value;
+      const adjVal = document.getElementById('bAdj').value;
+      const suit = suitVal === '__KEEP__' ? '一般賽事穩定' : suitVal;
+      const adj = adjVal === '__KEEP__' ? '維持現級' : adjVal;
+      document.getElementById('bNote').value = generatePresetNote('UMPIRE', suit, adj);
+    }
+
+    function onBatchCriteriaChange() {
+      // 留空時會依每人各自狀態套用預設句，若使用者已手動填寫則不覆蓋
+    }
+
+    function saveBatchEval() {
+      const ids = Array.from(document.querySelectorAll('.batch-member-cb:checked')).map(cb => Number(cb.value));
+      if (!ids.length) {
+        alert('請至少勾選一位人員');
+        return;
+      }
+      const suitVal = document.getElementById('bSuitability').value;
+      const adjVal = document.getElementById('bAdj').value;
+      const customNote = document.getElementById('bNote').value.trim();
+
+      ids.forEach(id => {
+        const m = sampleMembers.find(x => Number(x.id) === id);
+        if (!m) return;
+        if (suitVal !== '__KEEP__') m.suitability = suitVal;
+        if (adjVal !== '__KEEP__') m.adj = adjVal;
+        m.assessor = m.role === 'SCORER' ? '紀錄長' : '裁判長';
+        m.note = customNote || generatePresetNote(m.role, m.suitability, m.adj);
+      });
+
+      closeBatchModal();
       applyFilters();
     }
 
