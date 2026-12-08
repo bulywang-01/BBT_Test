@@ -190,6 +190,7 @@
       align-items: center;
       gap: 6px;
       min-width: 0;
+      overflow: hidden;
     }
     .kpi-card.ctba {
       background: #eff6ff;
@@ -200,18 +201,23 @@
       flex-direction: column;
       gap: 1px;
       min-width: 0;
+      flex: 1 1 auto;
     }
     .kpi-card-label span {
       font-size: 12px;
       color: var(--ink);
       font-weight: 800;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .kpi-card-label small {
       font-size: 10.5px;
       color: var(--muted);
       font-weight: 700;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .kpi-card b {
       font-size: 17px;
@@ -322,30 +328,60 @@
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: 12px;
-      padding: 11px 12px;
+      padding: 12px;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
       display: flex;
       flex-direction: column;
-      gap: 7px;
-    }
-    .m-card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
       gap: 8px;
     }
-    .m-card-name-row {
+    .m-card-head {
       display: flex;
+      justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
+      gap: 8px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid #f1f5f9;
     }
-    .m-card-meta {
+    .m-card-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .m-card-sub {
       font-size: 12px;
       color: var(--muted);
       font-weight: 700;
+      margin-left: 4px;
     }
-    .m-card-badges {
+    .m-card-grades {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .m-grade-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .m-grade-box small {
+      font-size: 10.5px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .m-grade-box b {
+      font-size: 12.5px;
+      color: var(--ink);
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .m-card-tags {
       display: flex;
       flex-wrap: wrap;
       gap: 5px;
@@ -354,10 +390,10 @@
     .m-card-stats {
       background: #f8fafc;
       border-radius: 8px;
-      padding: 7px 10px;
+      padding: 8px 10px;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
       font-size: 12px;
       color: #334155;
       line-height: 1.4;
@@ -374,9 +410,11 @@
     .m-card-note {
       font-size: 12px;
       color: #475569;
-      line-height: 1.4;
-      border-top: 1px dashed #e2e8f0;
-      padding-top: 6px;
+      line-height: 1.45;
+      background: #fafbfd;
+      border-left: 3px solid #cbd5e1;
+      padding: 6px 9px;
+      border-radius: 0 6px 6px 0;
     }
 
     /* 考核與批次抽屜 */
@@ -505,16 +543,16 @@
       }
       .kpi-row-4 {
         grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 5px;
+        gap: 4px;
       }
       .kpi-card {
         padding: 5px 6px;
         border-radius: 8px;
-        gap: 3px;
+        gap: 2px;
       }
       .kpi-card-label span { font-size: 11px; }
-      .kpi-card-label small { font-size: 9px; letter-spacing: -0.3px; }
-      .kpi-card b { font-size: 14.5px; }
+      .kpi-card-label small { font-size: 9px; letter-spacing: -0.4px; }
+      .kpi-card b { font-size: 14px; }
       .filter-card {
         padding: 8px 10px;
         gap: 6px;
@@ -609,28 +647,28 @@
           <div class="kpi-card ctba">
             <div class="kpi-card-label">
               <span>A 級</span>
-              <small id="kpiCtbaASub">中華棒協資格・裁 0 / 紀 0</small>
+              <small id="kpiCtbaASub">裁 0 / 紀 0</small>
             </div>
             <b id="kpiCtbaA">0</b>
           </div>
           <div class="kpi-card ctba">
             <div class="kpi-card-label">
               <span>B 級</span>
-              <small id="kpiCtbaBSub">中華棒協資格・裁 0 / 紀 0</small>
+              <small id="kpiCtbaBSub">裁 0 / 紀 0</small>
             </div>
             <b id="kpiCtbaB">0</b>
           </div>
           <div class="kpi-card ctba">
             <div class="kpi-card-label">
               <span>C 級</span>
-              <small id="kpiCtbaCSub">中華棒協資格・裁 0 / 紀 0</small>
+              <small id="kpiCtbaCSub">裁 0 / 紀 0</small>
             </div>
             <b id="kpiCtbaC">0</b>
           </div>
           <div class="kpi-card ctba">
             <div class="kpi-card-label">
               <span>無證照</span>
-              <small id="kpiCtbaNoneSub">中華棒協資格・裁 0 / 紀 0</small>
+              <small id="kpiCtbaNoneSub">裁 0 / 紀 0</small>
             </div>
             <b id="kpiCtbaNone">0</b>
           </div>
@@ -1095,7 +1133,7 @@
         const u = subset.filter(x => x.role === 'UMPIRE').length;
         const s = subset.filter(x => x.role === 'SCORER').length;
         document.getElementById(c.countId).textContent = subset.length;
-        document.getElementById(c.subId).textContent = `中華棒協資格・裁 ${u} / 紀 ${s}`;
+        document.getElementById(c.subId).textContent = `裁 ${u} / 紀 ${s}`;
       });
     }
 
@@ -1125,7 +1163,9 @@
             <b>${m.name}</b> <span style="color:#64748b; font-size:12px;">${m.number}</span>
             <span class="sub-stat">${m.roleLabel}</span>
           </td>
-          <td class="nowrap"><span class="badge b-sys">${formatCombinedGrade(m)}</span></td>
+          <td class="nowrap">
+            <span class="badge b-sys">${formatCombinedGrade(m)}</span>
+          </td>
           <td class="nowrap">${m.attendance}</td>
           <td class="nowrap">${m.course}</td>
           <td class="nowrap">${m.cupExp}</td>
@@ -1142,19 +1182,26 @@
 
       document.getElementById('mobileCardList').innerHTML = list.map(m => `
         <div class="m-card">
-          <div class="m-card-top">
+          <div class="m-card-head">
             <div>
-              <div class="m-card-name-row">
-                <b style="font-size:15px;">${m.name}</b>
-                <span class="m-card-meta">${m.number}・${m.roleLabel}</span>
-              </div>
-              <div class="m-card-badges" style="margin-top:5px;">
-                <span class="badge b-sys">${formatCombinedGrade(m)}</span>
-                ${badgeSuit(m.suitability)}
-                ${badgeAdj(m.adj)}
-              </div>
+              <span class="m-card-title">${m.name}</span>
+              <span class="m-card-sub">${m.number}・${m.roleLabel}</span>
             </div>
             <button class="btn sm" onclick="openEvalModal(${m.id})">考核／判定</button>
+          </div>
+          <div class="m-card-grades">
+            <div class="m-grade-box">
+              <small>聯盟級別</small>
+              <b>${formatLeagueGrade(m.sysGrade)}</b>
+            </div>
+            <div class="m-grade-box">
+              <small>中華棒協資格</small>
+              <b>${formatCtbaGrade(m.ctbaGrade)}</b>
+            </div>
+          </div>
+          <div class="m-card-tags">
+            ${badgeSuit(m.suitability)}
+            ${badgeAdj(m.adj)}
           </div>
           <div class="m-card-stats">
             <div class="m-card-stat-row"><span class="m-card-stat-label">出勤：</span><span>${m.attendance}</span></div>
