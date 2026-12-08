@@ -113,6 +113,15 @@
       gap: 8px;
       align-items: center;
     }
+    .role-lock-tag {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+    }
     .btn {
       border: 1px solid var(--line);
       background: #fff;
@@ -229,7 +238,7 @@
     .drawer-backdrop.open { display: flex; }
     .drawer {
       width: 100%;
-      max-width: 440px;
+      max-width: 450px;
       background: #fff;
       height: 100%;
       padding: 20px;
@@ -254,6 +263,7 @@
       padding: 8px 10px;
       font-size: 13px;
       font-family: inherit;
+      background: #fff;
     }
     .drawer-footer {
       margin-top: auto;
@@ -284,10 +294,11 @@
         <a class="nav-item active" href="#eval">人員考核與適性</a>
       </div>
       <div style="font-size:11.5px; color:#94a3b8; line-height:1.6; padding:10px; background:#1e293b; border-radius:10px;">
-        <b>設計重點：</b><br/>
-        • 系統自動等級 ≠ 盃賽強度適性<br/>
-        • 由裁判長／紀錄長做考核與升／降判定<br/>
-        • 主畫面整合出勤、上課、強度經歷與考核狀態
+        <b>權限與判定原則：</b><br/>
+        • 管理員：顯示全部（裁判＋紀錄）<br/>
+        • 裁判長：僅顯示裁判員<br/>
+        • 紀錄長：僅顯示紀錄員<br/>
+        • 可手動指定升級 A/B/C 或降級 C/B/A
       </div>
     </aside>
 
@@ -295,23 +306,25 @@
       <div class="topbar">
         <div>
           <h1>📋 人員考核與適性判定（介面範本）</h1>
-          <p>整合出勤紀錄、上課紀錄、盃賽強度經歷與長官考核，輔助升／降級與適性指派</p>
+          <p id="roleScopeDesc">目前身分：管理員（顯示全部人員）</p>
         </div>
         <div class="toolbar-actions">
-          <select id="roleScope" onchange="applyFilters()" title="切換視角">
-            <option value="ALL">全部人員（裁判＋紀錄）</option>
-            <option value="UMPIRE">裁判長視角（裁判員）</option>
-            <option value="SCORER">紀錄長視角（紀錄員）</option>
+          <label style="font-size:12px; font-weight:800; color:#475569;">模擬身分：</label>
+          <select id="demoRole" onchange="onDemoRoleChange()" style="height:34px; border:1px solid #cbd5e1; border-radius:8px; padding:0 8px; font-size:12.5px; font-weight:700;">
+            <option value="ADMIN">管理員（顯示全部）</option>
+            <option value="CHIEF_UMPIRE">裁判長（僅顯示裁判）</option>
+            <option value="CHIEF_SCORER">紀錄長（僅顯示紀錄）</option>
           </select>
-          <button class="btn primary" onclick="openEvalModal(1)">＋ 新增考核／判定</button>
+          <span id="lockedScopeBadge" class="role-lock-tag">範圍：裁判＋紀錄</span>
+          <button class="btn primary" onclick="openEvalModal()">＋ 新增考核／判定</button>
         </div>
       </div>
 
       <div class="kpi-row">
-        <div class="kpi-card"><span>受評總人數</span><b id="kpiTotal">4</b></div>
-        <div class="kpi-card"><span>可支援高強度盃賽</span><b id="kpiHigh">2</b></div>
-        <div class="kpi-card"><span>需練場／觀察中</span><b id="kpiTrain">1</b></div>
-        <div class="kpi-card"><span>本季升／降級判定</span><b id="kpiAdj">2</b></div>
+        <div class="kpi-card"><span>受評人數</span><b id="kpiTotal">0</b></div>
+        <div class="kpi-card"><span>高強度可排</span><b id="kpiHigh">0</b></div>
+        <div class="kpi-card"><span>練經驗中</span><b id="kpiTrain">0</b></div>
+        <div class="kpi-card"><span>手動升／降級判定</span><b id="kpiAdj">0</b></div>
       </div>
 
       <div class="filter-card">
@@ -324,9 +337,13 @@
         </select>
         <select id="filterAdj" onchange="applyFilters()">
           <option value="">升／降級判定：全部</option>
-          <option value="建議升階">建議升階</option>
+          <option value="升級為 A">升級為 A</option>
+          <option value="升級為 B">升級為 B</option>
+          <option value="升級為 C">升級為 C</option>
+          <option value="降級為 C">降級為 C</option>
+          <option value="降級為 B">降級為 B</option>
+          <option value="降級為 A">降級為 A</option>
           <option value="維持現級">維持現級</option>
-          <option value="觀察／建議降階">觀察／建議降階</option>
         </select>
       </div>
 
@@ -341,7 +358,7 @@
                 <th>上課紀錄</th>
                 <th>盃賽強度經歷</th>
                 <th>適性定位</th>
-                <th>考核與升／降判定</th>
+                <th>升／降級判定與評語</th>
                 <th>操作</th>
               </tr>
             </thead>
@@ -361,6 +378,11 @@
       </div>
 
       <div class="form-group">
+        <label>選擇考核對象</label>
+        <select id="fTargetMember" onchange="onTargetMemberChange()"></select>
+      </div>
+
+      <div class="form-group">
         <label>考核主責（裁判長／紀錄長）</label>
         <select id="fAssessor">
           <option value="裁判長">裁判長</option>
@@ -369,7 +391,7 @@
       </div>
 
       <div class="form-group">
-        <label>盃賽強度適性（非單純看累積場數）</label>
+        <label>盃賽強度適性</label>
         <select id="fSuitability">
           <option value="練經驗中">練經驗中（建議先排一般／練場場次）</option>
           <option value="一般例行穩定">一般例行穩定（可獨立承擔常規賽事）</option>
@@ -378,17 +400,27 @@
       </div>
 
       <div class="form-group">
-        <label>升／降級判定</label>
+        <label>手動給予升／降級（指定 A / B / C）</label>
         <select id="fAdj">
-          <option value="維持現級">維持現級</option>
-          <option value="建議升階">建議升階（升一級）</option>
-          <option value="觀察／建議降階">觀察／建議降階（降一級或列觀察）</option>
+          <optgroup label="維持">
+            <option value="維持現級">維持現級</option>
+          </optgroup>
+          <optgroup label="手動升級">
+            <option value="升級為 A">升級為 A</option>
+            <option value="升級為 B">升級為 B</option>
+            <option value="升級為 C">升級為 C</option>
+          </optgroup>
+          <optgroup label="手動降級">
+            <option value="降級為 C">降級為 C</option>
+            <option value="降級為 B">降級為 B</option>
+            <option value="降級為 A">降級為 A</option>
+          </optgroup>
         </select>
       </div>
 
       <div class="form-group">
         <label>考核觀察重點／評語</label>
-        <textarea id="fNote" rows="4" placeholder="例如：場次多但高張力盃賽判罰節奏仍需磨練，建議先安排中強度盃賽累積經驗..."></textarea>
+        <textarea id="fNote" rows="4" placeholder="填寫升／降級理由或盃賽強度適性建議..."></textarea>
       </div>
 
       <div class="drawer-footer">
@@ -426,9 +458,9 @@
         course: '研習 6 堂 / 進階講習完訓',
         cupExp: '高強度盃賽 14 場｜決賽 5 場',
         suitability: '高強度可排',
-        adj: '建議升階',
+        adj: '升級為 A',
         assessor: '裁判長',
-        note: '臨場抗壓與站位穩定，符合高強度盃賽與升階標準。'
+        note: '臨場抗壓與站位穩定，手動核定升級為 A。'
       },
       {
         id: 3,
@@ -441,9 +473,9 @@
         course: '紀錄規範 5 堂 / 系統實作通過',
         cupExp: '高強度盃賽 8 場｜例行賽 23 場',
         suitability: '高強度可排',
-        adj: '維持現級',
+        adj: '升級為 A',
         assessor: '紀錄長',
-        note: '特殊Play與更替紀錄正確率高，可支援高強度盃賽。'
+        note: '紀錄正確率高且能扛高張力盃賽，手動核定升級為 A。'
       },
       {
         id: 4,
@@ -451,18 +483,43 @@
         roleLabel: '紀錄員',
         name: '黃柏翰',
         number: 'R11',
-        sysLevel: 'C級（自動算分 71）',
+        sysLevel: 'B級（自動算分 76）',
         attendance: '出勤 12 場（準時 10 / 異動 2）',
         course: '紀錄規範 2 堂 / 1 堂待補',
         cupExp: '高強度盃賽 0 場｜例行賽 12 場',
         suitability: '一般例行穩定',
-        adj: '觀察／建議降階',
+        adj: '降級為 C',
         assessor: '紀錄長',
-        note: '近期出勤異動較多且缺一堂課程，先列觀察並留意級別調整。'
+        note: '近期出勤異動較多且缺一堂課程，手動調整降級為 C。'
       }
     ];
 
     let editingId = null;
+
+    function getAllowedRoleFilter() {
+      const demoRole = document.getElementById('demoRole').value;
+      if (demoRole === 'CHIEF_UMPIRE') return 'UMPIRE';
+      if (demoRole === 'CHIEF_SCORER') return 'SCORER';
+      return 'ALL';
+    }
+
+    function onDemoRoleChange() {
+      const demoRole = document.getElementById('demoRole').value;
+      const descEl = document.getElementById('roleScopeDesc');
+      const badgeEl = document.getElementById('lockedScopeBadge');
+
+      if (demoRole === 'CHIEF_UMPIRE') {
+        descEl.textContent = '目前身分：裁判長（僅顯示裁判員資料）';
+        badgeEl.textContent = '範圍：僅裁判員';
+      } else if (demoRole === 'CHIEF_SCORER') {
+        descEl.textContent = '目前身分：紀錄長（僅顯示紀錄員資料）';
+        badgeEl.textContent = '範圍：僅紀錄員';
+      } else {
+        descEl.textContent = '目前身分：管理員（顯示全部人員）';
+        badgeEl.textContent = '範圍：裁判＋紀錄';
+      }
+      applyFilters();
+    }
 
     function badgeSuit(val) {
       if (val === '高強度可排') return `<span class="badge b-high">${val}</span>`;
@@ -471,19 +528,22 @@
     }
 
     function badgeAdj(val) {
-      if (val === '建議升階') return `<span class="badge b-up">${val}</span>`;
-      if (val === '觀察／建議降階') return `<span class="badge b-down">${val}</span>`;
+      if (val.startsWith('升級')) return `<span class="badge b-up">${val}</span>`;
+      if (val.startsWith('降級')) return `<span class="badge b-down">${val}</span>`;
       return `<span class="badge b-sys">${val}</span>`;
     }
 
+    function getScopedMembers() {
+      const roleFilter = getAllowedRoleFilter();
+      return sampleMembers.filter(m => roleFilter === 'ALL' || m.role === roleFilter);
+    }
+
     function applyFilters() {
-      const scope = document.getElementById('roleScope').value;
       const q = document.getElementById('searchName').value.trim().toLowerCase();
       const suit = document.getElementById('filterSuitability').value;
       const adj = document.getElementById('filterAdj').value;
 
-      const list = sampleMembers.filter(m => {
-        if (scope !== 'ALL' && m.role !== scope) return false;
+      const list = getScopedMembers().filter(m => {
         if (q && !(`${m.name}${m.number}`.toLowerCase().includes(q))) return false;
         if (suit && m.suitability !== suit) return false;
         if (adj && m.adj !== adj) return false;
@@ -517,8 +577,20 @@
       `).join('');
     }
 
-    function openEvalModal(id) {
-      const m = sampleMembers.find(x => x.id === id) || sampleMembers[0];
+    function populateMemberSelect(selectedId) {
+      const scoped = getScopedMembers();
+      const sel = document.getElementById('fTargetMember');
+      sel.innerHTML = scoped.map(m => `
+        <option value="${m.id}" ${Number(m.id) === Number(selectedId) ? 'selected' : ''}>
+          ${m.name}（${m.number}・${m.roleLabel}）
+        </option>
+      `).join('');
+    }
+
+    function onTargetMemberChange() {
+      const id = Number(document.getElementById('fTargetMember').value);
+      const m = sampleMembers.find(x => Number(x.id) === id);
+      if (!m) return;
       editingId = m.id;
       document.getElementById('drawerTitle').textContent = `考核與判定：${m.name}（${m.number}）`;
       document.getElementById('drawerSub').textContent = `${m.roleLabel}｜目前${m.sysLevel}`;
@@ -526,6 +598,14 @@
       document.getElementById('fSuitability').value = m.suitability;
       document.getElementById('fAdj').value = m.adj;
       document.getElementById('fNote').value = m.note;
+    }
+
+    function openEvalModal(id) {
+      const scoped = getScopedMembers();
+      if (!scoped.length) return;
+      const target = scoped.find(x => Number(x.id) === Number(id)) || scoped[0];
+      populateMemberSelect(target.id);
+      onTargetMemberChange();
       document.getElementById('drawerBackdrop').classList.add('open');
     }
 
@@ -534,7 +614,8 @@
     }
 
     function saveEval() {
-      const m = sampleMembers.find(x => x.id === editingId);
+      const id = Number(document.getElementById('fTargetMember').value);
+      const m = sampleMembers.find(x => Number(x.id) === id);
       if (m) {
         m.assessor = document.getElementById('fAssessor').value;
         m.suitability = document.getElementById('fSuitability').value;
