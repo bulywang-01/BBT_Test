@@ -180,11 +180,6 @@
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 7px;
     }
-    .kpi-row-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 7px;
-    }
     .kpi-card {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
@@ -504,25 +499,22 @@
       .topbar { padding: 10px 12px; margin-bottom: 8px; }
       .topbar h1 { font-size: 16.5px; }
       .kpi-wrap {
-        padding: 7px 9px;
+        padding: 7px 8px;
         gap: 6px;
         margin-bottom: 8px;
       }
       .kpi-row-4 {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 6px;
-      }
-      .kpi-row-3 {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 6px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 5px;
       }
       .kpi-card {
-        padding: 6px 8px;
+        padding: 5px 6px;
         border-radius: 8px;
+        gap: 3px;
       }
       .kpi-card-label span { font-size: 11px; }
-      .kpi-card-label small { font-size: 10px; }
-      .kpi-card b { font-size: 15px; }
+      .kpi-card-label small { font-size: 9px; letter-spacing: -0.3px; }
+      .kpi-card b { font-size: 14.5px; }
       .filter-card {
         padding: 8px 10px;
         gap: 6px;
@@ -613,27 +605,34 @@
             <b id="kpi育成">0</b>
           </div>
         </div>
-        <div class="kpi-row-3">
+        <div class="kpi-row-4">
           <div class="kpi-card ctba">
             <div class="kpi-card-label">
-              <span>棒協 A 級裁判</span>
-              <small>中華棒協資格</small>
+              <span>A 級</span>
+              <small id="kpiCtbaASub">中華棒協資格・裁 0 / 紀 0</small>
             </div>
             <b id="kpiCtbaA">0</b>
           </div>
           <div class="kpi-card ctba">
             <div class="kpi-card-label">
-              <span>棒協 B 級裁判</span>
-              <small>中華棒協資格</small>
+              <span>B 級</span>
+              <small id="kpiCtbaBSub">中華棒協資格・裁 0 / 紀 0</small>
             </div>
             <b id="kpiCtbaB">0</b>
           </div>
           <div class="kpi-card ctba">
             <div class="kpi-card-label">
-              <span>棒協 C 級裁判</span>
-              <small>中華棒協資格</small>
+              <span>C 級</span>
+              <small id="kpiCtbaCSub">中華棒協資格・裁 0 / 紀 0</small>
             </div>
             <b id="kpiCtbaC">0</b>
+          </div>
+          <div class="kpi-card ctba">
+            <div class="kpi-card-label">
+              <span>無證照</span>
+              <small id="kpiCtbaNoneSub">中華棒協資格・裁 0 / 紀 0</small>
+            </div>
+            <b id="kpiCtbaNone">0</b>
           </div>
         </div>
       </div>
@@ -664,7 +663,7 @@
             <thead>
               <tr>
                 <th>人員</th>
-                <th>目前等級</th>
+                <th>聯盟／棒協等級</th>
                 <th>出勤紀錄</th>
                 <th>上課紀錄</th>
                 <th>盃賽強度經歷</th>
@@ -689,7 +688,7 @@
 
       <div class="member-profile-card">
         <div id="profileRoleNumber" class="member-profile-row">身分：裁判員（背號 #18）</div>
-        <div id="profileSysGrade" class="member-profile-row">目前等級：銀級</div>
+        <div id="profileSysGrade" class="member-profile-row">目前等級：聯盟銀級・棒協 B 級</div>
         <div id="profileTargetGrade" class="member-profile-row">此次指定結果：維持現有銀級</div>
       </div>
 
@@ -797,6 +796,18 @@
       return grade === '育成' ? '育成' : `${grade}級`;
     }
 
+    function formatLeagueGrade(grade) {
+      return grade === '育成' ? '聯盟育成' : `聯盟${grade}級`;
+    }
+
+    function formatCtbaGrade(ctbaGrade) {
+      return ctbaGrade ? `棒協 ${ctbaGrade} 級` : '無棒協證照';
+    }
+
+    function formatCombinedGrade(member) {
+      return `${formatLeagueGrade(member.sysGrade)}・${formatCtbaGrade(member.ctbaGrade)}`;
+    }
+
     function formatKeepLabel(grade) {
       return grade === '育成' ? '維持育成' : `維持現有${grade}級`;
     }
@@ -821,7 +832,6 @@
         number: '#18',
         ctbaGrade: 'B',
         sysGrade: '銀',
-        sysLevel: '銀級',
         attendance: '出勤 28 場（準時 27 / 異動 1）',
         course: '裁判講習 4 堂 / 規則測驗通過',
         cupExp: '高強度盃賽 2 場｜例行賽 26 場',
@@ -838,7 +848,6 @@
         number: '#07',
         ctbaGrade: 'A',
         sysGrade: '銀',
-        sysLevel: '銀級',
         attendance: '出勤 46 場（準時 46 / 異動 0）',
         course: '裁判講習 6 堂 / 進階研習完訓',
         cupExp: '高強度盃賽 14 場｜決賽 5 場',
@@ -853,9 +862,8 @@
         roleLabel: '紀錄員',
         name: '張雅婷',
         number: 'R03',
-        ctbaGrade: '',
+        ctbaGrade: 'B',
         sysGrade: '銀',
-        sysLevel: '銀級',
         attendance: '出勤 31 場（準時 30 / 異動 1）',
         course: '棒球紀錄 5 堂 / 紀錄實作通過',
         cupExp: '高強度盃賽 8 場｜例行賽 23 場',
@@ -872,7 +880,6 @@
         number: 'R11',
         ctbaGrade: '',
         sysGrade: '銅',
-        sysLevel: '銅級',
         attendance: '出勤 12 場（準時 10 / 異動 2）',
         course: '棒球紀錄 2 堂 / 1 堂待補',
         cupExp: '高強度盃賽 0 場｜例行賽 12 場',
@@ -889,7 +896,6 @@
         number: '#29',
         ctbaGrade: 'C',
         sysGrade: '育成',
-        sysLevel: '育成',
         attendance: '出勤 6 場（準時 6 / 異動 0）',
         course: '新進裁判講習 2 堂 / 測驗通過',
         cupExp: '高強度盃賽 0 場｜例行賽 6 場',
@@ -976,7 +982,7 @@
         ? `身分：${member.roleLabel}（背號 ${member.number}）`
         : '身分：-';
       document.getElementById('profileSysGrade').textContent = member
-        ? `目前等級：${member.sysLevel}`
+        ? `目前等級：${formatCombinedGrade(member)}`
         : '目前等級：-';
 
       let targetText = '維持現有級別';
@@ -1077,10 +1083,20 @@
         document.getElementById(g.subId).textContent = `裁 ${u} / 紀 ${s}`;
       });
 
-      const umpiresOnly = list.filter(x => x.role === 'UMPIRE');
-      document.getElementById('kpiCtbaA').textContent = umpiresOnly.filter(x => x.ctbaGrade === 'A').length;
-      document.getElementById('kpiCtbaB').textContent = umpiresOnly.filter(x => x.ctbaGrade === 'B').length;
-      document.getElementById('kpiCtbaC').textContent = umpiresOnly.filter(x => x.ctbaGrade === 'C').length;
+      const ctbaGrades = [
+        { key: 'A', countId: 'kpiCtbaA', subId: 'kpiCtbaASub' },
+        { key: 'B', countId: 'kpiCtbaB', subId: 'kpiCtbaBSub' },
+        { key: 'C', countId: 'kpiCtbaC', subId: 'kpiCtbaCSub' },
+        { key: '', countId: 'kpiCtbaNone', subId: 'kpiCtbaNoneSub' }
+      ];
+
+      ctbaGrades.forEach(c => {
+        const subset = list.filter(x => (x.ctbaGrade || '') === c.key);
+        const u = subset.filter(x => x.role === 'UMPIRE').length;
+        const s = subset.filter(x => x.role === 'SCORER').length;
+        document.getElementById(c.countId).textContent = subset.length;
+        document.getElementById(c.subId).textContent = `中華棒協資格・裁 ${u} / 紀 ${s}`;
+      });
     }
 
     function applyFilters() {
@@ -1107,9 +1123,9 @@
         <tr>
           <td class="nowrap">
             <b>${m.name}</b> <span style="color:#64748b; font-size:12px;">${m.number}</span>
-            <span class="sub-stat">${m.roleLabel}${m.ctbaGrade ? `・棒協 ${m.ctbaGrade} 級` : ''}</span>
+            <span class="sub-stat">${m.roleLabel}</span>
           </td>
-          <td class="nowrap"><span class="badge b-sys">${m.sysLevel}</span></td>
+          <td class="nowrap"><span class="badge b-sys">${formatCombinedGrade(m)}</span></td>
           <td class="nowrap">${m.attendance}</td>
           <td class="nowrap">${m.course}</td>
           <td class="nowrap">${m.cupExp}</td>
@@ -1130,10 +1146,10 @@
             <div>
               <div class="m-card-name-row">
                 <b style="font-size:15px;">${m.name}</b>
-                <span class="m-card-meta">${m.number}・${m.roleLabel}${m.ctbaGrade ? `・棒協 ${m.ctbaGrade} 級` : ''}</span>
+                <span class="m-card-meta">${m.number}・${m.roleLabel}</span>
               </div>
               <div class="m-card-badges" style="margin-top:5px;">
-                <span class="badge b-sys">${m.sysLevel}</span>
+                <span class="badge b-sys">${formatCombinedGrade(m)}</span>
                 ${badgeSuit(m.suitability)}
                 ${badgeAdj(m.adj)}
               </div>
@@ -1182,7 +1198,6 @@
         m.suitability = document.getElementById('fSuitability').value;
         m.adj = nextAdj;
         m.sysGrade = nextGrade;
-        m.sysLevel = formatGradeLabel(nextGrade);
         m.note = document.getElementById('fNote').value.trim();
       }
       closeEvalModal();
@@ -1200,7 +1215,7 @@
       document.getElementById('batchCheckList').innerHTML = candidates.map(m => `
         <label class="batch-check-item">
           <input type="checkbox" class="batch-member-cb" value="${m.id}" checked onchange="updateBatchSelectedCount()" />
-          <span class="batch-check-text">${m.name}（${m.number}・${m.roleLabel}・${formatGradeLabel(m.sysGrade)}）— ${m.suitability} / ${m.adj}</span>
+          <span class="batch-check-text">${m.name}（${m.number}・${m.roleLabel}・${formatCombinedGrade(m)}）— ${m.suitability} / ${m.adj}</span>
         </label>
       `).join('');
 
@@ -1251,9 +1266,7 @@
           m.adj = formatKeepLabel(m.sysGrade);
         } else if (adjVal !== '__KEEP__') {
           m.adj = adjVal;
-          const nextGrade = resolveNewGrade(m.sysGrade, m.adj);
-          m.sysGrade = nextGrade;
-          m.sysLevel = formatGradeLabel(nextGrade);
+          m.sysGrade = resolveNewGrade(m.sysGrade, m.adj);
         }
         m.assessor = m.role === 'SCORER' ? '紀錄長' : '裁判長';
         m.note = customNote || generatePresetNote(m.role, m.suitability, m.adj, m.sysGrade);
