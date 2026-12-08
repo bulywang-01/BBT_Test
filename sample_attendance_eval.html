@@ -21,6 +21,40 @@
       --high-ink: #3730a3;
       --down-bg: #fee2e2;
       --down-ink: #991b1b;
+
+      /* 聯盟等級配色 */
+      --lg-gold-bg: #fef3c7;
+      --lg-gold-ink: #92400e;
+      --lg-gold-bd: #fcd34d;
+
+      --lg-silver-bg: #e0e7ff;
+      --lg-silver-ink: #1e40af;
+      --lg-silver-bd: #a5b4fc;
+
+      --lg-bronze-bg: #ffedd5;
+      --lg-bronze-ink: #9a3412;
+      --lg-bronze-bd: #fdba74;
+
+      --lg-dev-bg: #f1f5f9;
+      --lg-dev-ink: #475569;
+      --lg-dev-bd: #cbd5e1;
+
+      /* 棒協等級配色 */
+      --ctba-a-bg: #d1fae5;
+      --ctba-a-ink: #065f46;
+      --ctba-a-bd: #6ee7b7;
+
+      --ctba-b-bg: #e0f2fe;
+      --ctba-b-ink: #075985;
+      --ctba-b-bd: #7dd3fc;
+
+      --ctba-c-bg: #ede9fe;
+      --ctba-c-ink: #5b21b6;
+      --ctba-c-bd: #c4b5fd;
+
+      --ctba-none-bg: #f8fafc;
+      --ctba-none-ink: #94a3b8;
+      --ctba-none-bd: #e2e8f0;
     }
     * { box-sizing: border-box; }
     body {
@@ -332,13 +366,25 @@
       font-size: 11.5px;
       font-weight: 800;
       white-space: nowrap;
+      border: 1px solid transparent;
     }
-    .b-sys { background: var(--primary-soft); color: var(--primary); }
-    .b-ctba { background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; }
-    .b-train { background: var(--warn-bg); color: var(--warn-ink); }
-    .b-high { background: var(--high-bg); color: var(--high-ink); }
-    .b-up { background: var(--ok-bg); color: var(--ok-ink); }
-    .b-down { background: var(--down-bg); color: var(--down-ink); }
+    .b-sys { background: var(--primary-soft); color: var(--primary); border-color: #bfdbfe; }
+    .b-train { background: var(--warn-bg); color: var(--warn-ink); border-color: #fde047; }
+    .b-high { background: var(--high-bg); color: var(--high-ink); border-color: #c7d2fe; }
+    .b-up { background: var(--ok-bg); color: var(--ok-ink); border-color: #86efac; }
+    .b-down { background: var(--down-bg); color: var(--down-ink); border-color: #fca5a5; }
+
+    /* 聯盟等級徽章配色 */
+    .lg-金 { background: var(--lg-gold-bg); color: var(--lg-gold-ink); border-color: var(--lg-gold-bd); }
+    .lg-銀 { background: var(--lg-silver-bg); color: var(--lg-silver-ink); border-color: var(--lg-silver-bd); }
+    .lg-銅 { background: var(--lg-bronze-bg); color: var(--lg-bronze-ink); border-color: var(--lg-bronze-bd); }
+    .lg-育成 { background: var(--lg-dev-bg); color: var(--lg-dev-ink); border-color: var(--lg-dev-bd); }
+
+    /* 棒協等級徽章配色 */
+    .ctba-A { background: var(--ctba-a-bg); color: var(--ctba-a-ink); border-color: var(--ctba-a-bd); }
+    .ctba-B { background: var(--ctba-b-bg); color: var(--ctba-b-ink); border-color: var(--ctba-b-bd); }
+    .ctba-C { background: var(--ctba-c-bg); color: var(--ctba-c-ink); border-color: var(--ctba-c-bd); }
+    .ctba-無 { background: var(--ctba-none-bg); color: var(--ctba-none-ink); border-color: var(--ctba-none-bd); border-style: dashed; }
 
     .sub-stat {
       font-size: 11.5px;
@@ -410,12 +456,19 @@
       text-overflow: ellipsis;
     }
     .m-box-left.league { grid-column: 1; grid-row: 1; }
-    .m-box-left.ctba {
-      grid-column: 1;
-      grid-row: 2;
-      background: #eff6ff;
-      border-color: #dbeafe;
-    }
+    .m-box-left.ctba { grid-column: 1; grid-row: 2; }
+
+    /* 手機版左格顏色同步 */
+    .m-box-left.lg-金 { background: var(--lg-gold-bg); color: var(--lg-gold-ink); border-color: var(--lg-gold-bd); }
+    .m-box-left.lg-銀 { background: var(--lg-silver-bg); color: var(--lg-silver-ink); border-color: var(--lg-silver-bd); }
+    .m-box-left.lg-銅 { background: var(--lg-bronze-bg); color: var(--lg-bronze-ink); border-color: var(--lg-bronze-bd); }
+    .m-box-left.lg-育成 { background: var(--lg-dev-bg); color: var(--lg-dev-ink); border-color: var(--lg-dev-bd); }
+
+    .m-box-left.ctba-A { background: var(--ctba-a-bg); color: var(--ctba-a-ink); border-color: var(--ctba-a-bd); }
+    .m-box-left.ctba-B { background: var(--ctba-b-bg); color: var(--ctba-b-ink); border-color: var(--ctba-b-bd); }
+    .m-box-left.ctba-C { background: var(--ctba-c-bg); color: var(--ctba-c-ink); border-color: var(--ctba-c-bd); }
+    .m-box-left.ctba-無 { background: var(--ctba-none-bg); color: var(--ctba-none-ink); border-color: var(--ctba-none-bd); border-style: dashed; }
+
     .m-box-right {
       grid-column: 2;
       grid-row: 1 / 3;
@@ -909,6 +962,14 @@
       return `棒協：${ctbaGrade || '無'}`;
     }
 
+    function getLeagueClass(grade) {
+      return `lg-${grade || '育成'}`;
+    }
+
+    function getCtbaClass(ctbaGrade) {
+      return `ctba-${ctbaGrade || '無'}`;
+    }
+
     function formatCombinedGrade(member) {
       return `${formatLeagueShort(member.sysGrade)}・${formatCtbaShort(member.ctbaGrade)}`;
     }
@@ -916,8 +977,8 @@
     function formatDesktopGradeStack(member) {
       return `
         <div class="grade-stack">
-          <span class="badge b-sys">${formatLeagueShort(member.sysGrade)}</span>
-          <span class="badge b-ctba">${formatCtbaShort(member.ctbaGrade)}</span>
+          <span class="badge ${getLeagueClass(member.sysGrade)}">${formatLeagueShort(member.sysGrade)}</span>
+          <span class="badge ${getCtbaClass(member.ctbaGrade)}">${formatCtbaShort(member.ctbaGrade)}</span>
         </div>
       `;
     }
@@ -1312,8 +1373,8 @@
             <button class="btn sm" onclick="openEvalModal(${m.id})">考核／判定</button>
           </div>
           <div class="m-grid-3">
-            <div class="m-box-left league">${formatLeagueShort(m.sysGrade)}</div>
-            <div class="m-box-left ctba">${formatCtbaShort(m.ctbaGrade)}</div>
+            <div class="m-box-left league ${getLeagueClass(m.sysGrade)}">${formatLeagueShort(m.sysGrade)}</div>
+            <div class="m-box-left ctba ${getCtbaClass(m.ctbaGrade)}">${formatCtbaShort(m.ctbaGrade)}</div>
             <div class="m-box-right">
               ${badgeSuit(m.suitability)}
               ${badgeAdj(m.adj)}
