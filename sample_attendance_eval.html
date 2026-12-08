@@ -189,6 +189,7 @@
       padding: 0 10px;
       font-size: 13px;
       background: #fff;
+      min-width: 0;
     }
     .table-card {
       background: var(--card);
@@ -261,6 +262,71 @@
       margin-top: 4px;
       line-height: 1.45;
       max-width: 300px;
+    }
+
+    /* 手機版卡片清單（預設隱藏，<= 900px 顯示） */
+    .mobile-card-list {
+      display: none;
+    }
+    .m-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .m-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .m-card-name-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .m-card-meta {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .m-card-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .m-card-stats {
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      color: #334155;
+      line-height: 1.45;
+    }
+    .m-card-stat-row {
+      display: flex;
+      gap: 6px;
+    }
+    .m-card-stat-label {
+      color: var(--muted);
+      font-weight: 700;
+      flex: 0 0 auto;
+    }
+    .m-card-note {
+      font-size: 12px;
+      color: #475569;
+      line-height: 1.45;
+      border-top: 1px dashed #e2e8f0;
+      padding-top: 6px;
     }
 
     /* 考核與批次抽屜 */
@@ -386,7 +452,33 @@
     @media (max-width: 900px) {
       .layout { grid-template-columns: 1fr; }
       .sidebar { display: none; }
-      .kpi-row { grid-template-columns: repeat(2, 1fr); }
+      .main { padding: 12px; }
+      .topbar { padding: 12px 14px; }
+      .topbar h1 { font-size: 17px; }
+      .kpi-row {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .kpi-card { padding: 10px 12px; }
+      .kpi-card b { font-size: 19px; }
+      .filter-card {
+        padding: 10px;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .filter-card input {
+        flex: 1 1 100%;
+      }
+      .filter-card select {
+        flex: 1 1 calc(50% - 4px);
+      }
+      .table-card { display: none; }
+      .mobile-card-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
     }
   </style>
 </head>
@@ -475,6 +567,8 @@
           </table>
         </div>
       </div>
+
+      <div id="mobileCardList" class="mobile-card-list"></div>
     </main>
   </div>
 
@@ -896,6 +990,33 @@
             <button class="btn" onclick="openEvalModal(${m.id})">考核／判定</button>
           </td>
         </tr>
+      `).join('');
+
+      document.getElementById('mobileCardList').innerHTML = list.map(m => `
+        <div class="m-card">
+          <div class="m-card-top">
+            <div>
+              <div class="m-card-name-row">
+                <b style="font-size:15px;">${m.name}</b>
+                <span class="m-card-meta">${m.number}・${m.roleLabel}</span>
+              </div>
+              <div class="m-card-badges" style="margin-top:6px;">
+                <span class="badge b-sys">${m.sysLevel}</span>
+                ${badgeSuit(m.suitability)}
+                ${badgeAdj(m.adj)}
+              </div>
+            </div>
+            <button class="btn sm" onclick="openEvalModal(${m.id})">考核／判定</button>
+          </div>
+          <div class="m-card-stats">
+            <div class="m-card-stat-row"><span class="m-card-stat-label">出勤：</span><span>${m.attendance}</span></div>
+            <div class="m-card-stat-row"><span class="m-card-stat-label">課程：</span><span>${m.course}</span></div>
+            <div class="m-card-stat-row"><span class="m-card-stat-label">盃賽：</span><span>${m.cupExp}</span></div>
+          </div>
+          <div class="m-card-note">
+            <b>${m.assessor}：</b>${m.note}
+          </div>
+        </div>
       `).join('');
     }
 
