@@ -142,9 +142,9 @@
     }
     .btn.primary:hover { background: #1d4ed8; }
     .btn.sm {
-      padding: 3px 8px;
-      font-size: 11px;
-      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 11.5px;
+      border-radius: 7px;
       font-weight: 700;
     }
     .kpi-row {
@@ -263,7 +263,7 @@
       max-width: 300px;
     }
 
-    /* 考核抽屜 */
+    /* 考核與批次抽屜 */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -275,7 +275,7 @@
     .drawer-backdrop.open { display: flex; }
     .drawer {
       width: 100%;
-      max-width: 450px;
+      max-width: 460px;
       background: #fff;
       height: 100%;
       padding: 20px;
@@ -283,9 +283,14 @@
       box-shadow: -8px 0 24px rgba(15, 23, 42, 0.18);
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 15px;
     }
-    .drawer h2 { margin: 0; font-size: 18px; font-weight: 900; }
+    .drawer h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+      color: #0f172a;
+    }
 
     .member-profile-card {
       background: #f8fafc;
@@ -302,11 +307,12 @@
     .member-profile-row {
       line-height: 1.5;
     }
+
     .batch-check-list {
       border: 1px solid var(--line);
       border-radius: 10px;
       padding: 8px 10px;
-      max-height: 170px;
+      max-height: 176px;
       overflow-y: auto;
       background: #f8fafc;
       display: flex;
@@ -314,29 +320,49 @@
       gap: 6px;
     }
     .batch-check-item {
-      display: flex;
+      display: grid;
+      grid-template-columns: 16px minmax(0, 1fr);
       align-items: center;
-      gap: 8px;
-      font-size: 13px;
+      column-gap: 8px;
+      padding: 4px 6px;
+      border-radius: 7px;
+      font-size: 12.5px;
       font-weight: 700;
       color: #1e293b;
       cursor: pointer;
+      line-height: 1.4;
     }
-    .batch-check-item input {
+    .batch-check-item:hover {
+      background: #eff6ff;
+    }
+    .batch-check-item input[type="checkbox"] {
       width: 15px;
       height: 15px;
       margin: 0;
       cursor: pointer;
+      accent-color: var(--primary);
+    }
+    .batch-check-text {
+      min-width: 0;
+      word-break: break-word;
     }
 
-    .form-group label {
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-group-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+    }
+    .form-group label {
       font-size: 12px;
       font-weight: 800;
       color: #334155;
-      margin-bottom: 5px;
+      line-height: 1.4;
     }
     .form-group select, .form-group textarea {
       width: 100%;
@@ -346,6 +372,7 @@
       font-size: 13px;
       font-family: inherit;
       background: #fff;
+      color: #0f172a;
     }
     .drawer-footer {
       margin-top: auto;
@@ -463,7 +490,7 @@
       </div>
 
       <div class="form-group">
-        <label>考核主責（裁判長／紀錄長）</label>
+        <label for="fAssessor">考核主責（裁判長／紀錄長）</label>
         <select id="fAssessor">
           <option value="裁判長">裁判長</option>
           <option value="紀錄長">紀錄長</option>
@@ -471,7 +498,7 @@
       </div>
 
       <div class="form-group">
-        <label>盃賽強度適性</label>
+        <label for="fSuitability">盃賽強度適性</label>
         <select id="fSuitability" onchange="onCriteriaChange()">
           <option value="練場磨練中">練場磨練中（建議先排一般或中低強度場次練場）</option>
           <option value="一般賽事穩定">一般賽事穩定（可獨立承擔一般例行／盃賽場次）</option>
@@ -480,7 +507,7 @@
       </div>
 
       <div class="form-group">
-        <label>手動給予升／降級（指定 A / B / C）</label>
+        <label for="fAdj">手動給予升／降級（指定 A / B / C）</label>
         <select id="fAdj" onchange="onCriteriaChange()">
           <optgroup label="維持">
             <option value="維持現級">維持現級</option>
@@ -499,10 +526,10 @@
       </div>
 
       <div class="form-group">
-        <label>
-          <span>考核觀察重點／評語（改選單自動帶入，可自行修改）</span>
+        <div class="form-group-header">
+          <label for="fNote">考核觀察重點／評語（改選單自動帶入，可自行修改）</label>
           <button type="button" class="btn sm" onclick="resetPresetNote()">重設為預設句</button>
-        </label>
+        </div>
         <textarea id="fNote" rows="4" oninput="userEditedNote = true" placeholder="填寫判決／紀錄觀察重點或升／降級理由..."></textarea>
       </div>
 
@@ -517,25 +544,26 @@
   <div id="batchBackdrop" class="drawer-backdrop" onclick="if(event.target===this) closeBatchModal()">
     <div class="drawer">
       <h2>☑️ 批次審核</h2>
+
       <div class="member-profile-card">
         <div id="batchScopeInfo" class="member-profile-row">適用範圍：目前篩選清單人員</div>
         <div id="batchSelectedCount" class="member-profile-row">已勾選：0 人</div>
       </div>
 
       <div class="form-group">
-        <label>
-          <span>勾選要批次審核的人員</span>
-          <span style="display:flex; gap:6px;">
+        <div class="form-group-header">
+          <label>勾選要批次審核的人員</label>
+          <div style="display:flex; gap:6px; shrink:0;">
             <button type="button" class="btn sm" onclick="setAllBatchChecks(true)">全選</button>
             <button type="button" class="btn sm" onclick="setAllBatchChecks(false)">全不選</button>
-          </span>
-        </label>
+          </div>
+        </div>
         <div id="batchCheckList" class="batch-check-list"></div>
       </div>
 
       <div class="form-group">
-        <label>批次設定盃賽強度適性</label>
-        <select id="bSuitability" onchange="onBatchCriteriaChange()">
+        <label for="bSuitability">批次設定盃賽強度適性</label>
+        <select id="bSuitability">
           <option value="__KEEP__">（不變更既有適性）</option>
           <option value="練場磨練中">練場磨練中</option>
           <option value="一般賽事穩定">一般賽事穩定</option>
@@ -544,8 +572,8 @@
       </div>
 
       <div class="form-group">
-        <label>批次設定升／降級（指定 A / B / C）</label>
-        <select id="bAdj" onchange="onBatchCriteriaChange()">
+        <label for="bAdj">批次設定升／降級（指定 A / B / C）</label>
+        <select id="bAdj">
           <option value="__KEEP__">（不變更既有升／降級）</option>
           <option value="維持現級">維持現級</option>
           <option value="升級為 A">升級為 A</option>
@@ -558,10 +586,10 @@
       </div>
 
       <div class="form-group">
-        <label>
-          <span>批次評語（選填；留空則依每人身分與設定自動套用預設句）</span>
+        <div class="form-group-header">
+          <label for="bNote">批次評語（選填；留空則依每人身分與設定套用預設句）</label>
           <button type="button" class="btn sm" onclick="fillBatchPresetNote()">套用預設句</button>
-        </label>
+        </div>
         <textarea id="bNote" rows="3" placeholder="留空時將依每位人員的身分（裁判／紀錄）與設定自動產生預設評語..."></textarea>
       </div>
 
@@ -834,14 +862,14 @@
       const candidates = currentFilteredList.length ? currentFilteredList : getScopedMembers();
       const roleFilter = getAllowedRoleFilter();
       document.getElementById('batchScopeInfo').textContent =
-        roleFilter === 'CHIEF_UMPIRE' ? '適用範圍：裁判員（目前篩選清單）' :
-        roleFilter === 'CHIEF_SCORER' ? '適用範圍：紀錄員（目前篩選清單）' :
+        roleFilter === 'UMPIRE' ? '適用範圍：裁判員（目前篩選清單）' :
+        roleFilter === 'SCORER' ? '適用範圍：紀錄員（目前篩選清單）' :
         '適用範圍：目前篩選清單人員';
 
       document.getElementById('batchCheckList').innerHTML = candidates.map(m => `
         <label class="batch-check-item">
           <input type="checkbox" class="batch-member-cb" value="${m.id}" checked onchange="updateBatchSelectedCount()" />
-          <span>${m.name}（${m.number}・${m.roleLabel}）— ${m.suitability} / ${m.adj}</span>
+          <span class="batch-check-text">${m.name}（${m.number}・${m.roleLabel}）— ${m.suitability} / ${m.adj}</span>
         </label>
       `).join('');
 
@@ -872,10 +900,6 @@
       const suit = suitVal === '__KEEP__' ? '一般賽事穩定' : suitVal;
       const adj = adjVal === '__KEEP__' ? '維持現級' : adjVal;
       document.getElementById('bNote').value = generatePresetNote('UMPIRE', suit, adj);
-    }
-
-    function onBatchCriteriaChange() {
-      // 留空時會依每人各自狀態套用預設句，若使用者已手動填寫則不覆蓋
     }
 
     function saveBatchEval() {
