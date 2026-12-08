@@ -137,6 +137,12 @@
       border-color: var(--primary);
       color: #fff;
     }
+    .btn.sm {
+      padding: 3px 8px;
+      font-size: 11px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
     .kpi-row {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -250,7 +256,9 @@
     }
     .drawer h2 { margin: 0; font-size: 18px; font-weight: 900; }
     .form-group label {
-      display: block;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       font-size: 12px;
       font-weight: 800;
       color: #334155;
@@ -392,7 +400,7 @@
 
       <div class="form-group">
         <label>盃賽強度適性</label>
-        <select id="fSuitability">
+        <select id="fSuitability" onchange="onCriteriaChange()">
           <option value="練經驗中">練經驗中（建議先排一般／練場場次）</option>
           <option value="一般例行穩定">一般例行穩定（可獨立承擔常規賽事）</option>
           <option value="高強度可排">高強度可排（可支援關鍵盃賽／高張力賽事）</option>
@@ -401,7 +409,7 @@
 
       <div class="form-group">
         <label>手動給予升／降級（指定 A / B / C）</label>
-        <select id="fAdj">
+        <select id="fAdj" onchange="onCriteriaChange()">
           <optgroup label="維持">
             <option value="維持現級">維持現級</option>
           </optgroup>
@@ -419,8 +427,11 @@
       </div>
 
       <div class="form-group">
-        <label>考核觀察重點／評語</label>
-        <textarea id="fNote" rows="4" placeholder="填寫升／降級理由或盃賽強度適性建議..."></textarea>
+        <label>
+          <span>考核觀察重點／評語（已依適性與升降預設，可自行修改）</span>
+          <button type="button" class="btn sm" onclick="resetPresetNote()">重設為預設句</button>
+        </label>
+        <textarea id="fNote" rows="4" oninput="userEditedNote = true" placeholder="填寫升／降級理由或盃賽強度適性建議..."></textarea>
       </div>
 
       <div class="drawer-footer">
@@ -495,6 +506,55 @@
     ];
 
     let editingId = null;
+    let userEditedNote = false;
+
+    function generatePresetNote(role, suitability, adj) {
+      const isScorer = role === 'SCORER';
+      const domainNoun = isScorer ? '紀錄精準度與臨場應變' : '執法節奏與臨場抗壓';
+      const fieldAction = isScorer ? '累積實務紀錄經驗' : '累積實戰吹判經驗';
+
+      let suitPhrase = '';
+      if (suitability === '高強度可排') {
+        suitPhrase = `目前${domainNoun}已達高強度盃賽需求，可支援關鍵與高張力賽事`;
+      } else if (suitability === '練經驗中') {
+        suitPhrase = `目前仍處於${fieldAction}階段，建議先安排一般或中低強度場次磨練`;
+      } else {
+        suitPhrase = `目前一般例行賽表現穩定，可依賽事強度與場次需求妥善安排`;
+      }
+
+      if (adj === '維持現級') {
+        return `${suitPhrase}，本次維持現級。`;
+      }
+      if (adj.startsWith('升級為 ')) {
+        const targetGrade = adj.replace('升級為 ', '');
+        return `${suitPhrase}，經考核核定升級為 ${targetGrade} 級。`;
+      }
+      if (adj.startsWith('降級為 ')) {
+        const targetGrade = adj.replace('降級為 ', '');
+        return `${suitPhrase}，經考核調整降級為 ${targetGrade} 級，後續持續觀察。`;
+      }
+      return `${suitPhrase}。`;
+    }
+
+    function onCriteriaChange() {
+      if (userEditedNote) return;
+      const id = Number(document.getElementById('fTargetMember').value);
+      const m = sampleMembers.find(x => Number(x.id) === id);
+      const role = m ? m.role : 'UMPIRE';
+      const suitability = document.getElementById('fSuitability').value;
+      const adj = document.getElementById('fAdj').value;
+      document.getElementById('fNote').value = generatePresetNote(role, suitability, adj);
+    }
+
+    function resetPresetNote() {
+      userEditedNote = false;
+      const id = Number(document.getElementById('fTargetMember').value);
+      const m = sampleMembers.find(x => Number(x.id) === id);
+      const role = m ? m.role : 'UMPIRE';
+      const suitability = document.getElementById('fSuitability').value;
+      const adj = document.getElementById('fAdj').value;
+      document.getElementById('fNote').value = generatePresetNote(role, suitability, adj);
+    }
 
     function getAllowedRoleFilter() {
       const demoRole = document.getElementById('demoRole').value;
@@ -592,12 +652,13 @@
       const m = sampleMembers.find(x => Number(x.id) === id);
       if (!m) return;
       editingId = m.id;
+      userEditedNote = false;
       document.getElementById('drawerTitle').textContent = `考核與判定：${m.name}（${m.number}）`;
       document.getElementById('drawerSub').textContent = `${m.roleLabel}｜目前${m.sysLevel}`;
       document.getElementById('fAssessor').value = m.assessor || (m.role === 'SCORER' ? '紀錄長' : '裁判長');
       document.getElementById('fSuitability').value = m.suitability;
       document.getElementById('fAdj').value = m.adj;
-      document.getElementById('fNote').value = m.note;
+      document.getElementById('fNote').value = m.note || generatePresetNote(m.role, m.suitability, m.adj);
     }
 
     function openEvalModal(id) {
