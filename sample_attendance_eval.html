@@ -291,6 +291,12 @@
       background: #f8fbff;
     }
 
+    .grade-stack {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
     .badge {
       display: inline-block;
       padding: 3px 8px;
@@ -300,6 +306,7 @@
       white-space: nowrap;
     }
     .b-sys { background: var(--primary-soft); color: var(--primary); }
+    .b-ctba { background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; }
     .b-train { background: var(--warn-bg); color: var(--warn-ink); }
     .b-high { background: var(--high-bg); color: var(--high-ink); }
     .b-up { background: var(--ok-bg); color: var(--ok-ink); }
@@ -854,6 +861,15 @@
       return `${formatLeagueShort(member.sysGrade)}・${formatCtbaShort(member.ctbaGrade)}`;
     }
 
+    function formatDesktopGradeStack(member) {
+      return `
+        <div class="grade-stack">
+          <span class="badge b-sys">${formatLeagueShort(member.sysGrade)}</span>
+          <span class="badge b-ctba">${formatCtbaShort(member.ctbaGrade)}</span>
+        </div>
+      `;
+    }
+
     function formatKeepLabel(grade) {
       return grade === '育成' ? '維持育成' : `維持現有${grade}級`;
     }
@@ -1171,9 +1187,7 @@
             <b>${m.name}</b> <span style="color:#64748b; font-size:12px;">${m.number}</span>
             <span class="sub-stat">${m.roleLabel}</span>
           </td>
-          <td class="nowrap">
-            <span class="badge b-sys">${formatCombinedGrade(m)}</span>
-          </td>
+          <td class="nowrap">${formatDesktopGradeStack(m)}</td>
           <td class="nowrap">${m.attendance}</td>
           <td class="nowrap">${m.course}</td>
           <td class="nowrap">${m.cupExp}</td>
