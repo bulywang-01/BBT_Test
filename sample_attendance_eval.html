@@ -320,7 +320,7 @@
       max-width: 300px;
     }
 
-    /* 手機版卡片清單 */
+    /* 手機版卡片清單：3 格配置（左 2 格上下堆疊，右 1 大格） */
     .mobile-card-list {
       display: none;
     }
@@ -353,39 +353,47 @@
       font-weight: 700;
       margin-left: 4px;
     }
-    .m-card-grades {
+    .m-grid-3 {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: 112px minmax(0, 1fr);
+      grid-template-rows: auto auto;
       gap: 6px;
+      align-items: stretch;
     }
-    .m-grade-box {
+    .m-box-left {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: 8px;
-      padding: 6px 8px;
+      padding: 6px 9px;
       display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-    }
-    .m-grade-box small {
-      font-size: 10.5px;
-      color: var(--muted);
-      font-weight: 700;
-    }
-    .m-grade-box b {
-      font-size: 12.5px;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 900;
       color: var(--ink);
-      font-weight: 800;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .m-card-tags {
+    .m-box-left.league { grid-column: 1; grid-row: 1; }
+    .m-box-left.ctba {
+      grid-column: 1;
+      grid-row: 2;
+      background: #eff6ff;
+      border-color: #dbeafe;
+    }
+    .m-box-right {
+      grid-column: 2;
+      grid-row: 1 / 3;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 10px;
       display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      align-items: center;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 6px;
+      min-width: 0;
     }
     .m-card-stats {
       background: #f8fafc;
@@ -726,7 +734,7 @@
 
       <div class="member-profile-card">
         <div id="profileRoleNumber" class="member-profile-row">身分：裁判員（背號 #18）</div>
-        <div id="profileSysGrade" class="member-profile-row">目前等級：聯盟銀級・棒協 B 級</div>
+        <div id="profileSysGrade" class="member-profile-row">目前等級：聯盟：銀・棒協：B</div>
         <div id="profileTargetGrade" class="member-profile-row">此次指定結果：維持現有銀級</div>
       </div>
 
@@ -834,16 +842,16 @@
       return grade === '育成' ? '育成' : `${grade}級`;
     }
 
-    function formatLeagueGrade(grade) {
-      return grade === '育成' ? '聯盟育成' : `聯盟${grade}級`;
+    function formatLeagueShort(grade) {
+      return `聯盟：${grade}`;
     }
 
-    function formatCtbaGrade(ctbaGrade) {
-      return ctbaGrade ? `棒協 ${ctbaGrade} 級` : '無棒協證照';
+    function formatCtbaShort(ctbaGrade) {
+      return `棒協：${ctbaGrade || '無'}`;
     }
 
     function formatCombinedGrade(member) {
-      return `${formatLeagueGrade(member.sysGrade)}・${formatCtbaGrade(member.ctbaGrade)}`;
+      return `${formatLeagueShort(member.sysGrade)}・${formatCtbaShort(member.ctbaGrade)}`;
     }
 
     function formatKeepLabel(grade) {
@@ -1189,19 +1197,13 @@
             </div>
             <button class="btn sm" onclick="openEvalModal(${m.id})">考核／判定</button>
           </div>
-          <div class="m-card-grades">
-            <div class="m-grade-box">
-              <small>聯盟級別</small>
-              <b>${formatLeagueGrade(m.sysGrade)}</b>
+          <div class="m-grid-3">
+            <div class="m-box-left league">${formatLeagueShort(m.sysGrade)}</div>
+            <div class="m-box-left ctba">${formatCtbaShort(m.ctbaGrade)}</div>
+            <div class="m-box-right">
+              ${badgeSuit(m.suitability)}
+              ${badgeAdj(m.adj)}
             </div>
-            <div class="m-grade-box">
-              <small>中華棒協資格</small>
-              <b>${formatCtbaGrade(m.ctbaGrade)}</b>
-            </div>
-          </div>
-          <div class="m-card-tags">
-            ${badgeSuit(m.suitability)}
-            ${badgeAdj(m.adj)}
           </div>
           <div class="m-card-stats">
             <div class="m-card-stat-row"><span class="m-card-stat-label">出勤：</span><span>${m.attendance}</span></div>
