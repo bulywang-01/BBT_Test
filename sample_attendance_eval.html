@@ -496,9 +496,9 @@
       </div>
       <div style="font-size:11.5px; color:#94a3b8; line-height:1.6; padding:10px; background:#1e293b; border-radius:10px;">
         <b>級別與判定原則：</b><br/>
-        • 級別順序：金 ＞ 銀 ＞ 銅 ＞ 實習<br/>
+        • 級別順序：金 ＞ 銀 ＞ 銅 ＞ 育成<br/>
         • 金為最高級別，無「降級為金」<br/>
-        • 無等級一律稱「實習」，可升級為銅<br/>
+        • 無等級一律稱「育成」，可升級為銅<br/>
         • 升／降級儲存後立即生效並寫入後端
       </div>
     </aside>
@@ -543,7 +543,7 @@
           <option value="升級為 銅">升級為 銅</option>
           <option value="降級為 銀">降級為 銀</option>
           <option value="降級為 銅">降級為 銅</option>
-          <option value="降級為 實習">降級為 實習</option>
+          <option value="降級為 育成">降級為 育成</option>
           <option value="維持現有級別">維持現有級別</option>
         </select>
       </div>
@@ -601,7 +601,7 @@
       </div>
 
       <div class="form-group">
-        <label for="fAdj">手動給予升／降級（金 ＞ 銀 ＞ 銅 ＞ 實習・立即生效）</label>
+        <label for="fAdj">手動給予升／降級（金 ＞ 銀 ＞ 銅 ＞ 育成・立即生效）</label>
         <select id="fAdj" onchange="onCriteriaChange()"></select>
       </div>
 
@@ -652,7 +652,7 @@
       </div>
 
       <div class="form-group">
-        <label for="bAdj">批次設定升／降級（金 ＞ 銀 ＞ 銅 ＞ 實習・立即生效）</label>
+        <label for="bAdj">批次設定升／降級（金 ＞ 銀 ＞ 銅 ＞ 育成・立即生效）</label>
         <select id="bAdj">
           <option value="__KEEP__">（不變更既有升／降級）</option>
           <option value="__KEEP_GRADE__">維持現有級別（依每人現有級別）</option>
@@ -661,7 +661,7 @@
           <option value="升級為 銅">升級為 銅</option>
           <option value="降級為 銀">降級為 銀</option>
           <option value="降級為 銅">降級為 銅</option>
-          <option value="降級為 實習">降級為 實習</option>
+          <option value="降級為 育成">降級為 育成</option>
         </select>
       </div>
 
@@ -681,19 +681,19 @@
   </div>
 
   <script>
-    const GRADE_RANK = { '金': 3, '銀': 2, '銅': 1, '實習': 0 };
+    const GRADE_RANK = { '金': 3, '銀': 2, '銅': 1, '育成': 0 };
 
     function formatGradeLabel(grade) {
-      return grade === '實習' ? '實習' : `${grade}級`;
+      return grade === '育成' ? '育成' : `${grade}級`;
     }
 
     function formatKeepLabel(grade) {
-      return grade === '實習' ? '維持實習' : `維持現有${grade}級`;
+      return grade === '育成' ? '維持育成' : `維持現有${grade}級`;
     }
 
     function formatLevelDisplay(grade, score) {
-      const base = grade === '實習' ? '實習' : `${grade}級`;
-      return score != null ? `${base}（自動算分 ${score}）` : `${base}（新進未定級）`;
+      const base = grade === '育成' ? '育成' : `${grade}級`;
+      return score != null ? `${base}（自動算分 ${score}）` : `${base}（育成階段）`;
     }
 
     function parseTargetGrade(adj) {
@@ -772,9 +772,9 @@
         course: '棒球紀錄 2 堂 / 1 堂待補',
         cupExp: '高強度盃賽 0 場｜例行賽 12 場',
         suitability: '一般賽事穩定',
-        adj: '降級為 實習',
+        adj: '降級為 育成',
         assessor: '紀錄長',
-        note: '近期出勤異動較多且缺一堂紀錄課程，手動調整為實習。'
+        note: '近期出勤異動較多且缺一堂紀錄課程，手動調整為育成。'
       },
       {
         id: 5,
@@ -782,16 +782,16 @@
         roleLabel: '裁判員',
         name: '周宇軒',
         number: '#29',
-        sysGrade: '實習',
+        sysGrade: '育成',
         sysScore: null,
-        sysLevel: '實習（新進未定級）',
+        sysLevel: '育成（育成階段）',
         attendance: '出勤 6 場（準時 6 / 異動 0）',
         course: '新進裁判講習 2 堂 / 測驗通過',
         cupExp: '高強度盃賽 0 場｜例行賽 6 場',
         suitability: '練場磨練中',
         adj: '升級為 銅',
         assessor: '裁判長',
-        note: '實習期間場次與講習皆達標，核定升級為銅級。'
+        note: '育成期間場次與講習皆達標，核定升級為銅級。'
       }
     ];
 
@@ -820,7 +820,7 @@
       const downOptions = [];
       if (rank > 2) downOptions.push('降級為 銀');
       if (rank > 1) downOptions.push('降級為 銅');
-      if (rank > 0) downOptions.push('降級為 實習');
+      if (rank > 0) downOptions.push('降級為 育成');
 
       let html = `<optgroup label="維持"><option value="${keepVal}">${keepVal}</option></optgroup>`;
       if (upOptions.length) {
@@ -852,11 +852,11 @@
       }
 
       if (isKeepAction(adj)) {
-        const keepDesc = grade === '實習' ? '本次維持實習' : `本次維持現有${grade}級`;
+        const keepDesc = grade === '育成' ? '本次維持育成' : `本次維持現有${grade}級`;
         return `${suitPhrase}，${keepDesc}。`;
       }
       const target = parseTargetGrade(adj);
-      const targetText = target === '實習' ? '實習' : `${target}級`;
+      const targetText = target === '育成' ? '育成' : `${target}級`;
       if (adj.startsWith('升級為')) {
         return `${suitPhrase}，經考核核定升級為${targetText}。`;
       }
