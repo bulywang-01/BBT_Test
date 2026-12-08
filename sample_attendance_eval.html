@@ -568,6 +568,9 @@
       flex-direction: column;
       gap: 14px;
     }
+    .drawer.wide {
+      max-width: 680px;
+    }
     .drawer h2 {
       margin: 0;
       font-size: 18px;
@@ -587,6 +590,74 @@
       color: #334155;
     }
     .member-profile-row { line-height: 1.45; }
+
+    /* 歷年升降及評語查詢樣式 */
+    .history-filter-grid {
+      display: grid;
+      grid-template-columns: 110px minmax(0, 1fr) 130px;
+      gap: 8px;
+      align-items: center;
+    }
+    .history-filter-grid input,
+    .history-filter-grid select {
+      height: 34px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0 9px;
+      font-size: 12.5px;
+      background: #fff;
+      color: var(--ink);
+      min-width: 0;
+    }
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .history-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 11px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .history-item-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .history-person {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .history-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .history-sub {
+      font-size: 12px;
+      color: #475569;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-weight: 700;
+    }
+    .history-note {
+      font-size: 12.5px;
+      color: #1e293b;
+      line-height: 1.5;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 7px 10px;
+    }
+
     .batch-check-list {
       border: 1px solid var(--line);
       border-radius: 10px;
@@ -743,6 +814,9 @@
         flex-direction: column;
         gap: 8px;
       }
+      .history-filter-grid {
+        grid-template-columns: 1fr;
+      }
       .batch-person-grid {
         grid-template-columns: 1fr;
       }
@@ -787,6 +861,7 @@
             <option value="CHIEF_SCORER">紀錄長（紀錄）</option>
           </select>
           <span id="lockedScopeBadge" class="role-lock-tag">範圍：裁判＋紀錄</span>
+          <button class="btn" onclick="openHistoryModal()">📜 歷年升降及評語查詢</button>
           <button class="btn primary" onclick="openBatchModal()">☑️ 批次審核</button>
         </div>
       </div>
@@ -899,6 +974,40 @@
 
       <div id="mobileCardList" class="mobile-card-list"></div>
     </main>
+  </div>
+
+  <!-- 歷年升降及評語查詢抽屜 -->
+  <div id="historyBackdrop" class="drawer-backdrop" onclick="if(event.target===this) closeHistoryModal()">
+    <div class="drawer wide">
+      <h2>📜 歷年升降及評語查詢</h2>
+
+      <div class="member-profile-card">
+        <div id="historyScopeInfo" class="member-profile-row">查詢範圍：全部人員（裁判＋紀錄）</div>
+        <div id="historyResultSummary" class="member-profile-row">符合條件紀錄：0 筆</div>
+      </div>
+
+      <div class="history-filter-grid">
+        <select id="hFilterYear" onchange="renderHistoryList()">
+          <option value="">年度：全部</option>
+          <option value="2026">2026 年</option>
+          <option value="2025">2025 年</option>
+          <option value="2024">2024 年</option>
+        </select>
+        <input id="hSearchPerson" type="text" placeholder="搜尋姓名、背號或評語關鍵字..." oninput="renderHistoryList()" />
+        <select id="hFilterType" onchange="renderHistoryList()">
+          <option value="">升降類型：全部</option>
+          <option value="升級">僅升級</option>
+          <option value="降級">僅降級</option>
+          <option value="維持">僅維持</option>
+        </select>
+      </div>
+
+      <div id="historyList" class="history-list"></div>
+
+      <div class="drawer-footer">
+        <button class="btn primary" onclick="closeHistoryModal()">關閉</button>
+      </div>
+    </div>
   </div>
 
   <!-- 單人考核與升／降級抽屜 -->
@@ -1196,10 +1305,243 @@
       }
     ];
 
+    const historyRecords = [
+      {
+        id: 'h1',
+        year: '2026',
+        date: '2026-10-18',
+        memberId: 1,
+        role: 'UMPIRE',
+        roleLabel: '裁判員',
+        name: '林志豪',
+        number: '#18',
+        fromGrade: '銀',
+        toGrade: '銀',
+        adj: '維持現有銀級',
+        suitability: '累積經驗中',
+        assessor: '裁判長',
+        note: '場數夠但大聯盟與季後經驗少，建議先安排小聯盟與育成組場次練場。'
+      },
+      {
+        id: 'h2',
+        year: '2025',
+        date: '2025-11-05',
+        memberId: 1,
+        role: 'UMPIRE',
+        roleLabel: '裁判員',
+        name: '林志豪',
+        number: '#18',
+        fromGrade: '銅',
+        toGrade: '銀',
+        adj: '升級為 銀',
+        suitability: '適合一般賽事',
+        assessor: '裁判長',
+        note: '出勤穩定且完成裁判講習，核定升級為銀級。'
+      },
+      {
+        id: 'h3',
+        year: '2026',
+        date: '2026-11-12',
+        memberId: 2,
+        role: 'UMPIRE',
+        roleLabel: '裁判員',
+        name: '陳冠宇',
+        number: '#07',
+        fromGrade: '銀',
+        toGrade: '金',
+        adj: '升級為 金',
+        suitability: '可排高強度賽事',
+        assessor: '裁判長',
+        note: '大聯盟季後與例行賽事抗壓穩定，手動核定升級為金。'
+      },
+      {
+        id: 'h4',
+        year: '2024',
+        date: '2024-09-22',
+        memberId: 2,
+        role: 'UMPIRE',
+        roleLabel: '裁判員',
+        name: '陳冠宇',
+        number: '#07',
+        fromGrade: '銅',
+        toGrade: '銀',
+        adj: '升級為 銀',
+        suitability: '適合一般賽事',
+        assessor: '裁判長',
+        note: '小聯盟場次表現成熟，升為銀級。'
+      },
+      {
+        id: 'h5',
+        year: '2026',
+        date: '2026-11-10',
+        memberId: 3,
+        role: 'SCORER',
+        roleLabel: '紀錄員',
+        name: '張雅婷',
+        number: 'R03',
+        fromGrade: '銀',
+        toGrade: '金',
+        adj: '升級為 金',
+        suitability: '可排高強度賽事',
+        assessor: '紀錄長',
+        note: '守備失誤與投手自責分認定精準，可扛大聯盟盃賽，手動核定升級為金。'
+      },
+      {
+        id: 'h6',
+        year: '2025',
+        date: '2025-08-19',
+        memberId: 3,
+        role: 'SCORER',
+        roleLabel: '紀錄員',
+        name: '張雅婷',
+        number: 'R03',
+        fromGrade: '銅',
+        toGrade: '銀',
+        adj: '升級為 銀',
+        suitability: '適合一般賽事',
+        assessor: '紀錄長',
+        note: '紀錄實作測驗通過，升為銀級。'
+      },
+      {
+        id: 'h7',
+        year: '2026',
+        date: '2026-11-01',
+        memberId: 4,
+        role: 'SCORER',
+        roleLabel: '紀錄員',
+        name: '黃柏翰',
+        number: 'R11',
+        fromGrade: '銅',
+        toGrade: '育成',
+        adj: '降級為 育成',
+        suitability: '適合一般賽事',
+        assessor: '紀錄長',
+        note: '近期出勤異動較多且缺一堂紀錄課程，手動調整為育成。'
+      },
+      {
+        id: 'h8',
+        year: '2025',
+        date: '2025-05-14',
+        memberId: 4,
+        role: 'SCORER',
+        roleLabel: '紀錄員',
+        name: '黃柏翰',
+        number: 'R11',
+        fromGrade: '育成',
+        toGrade: '銅',
+        adj: '升級為 銅',
+        suitability: '適合一般賽事',
+        assessor: '紀錄長',
+        note: '完成基礎紀錄課程，升為銅級。'
+      },
+      {
+        id: 'h9',
+        year: '2026',
+        date: '2026-10-29',
+        memberId: 5,
+        role: 'UMPIRE',
+        roleLabel: '裁判員',
+        name: '周宇軒',
+        number: '#29',
+        fromGrade: '育成',
+        toGrade: '銅',
+        adj: '升級為 銅',
+        suitability: '累積經驗中',
+        assessor: '裁判長',
+        note: '育成組場次與講習皆達標，核定升級為銅級。'
+      }
+    ];
+
     let editingId = null;
     let userEditedNote = false;
     let currentFilteredList = [];
     let batchDraftMap = {};
+
+    function appendHistoryRecord(member, prevGrade, nextGrade, nextAdj, nextSuit, nextAssessor, nextNote) {
+      const now = new Date();
+      const yyyy = String(now.getFullYear());
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      historyRecords.unshift({
+        id: `h_${Date.now()}_${member.id}`,
+        year: yyyy,
+        date: `${yyyy}-${mm}-${dd}`,
+        memberId: member.id,
+        role: member.role,
+        roleLabel: member.roleLabel,
+        name: member.name,
+        number: member.number,
+        fromGrade: prevGrade,
+        toGrade: nextGrade,
+        adj: nextAdj,
+        suitability: nextSuit,
+        assessor: nextAssessor,
+        note: nextNote
+      });
+    }
+
+    function openHistoryModal(presetName = '') {
+      const roleFilter = getAllowedRoleFilter();
+      const scopeText =
+        roleFilter === 'UMPIRE' ? '查詢範圍：裁判員（依目前身分限制）' :
+        roleFilter === 'SCORER' ? '查詢範圍：紀錄員（依目前身分限制）' :
+        '查詢範圍：全部人員（裁判＋紀錄）';
+      document.getElementById('historyScopeInfo').textContent = scopeText;
+
+      document.getElementById('hFilterYear').value = '';
+      document.getElementById('hSearchPerson').value = presetName || '';
+      document.getElementById('hFilterType').value = '';
+      renderHistoryList();
+      document.getElementById('historyBackdrop').classList.add('open');
+    }
+
+    function closeHistoryModal() {
+      document.getElementById('historyBackdrop').classList.remove('open');
+    }
+
+    function renderHistoryList() {
+      const roleFilter = getAllowedRoleFilter();
+      const yearVal = document.getElementById('hFilterYear').value;
+      const qVal = document.getElementById('hSearchPerson').value.trim().toLowerCase();
+      const typeVal = document.getElementById('hFilterType').value;
+
+      const filtered = historyRecords.filter(rec => {
+        if (roleFilter !== 'ALL' && rec.role !== roleFilter) return false;
+        if (yearVal && rec.year !== yearVal) return false;
+        if (typeVal && !String(rec.adj || '').startsWith(typeVal)) return false;
+        if (qVal) {
+          const hay = `${rec.name}${rec.number}${rec.note}${rec.assessor}`.toLowerCase();
+          if (!hay.includes(qVal)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('historyResultSummary').textContent = `符合條件紀錄：${filtered.length} 筆`;
+
+      const listEl = document.getElementById('historyList');
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="batch-empty-hint">查無符合條件的歷年升降或評語紀錄。</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(rec => `
+        <div class="history-item">
+          <div class="history-item-top">
+            <div>
+              <span class="history-person">${rec.name}</span>
+              <span class="history-meta">${rec.number}・${rec.roleLabel}・${rec.date}</span>
+            </div>
+            <div>${badgeAdj(rec.adj)}</div>
+          </div>
+          <div class="history-sub">
+            <span>等級變動：<b>${formatGradeLabel(rec.fromGrade)} → ${formatGradeLabel(rec.toGrade)}</b></span>
+            <span>適性：${badgeSuit(rec.suitability)}</span>
+            <span>主責：${rec.assessor}</span>
+          </div>
+          <div class="history-note">${rec.note || '（無評語）'}</div>
+        </div>
+      `).join('');
+    }
 
     function getCurrentMember() {
       return sampleMembers.find(x => Number(x.id) === Number(editingId)) || null;
@@ -1488,13 +1830,20 @@
     function saveEval() {
       const m = getCurrentMember();
       if (m) {
+        const prevGrade = m.sysGrade;
         const nextAdj = document.getElementById('fAdj').value;
         const nextGrade = resolveNewGrade(m.sysGrade, nextAdj);
-        m.assessor = document.getElementById('fAssessor').value;
-        m.suitability = document.getElementById('fSuitability').value;
+        const nextAssessor = document.getElementById('fAssessor').value;
+        const nextSuit = document.getElementById('fSuitability').value;
+        const nextNote = document.getElementById('fNote').value.trim();
+
+        m.assessor = nextAssessor;
+        m.suitability = nextSuit;
         m.adj = nextAdj;
         m.sysGrade = nextGrade;
-        m.note = document.getElementById('fNote').value.trim();
+        m.note = nextNote;
+
+        appendHistoryRecord(m, prevGrade, nextGrade, nextAdj, nextSuit, nextAssessor, nextNote);
       }
       closeEvalModal();
       applyFilters();
@@ -1650,15 +1999,20 @@
         const adjEl = document.getElementById(`bAdj_${m.id}`);
         const noteEl = document.getElementById(`bNote_${m.id}`);
 
+        const prevGrade = m.sysGrade;
         const nextSuit = suitEl ? suitEl.value : draft.suitability;
         const nextAdj = adjEl ? adjEl.value : draft.adj;
-        const nextNote = noteEl ? noteEl.value.trim() : draft.note.trim();
+        const nextNote = (noteEl ? noteEl.value.trim() : draft.note.trim()) || generatePresetNote(m.role, nextSuit, nextAdj, m.sysGrade);
+        const nextGrade = resolveNewGrade(m.sysGrade, nextAdj);
+        const nextAssessor = m.role === 'SCORER' ? '紀錄長' : '裁判長';
 
         m.suitability = nextSuit;
         m.adj = nextAdj;
-        m.sysGrade = resolveNewGrade(m.sysGrade, nextAdj);
-        m.assessor = m.role === 'SCORER' ? '紀錄長' : '裁判長';
-        m.note = nextNote || generatePresetNote(m.role, m.suitability, m.adj, m.sysGrade);
+        m.sysGrade = nextGrade;
+        m.assessor = nextAssessor;
+        m.note = nextNote;
+
+        appendHistoryRecord(m, prevGrade, nextGrade, nextAdj, nextSuit, nextAssessor, nextNote);
       });
 
       closeBatchModal();
