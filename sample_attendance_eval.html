@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BBT 出勤管理 - 人員考核與適性範本</title>
+  <title>BBT 出勤管理 - 裁判／紀錄考核及評鑑</title>
   <style>
     :root {
       --bg: #eef2f7;
@@ -272,7 +272,18 @@
       align-items: center;
       margin-bottom: 12px;
     }
-    .filter-card select, .filter-card input {
+    .filter-card input {
+      flex: 1 1 240px;
+      height: 34px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0 10px;
+      font-size: 13px;
+      background: #fff;
+      min-width: 0;
+    }
+    .filter-card select {
+      flex: 0 1 190px;
       height: 34px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
@@ -385,11 +396,11 @@
     }
     .cup-line {
       display: grid;
-      grid-template-columns: 52px auto;
+      grid-template-columns: 54px auto;
       align-items: baseline;
-      gap: 6px;
+      gap: 8px;
       font-size: 12px;
-      line-height: 1.45;
+      line-height: 1.5;
       color: #334155;
       white-space: nowrap;
     }
@@ -406,7 +417,7 @@
     }
     .cup-sep {
       color: #cbd5e1;
-      margin: 0 3px;
+      margin: 0 4px;
     }
 
     /* 純文字狀態色（無底色、無邊框） */
@@ -445,9 +456,9 @@
     .eval-note {
       font-size: 12px;
       color: #475569;
-      margin-top: 3px;
-      line-height: 1.45;
-      max-width: 290px;
+      margin-top: 4px;
+      line-height: 1.5;
+      max-width: 340px;
     }
 
     /* 手機版卡片清單：3 格配置（左 2 格上下等高，右 1 大格） */
@@ -485,7 +496,7 @@
     }
     .m-card-actions {
       display: flex;
-      gap: 5px;
+      gap: 6px;
       flex-shrink: 0;
     }
     .m-grid-3 {
@@ -833,7 +844,7 @@
       <div>
         <div class="nav-group-title">出勤管理</div>
         <a class="nav-item" href="#confirm" onclick="alert('範本示意：此處為現場出勤簽到與確認畫面'); return false;">出勤確認</a>
-        <a class="nav-item active" href="#eval">人員考核與適性</a>
+        <a class="nav-item active" href="#eval">裁判／紀錄考核及評鑑</a>
       </div>
       <div style="font-size:11.5px; color:#94a3b8; line-height:1.6; padding:10px; background:#1e293b; border-radius:10px;">
         <b>級別與判定原則：</b><br/>
@@ -847,7 +858,7 @@
     <main class="main">
       <div class="topbar">
         <div>
-          <h1>⚾ 裁判／紀錄考核與盃賽適性（介面範本）</h1>
+          <h1>⚾ 裁判／紀錄考核及評鑑（介面範本）</h1>
           <p id="roleScopeDesc">目前身分：管理員（顯示全部人員）</p>
         </div>
         <div class="toolbar-actions">
