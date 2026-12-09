@@ -215,6 +215,14 @@
       font-weight: 900;
       color: #475569;
       letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .kpi-section-hint {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
     }
     .kpi-row-4 {
       display: grid;
@@ -233,10 +241,26 @@
       gap: 10px;
       min-width: 0;
       overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+    .kpi-card:hover {
+      border-color: #93c5fd;
+      background: #f0f7ff;
     }
     .kpi-card.ctba {
       background: #eff6ff;
       border-color: #dbeafe;
+    }
+    .kpi-card.ctba:hover {
+      border-color: #60a5fa;
+      background: #e0f0ff;
+    }
+    .kpi-card.active {
+      border-color: var(--primary);
+      border-width: 2px;
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
     }
     .kpi-char {
       display: flex;
@@ -292,6 +316,28 @@
       background: #fff;
       min-width: 0;
     }
+    .clear-filter-btn {
+      display: none;
+      height: 34px;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1d4ed8;
+      padding: 0 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .clear-filter-btn.visible {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .clear-filter-btn:hover {
+      background: #dbeafe;
+    }
+
     .table-card {
       background: var(--card);
       border: 1px solid var(--line);
@@ -819,6 +865,7 @@
       }
       .filter-card input { flex: 1 1 100%; }
       .filter-card select { flex: 1 1 calc(50% - 3px); }
+      .clear-filter-btn { flex: 1 1 100%; }
       .table-card { display: none; }
       .mobile-card-list {
         display: flex;
@@ -879,44 +926,47 @@
           <span id="kpiRoleBreakdown">裁判：<b id="kpiUmpire">0</b> 人｜紀錄：<b id="kpiScorer">0</b> 人</span>
         </div>
 
-        <div class="kpi-section-label">本聯盟</div>
+        <div class="kpi-section-label">
+          <span>本聯盟</span>
+          <span class="kpi-section-hint">點選卡片可篩選（再點一次取消）</span>
+        </div>
         <div class="kpi-row-4">
-          <div class="kpi-card">
+          <button type="button" class="kpi-card" data-kpi-group="league" data-kpi-val="金" onclick="toggleKpiFilter('league', '金')">
             <span class="kpi-char">金</span>
             <b id="kpiGold" class="kpi-num">0</b>
-          </div>
-          <div class="kpi-card">
+          </button>
+          <button type="button" class="kpi-card" data-kpi-group="league" data-kpi-val="銀" onclick="toggleKpiFilter('league', '銀')">
             <span class="kpi-char">銀</span>
             <b id="kpiSilver" class="kpi-num">0</b>
-          </div>
-          <div class="kpi-card">
+          </button>
+          <button type="button" class="kpi-card" data-kpi-group="league" data-kpi-val="銅" onclick="toggleKpiFilter('league', '銅')">
             <span class="kpi-char">銅</span>
             <b id="kpiBronze" class="kpi-num">0</b>
-          </div>
-          <div class="kpi-card">
+          </button>
+          <button type="button" class="kpi-card" data-kpi-group="league" data-kpi-val="育成" onclick="toggleKpiFilter('league', '育成')">
             <span class="kpi-char">育</span>
             <b id="kpiDev" class="kpi-num">0</b>
-          </div>
+          </button>
         </div>
 
         <div class="kpi-section-label">中華民國棒球協會</div>
         <div class="kpi-row-4">
-          <div class="kpi-card ctba">
+          <button type="button" class="kpi-card ctba" data-kpi-group="ctba" data-kpi-val="A" onclick="toggleKpiFilter('ctba', 'A')">
             <span class="kpi-char">A</span>
             <b id="kpiCtbaA" class="kpi-num">0</b>
-          </div>
-          <div class="kpi-card ctba">
+          </button>
+          <button type="button" class="kpi-card ctba" data-kpi-group="ctba" data-kpi-val="B" onclick="toggleKpiFilter('ctba', 'B')">
             <span class="kpi-char">B</span>
             <b id="kpiCtbaB" class="kpi-num">0</b>
-          </div>
-          <div class="kpi-card ctba">
+          </button>
+          <button type="button" class="kpi-card ctba" data-kpi-group="ctba" data-kpi-val="C" onclick="toggleKpiFilter('ctba', 'C')">
             <span class="kpi-char">C</span>
             <b id="kpiCtbaC" class="kpi-num">0</b>
-          </div>
-          <div class="kpi-card ctba">
+          </button>
+          <button type="button" class="kpi-card ctba" data-kpi-group="ctba" data-kpi-val="" onclick="toggleKpiFilter('ctba', '')">
             <span class="kpi-char">無</span>
             <b id="kpiCtbaNone" class="kpi-num">0</b>
-          </div>
+          </button>
         </div>
       </div>
 
@@ -938,6 +988,7 @@
           <option value="降級為 育成">降級為 育成</option>
           <option value="維持現有級別">維持現有級別</option>
         </select>
+        <button id="clearFilterBtn" type="button" class="clear-filter-btn" onclick="clearAllFilters()">✕ 清除篩選</button>
       </div>
 
       <div class="table-card">
@@ -1407,6 +1458,43 @@
     let userEditedNote = false;
     let currentFilteredList = [];
     let batchDraftMap = {};
+    let activeKpiFilter = { group: null, val: null };
+
+    function toggleKpiFilter(group, val) {
+      if (activeKpiFilter.group === group && activeKpiFilter.val === val) {
+        activeKpiFilter = { group: null, val: null };
+      } else {
+        activeKpiFilter = { group, val };
+      }
+      syncKpiActiveStates();
+      applyFilters();
+    }
+
+    function syncKpiActiveStates() {
+      document.querySelectorAll('.kpi-card').forEach(card => {
+        const g = card.getAttribute('data-kpi-group');
+        const v = card.getAttribute('data-kpi-val');
+        const isMatch = activeKpiFilter.group === g && activeKpiFilter.val === v;
+        card.classList.toggle('active', isMatch);
+      });
+    }
+
+    function syncClearFilterBtn() {
+      const q = document.getElementById('searchName').value.trim();
+      const suit = document.getElementById('filterSuitability').value;
+      const adj = document.getElementById('filterAdj').value;
+      const hasAny = Boolean(q || suit || adj || activeKpiFilter.group !== null);
+      document.getElementById('clearFilterBtn').classList.toggle('visible', hasAny);
+    }
+
+    function clearAllFilters() {
+      document.getElementById('searchName').value = '';
+      document.getElementById('filterSuitability').value = '';
+      document.getElementById('filterAdj').value = '';
+      activeKpiFilter = { group: null, val: null };
+      syncKpiActiveStates();
+      applyFilters();
+    }
 
     function appendHistoryRecord(member, prevGrade, nextGrade, nextAdj, nextSuit, nextAssessor, nextNote) {
       const now = new Date();
@@ -1637,7 +1725,7 @@
       return sampleMembers.filter(m => roleFilter === 'ALL' || m.role === roleFilter);
     }
 
-    function updateKpis(list) {
+    function updateKpis(baseList) {
       const roleFilter = getAllowedRoleFilter();
       const summaryLabelEl = document.getElementById('kpiSummaryLabel');
       const breakdownEl = document.getElementById('kpiRoleBreakdown');
@@ -1651,13 +1739,13 @@
       } else {
         summaryLabelEl.textContent = '目前清單總計';
         breakdownEl.style.display = '';
-        const umpireCount = list.filter(x => x.role === 'UMPIRE').length;
-        const scorerCount = list.filter(x => x.role === 'SCORER').length;
+        const umpireCount = baseList.filter(x => x.role === 'UMPIRE').length;
+        const scorerCount = baseList.filter(x => x.role === 'SCORER').length;
         document.getElementById('kpiUmpire').textContent = umpireCount;
         document.getElementById('kpiScorer').textContent = scorerCount;
       }
 
-      document.getElementById('kpiTotal').textContent = list.length;
+      document.getElementById('kpiTotal').textContent = baseList.length;
 
       const grades = [
         { key: '金', countId: 'kpiGold' },
@@ -1667,7 +1755,7 @@
       ];
 
       grades.forEach(g => {
-        const subset = list.filter(x => x.sysGrade === g.key);
+        const subset = baseList.filter(x => x.sysGrade === g.key);
         document.getElementById(g.countId).textContent = subset.length;
       });
 
@@ -1679,7 +1767,7 @@
       ];
 
       ctbaGrades.forEach(c => {
-        const subset = list.filter(x => (x.ctbaGrade || '') === c.key);
+        const subset = baseList.filter(x => (x.ctbaGrade || '') === c.key);
         document.getElementById(c.countId).textContent = subset.length;
       });
     }
@@ -1689,7 +1777,14 @@
       const suit = document.getElementById('filterSuitability').value;
       const adj = document.getElementById('filterAdj').value;
 
-      const list = getScopedMembers().filter(m => {
+      const scoped = getScopedMembers();
+      updateKpis(scoped);
+      syncKpiActiveStates();
+      syncClearFilterBtn();
+
+      const list = scoped.filter(m => {
+        if (activeKpiFilter.group === 'league' && m.sysGrade !== activeKpiFilter.val) return false;
+        if (activeKpiFilter.group === 'ctba' && (m.ctbaGrade || '') !== activeKpiFilter.val) return false;
         if (q && !(`${m.name}${m.number}`.toLowerCase().includes(q))) return false;
         if (suit && m.suitability !== suit) return false;
         if (adj) {
@@ -1702,7 +1797,6 @@
         return true;
       });
       currentFilteredList = list;
-      updateKpis(list);
 
       document.getElementById('evalTbody').innerHTML = list.map(m => `
         <tr>
