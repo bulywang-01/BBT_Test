@@ -187,11 +187,11 @@
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: 12px;
-      padding: 8px 12px;
+      padding: 10px 12px;
       margin-bottom: 10px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 8px;
     }
     .kpi-summary-bar {
       display: flex;
@@ -199,30 +199,38 @@
       justify-content: space-between;
       align-items: center;
       gap: 6px;
-      font-size: 12px;
+      font-size: 13px;
       color: #475569;
       font-weight: 700;
-      padding-bottom: 5px;
+      padding-bottom: 6px;
       border-bottom: 1px solid #f1f5f9;
     }
     .kpi-summary-bar b {
       color: var(--ink);
       font-weight: 900;
+      font-size: 15px;
+    }
+    .kpi-section-label {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #475569;
+      letter-spacing: 0.4px;
     }
     .kpi-row-4 {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 7px;
+      gap: 8px;
     }
     .kpi-card {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
-      border-radius: 9px;
-      padding: 6px 10px;
+      border-radius: 10px;
+      padding: 8px 12px;
+      min-height: 48px;
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      gap: 6px;
+      align-items: stretch;
+      gap: 10px;
       min-width: 0;
       overflow: hidden;
     }
@@ -230,35 +238,27 @@
       background: #eff6ff;
       border-color: #dbeafe;
     }
-    .kpi-card-label {
+    .kpi-char {
       display: flex;
-      flex-direction: column;
-      gap: 1px;
-      min-width: 0;
-      flex: 1 1 auto;
-    }
-    .kpi-card-label span {
-      font-size: 12px;
-      color: var(--ink);
-      font-weight: 800;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .kpi-card-label small {
-      font-size: 10.5px;
-      color: var(--muted);
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .kpi-card b {
-      font-size: 17px;
+      align-items: center;
+      justify-content: flex-start;
+      font-size: 20px;
       font-weight: 900;
       color: var(--ink);
       line-height: 1;
+      text-align: left;
       flex: 0 0 auto;
+    }
+    .kpi-num {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex: 1 1 auto;
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1;
+      text-align: right;
     }
 
     .filter-card {
@@ -785,22 +785,22 @@
       .topbar { padding: 10px 12px; margin-bottom: 8px; }
       .topbar h1 { font-size: 16.5px; }
       .kpi-wrap {
-        padding: 7px 8px;
+        padding: 8px;
         gap: 6px;
         margin-bottom: 8px;
       }
       .kpi-row-4 {
         grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 4px;
+        gap: 5px;
       }
       .kpi-card {
-        padding: 5px 6px;
+        padding: 6px 8px;
+        min-height: 40px;
         border-radius: 8px;
-        gap: 2px;
+        gap: 4px;
       }
-      .kpi-card-label span { font-size: 11px; }
-      .kpi-card-label small { font-size: 9px; letter-spacing: -0.4px; }
-      .kpi-card b { font-size: 14px; }
+      .kpi-char { font-size: 16px; }
+      .kpi-num { font-size: 18px; }
       .filter-card {
         padding: 8px 10px;
         gap: 6px;
@@ -864,67 +864,47 @@
 
       <div class="kpi-wrap">
         <div class="kpi-summary-bar">
-          <span>目前清單總計：<b id="kpiTotal">0</b> 人</span>
-          <span>裁判：<b id="kpiUmpire">0</b> 人｜紀錄：<b id="kpiScorer">0</b> 人</span>
+          <span><span id="kpiSummaryLabel">目前清單總計</span>：<b id="kpiTotal">0</b> 人</span>
+          <span id="kpiRoleBreakdown">裁判：<b id="kpiUmpire">0</b> 人｜紀錄：<b id="kpiScorer">0</b> 人</span>
         </div>
+
+        <div class="kpi-section-label">聯盟</div>
         <div class="kpi-row-4">
           <div class="kpi-card">
-            <div class="kpi-card-label">
-              <span>金級</span>
-              <small id="kpiGoldSub">裁 0 / 紀 0</small>
-            </div>
-            <b id="kpiGold">0</b>
+            <span class="kpi-char">金</span>
+            <b id="kpiGold" class="kpi-num">0</b>
           </div>
           <div class="kpi-card">
-            <div class="kpi-card-label">
-              <span>銀級</span>
-              <small id="kpiSilverSub">裁 0 / 紀 0</small>
-            </div>
-            <b id="kpiSilver">0</b>
+            <span class="kpi-char">銀</span>
+            <b id="kpiSilver" class="kpi-num">0</b>
           </div>
           <div class="kpi-card">
-            <div class="kpi-card-label">
-              <span>銅級</span>
-              <small id="kpiBronzeSub">裁 0 / 紀 0</small>
-            </div>
-            <b id="kpiBronze">0</b>
+            <span class="kpi-char">銅</span>
+            <b id="kpiBronze" class="kpi-num">0</b>
           </div>
           <div class="kpi-card">
-            <div class="kpi-card-label">
-              <span>育成</span>
-              <small id="kpi育成Sub">裁 0 / 紀 0</small>
-            </div>
-            <b id="kpi育成">0</b>
+            <span class="kpi-char">育</span>
+            <b id="kpiDev" class="kpi-num">0</b>
           </div>
         </div>
+
+        <div class="kpi-section-label">CTBA</div>
         <div class="kpi-row-4">
           <div class="kpi-card ctba">
-            <div class="kpi-card-label">
-              <span>A 級</span>
-              <small id="kpiCtbaASub">裁 0 / 紀 0</small>
-            </div>
-            <b id="kpiCtbaA">0</b>
+            <span class="kpi-char">A</span>
+            <b id="kpiCtbaA" class="kpi-num">0</b>
           </div>
           <div class="kpi-card ctba">
-            <div class="kpi-card-label">
-              <span>B 級</span>
-              <small id="kpiCtbaBSub">裁 0 / 紀 0</small>
-            </div>
-            <b id="kpiCtbaB">0</b>
+            <span class="kpi-char">B</span>
+            <b id="kpiCtbaB" class="kpi-num">0</b>
           </div>
           <div class="kpi-card ctba">
-            <div class="kpi-card-label">
-              <span>C 級</span>
-              <small id="kpiCtbaCSub">裁 0 / 紀 0</small>
-            </div>
-            <b id="kpiCtbaC">0</b>
+            <span class="kpi-char">C</span>
+            <b id="kpiCtbaC" class="kpi-num">0</b>
           </div>
           <div class="kpi-card ctba">
-            <div class="kpi-card-label">
-              <span>無證照</span>
-              <small id="kpiCtbaNoneSub">裁 0 / 紀 0</small>
-            </div>
-            <b id="kpiCtbaNone">0</b>
+            <span class="kpi-char">無</span>
+            <b id="kpiCtbaNone" class="kpi-num">0</b>
           </div>
         </div>
       </div>
@@ -1647,40 +1627,49 @@
     }
 
     function updateKpis(list) {
-      const umpireCount = list.filter(x => x.role === 'UMPIRE').length;
-      const scorerCount = list.filter(x => x.role === 'SCORER').length;
+      const roleFilter = getAllowedRoleFilter();
+      const summaryLabelEl = document.getElementById('kpiSummaryLabel');
+      const breakdownEl = document.getElementById('kpiRoleBreakdown');
+
+      if (roleFilter === 'UMPIRE') {
+        summaryLabelEl.textContent = '目前裁判員人數';
+        breakdownEl.style.display = 'none';
+      } else if (roleFilter === 'SCORER') {
+        summaryLabelEl.textContent = '目前紀錄員人數';
+        breakdownEl.style.display = 'none';
+      } else {
+        summaryLabelEl.textContent = '目前清單總計';
+        breakdownEl.style.display = '';
+        const umpireCount = list.filter(x => x.role === 'UMPIRE').length;
+        const scorerCount = list.filter(x => x.role === 'SCORER').length;
+        document.getElementById('kpiUmpire').textContent = umpireCount;
+        document.getElementById('kpiScorer').textContent = scorerCount;
+      }
+
       document.getElementById('kpiTotal').textContent = list.length;
-      document.getElementById('kpiUmpire').textContent = umpireCount;
-      document.getElementById('kpiScorer').textContent = scorerCount;
 
       const grades = [
-        { key: '金', countId: 'kpiGold', subId: 'kpiGoldSub' },
-        { key: '銀', countId: 'kpiSilver', subId: 'kpiSilverSub' },
-        { key: '銅', countId: 'kpiBronze', subId: 'kpiBronzeSub' },
-        { key: '育成', countId: 'kpi育成', subId: 'kpi育成Sub' }
+        { key: '金', countId: 'kpiGold' },
+        { key: '銀', countId: 'kpiSilver' },
+        { key: '銅', countId: 'kpiBronze' },
+        { key: '育成', countId: 'kpiDev' }
       ];
 
       grades.forEach(g => {
         const subset = list.filter(x => x.sysGrade === g.key);
-        const u = subset.filter(x => x.role === 'UMPIRE').length;
-        const s = subset.filter(x => x.role === 'SCORER').length;
         document.getElementById(g.countId).textContent = subset.length;
-        document.getElementById(g.subId).textContent = `裁 ${u} / 紀 ${s}`;
       });
 
       const ctbaGrades = [
-        { key: 'A', countId: 'kpiCtbaA', subId: 'kpiCtbaASub' },
-        { key: 'B', countId: 'kpiCtbaB', subId: 'kpiCtbaBSub' },
-        { key: 'C', countId: 'kpiCtbaC', subId: 'kpiCtbaCSub' },
-        { key: '', countId: 'kpiCtbaNone', subId: 'kpiCtbaNoneSub' }
+        { key: 'A', countId: 'kpiCtbaA' },
+        { key: 'B', countId: 'kpiCtbaB' },
+        { key: 'C', countId: 'kpiCtbaC' },
+        { key: '', countId: 'kpiCtbaNone' }
       ];
 
       ctbaGrades.forEach(c => {
         const subset = list.filter(x => (x.ctbaGrade || '') === c.key);
-        const u = subset.filter(x => x.role === 'UMPIRE').length;
-        const s = subset.filter(x => x.role === 'SCORER').length;
         document.getElementById(c.countId).textContent = subset.length;
-        document.getElementById(c.subId).textContent = `裁 ${u} / 紀 ${s}`;
       });
     }
 
