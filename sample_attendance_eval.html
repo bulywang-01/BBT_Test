@@ -182,7 +182,7 @@
       font-weight: 700;
     }
 
-    /* 緊湊型 KPI 區塊 */
+    /* 緊湊型 KPI 區塊：桌機左右各半並排 */
     .kpi-wrap {
       background: var(--card);
       border: 1px solid var(--line);
@@ -191,7 +191,7 @@
       margin-bottom: 10px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 9px;
     }
     .kpi-summary-bar {
       display: flex;
@@ -210,6 +210,22 @@
       font-weight: 900;
       font-size: 15px;
     }
+    .kpi-split-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+    .kpi-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .kpi-group.right-group {
+      padding-left: 14px;
+      border-left: 1px solid #e2e8f0;
+    }
     .kpi-section-label {
       font-size: 11.5px;
       font-weight: 900;
@@ -217,7 +233,9 @@
       letter-spacing: 0.4px;
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
+      min-height: 18px;
     }
     .kpi-section-hint {
       font-size: 11px;
@@ -227,18 +245,18 @@
     .kpi-row-4 {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
+      gap: 7px;
     }
     .kpi-card {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: 10px;
-      padding: 8px 12px;
-      min-height: 48px;
+      padding: 8px 10px;
+      min-height: 46px;
       display: flex;
       justify-content: space-between;
       align-items: stretch;
-      gap: 10px;
+      gap: 6px;
       min-width: 0;
       overflow: hidden;
       cursor: pointer;
@@ -266,7 +284,7 @@
       display: flex;
       align-items: center;
       justify-content: flex-start;
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 900;
       color: var(--ink);
       line-height: 1;
@@ -278,7 +296,7 @@
       align-items: center;
       justify-content: flex-end;
       flex: 1 1 auto;
-      font-size: 22px;
+      font-size: 20px;
       font-weight: 900;
       color: var(--ink);
       line-height: 1;
@@ -846,6 +864,14 @@
         gap: 6px;
         margin-bottom: 8px;
       }
+      .kpi-split-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .kpi-group.right-group {
+        padding-left: 0;
+        border-left: none;
+      }
       .kpi-row-4 {
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 5px;
@@ -926,47 +952,55 @@
           <span id="kpiRoleBreakdown">裁判：<b id="kpiUmpire">0</b> 人｜紀錄：<b id="kpiScorer">0</b> 人</span>
         </div>
 
-        <div class="kpi-section-label">
-          <span>本聯盟</span>
-          <span class="kpi-section-hint">點選卡片可篩選（再點一次取消）</span>
-        </div>
-        <div class="kpi-row-4">
-          <button type="button" class="kpi-card" data-kpi-group="league" data-kpi-val="金" onclick="toggleKpiFilter('league', '金')">
-            <span class="kpi-char">金</span>
-            <b id="kpiGold" class="kpi-num">0</b>
-          </button>
-          <button type="button" class="kpi-card" data-kpi-group="league" data-kpi-val="銀" onclick="toggleKpiFilter('league', '銀')">
-            <span class="kpi-char">銀</span>
-            <b id="kpiSilver" class="kpi-num">0</b>
-          </button>
-          <button type="button" class="kpi-card" data-kpi-group="league" data-kpi-val="銅" onclick="toggleKpiFilter('league', '銅')">
-            <span class="kpi-char">銅</span>
-            <b id="kpiBronze" class="kpi-num">0</b>
-          </button>
-          <button type="button" class="kpi-card" data-kpi-group="league" data-kpi-val="育成" onclick="toggleKpiFilter('league', '育成')">
-            <span class="kpi-char">育</span>
-            <b id="kpiDev" class="kpi-num">0</b>
-          </button>
-        </div>
+        <div class="kpi-split-grid">
+          <div class="kpi-group">
+            <div class="kpi-section-label">
+              <span>本聯盟</span>
+              <span class="kpi-section-hint">點選卡片可篩選</span>
+            </div>
+            <div class="kpi-row-4">
+              <button type="button" class="kpi-card" data-kpi-group="league" data-kpi-val="金" onclick="toggleKpiFilter('league', '金')">
+                <span class="kpi-char">金</span>
+                <b id="kpiGold" class="kpi-num">0</b>
+              </button>
+              <button type="button" class="kpi-card" data-kpi-group="league" data-kpi-val="銀" onclick="toggleKpiFilter('league', '銀')">
+                <span class="kpi-char">銀</span>
+                <b id="kpiSilver" class="kpi-num">0</b>
+              </button>
+              <button type="button" class="kpi-card" data-kpi-group="league" data-kpi-val="銅" onclick="toggleKpiFilter('league', '銅')">
+                <span class="kpi-char">銅</span>
+                <b id="kpiBronze" class="kpi-num">0</b>
+              </button>
+              <button type="button" class="kpi-card" data-kpi-group="league" data-kpi-val="育成" onclick="toggleKpiFilter('league', '育成')">
+                <span class="kpi-char">育</span>
+                <b id="kpiDev" class="kpi-num">0</b>
+              </button>
+            </div>
+          </div>
 
-        <div class="kpi-section-label">中華民國棒球協會</div>
-        <div class="kpi-row-4">
-          <button type="button" class="kpi-card ctba" data-kpi-group="ctba" data-kpi-val="A" onclick="toggleKpiFilter('ctba', 'A')">
-            <span class="kpi-char">A</span>
-            <b id="kpiCtbaA" class="kpi-num">0</b>
-          </button>
-          <button type="button" class="kpi-card ctba" data-kpi-group="ctba" data-kpi-val="B" onclick="toggleKpiFilter('ctba', 'B')">
-            <span class="kpi-char">B</span>
-            <b id="kpiCtbaB" class="kpi-num">0</b>
-          </button>
-          <button type="button" class="kpi-card ctba" data-kpi-group="ctba" data-kpi-val="C" onclick="toggleKpiFilter('ctba', 'C')">
-            <span class="kpi-char">C</span>
-            <b id="kpiCtbaC" class="kpi-num">0</b>
-          </button>
-          <button type="button" class="kpi-card ctba" data-kpi-group="ctba" data-kpi-val="" onclick="toggleKpiFilter('ctba', '')">
-            <span class="kpi-char">無</span>
-            <b id="kpiCtbaNone" class="kpi-num">0</b>
-          </button>
+          <div class="kpi-group right-group">
+            <div class="kpi-section-label">
+              <span>中華民國棒球協會</span>
+            </div>
+            <div class="kpi-row-4">
+              <button type="button" class="kpi-card ctba" data-kpi-group="ctba" data-kpi-val="A" onclick="toggleKpiFilter('ctba', 'A')">
+                <span class="kpi-char">A</span>
+                <b id="kpiCtbaA" class="kpi-num">0</b>
+              </button>
+              <button type="button" class="kpi-card ctba" data-kpi-group="ctba" data-kpi-val="B" onclick="toggleKpiFilter('ctba', 'B')">
+                <span class="kpi-char">B</span>
+                <b id="kpiCtbaB" class="kpi-num">0</b>
+              </button>
+              <button type="button" class="kpi-card ctba" data-kpi-group="ctba" data-kpi-val="C" onclick="toggleKpiFilter('ctba', 'C')">
+                <span class="kpi-char">C</span>
+                <b id="kpiCtbaC" class="kpi-num">0</b>
+              </button>
+              <button type="button" class="kpi-card ctba" data-kpi-group="ctba" data-kpi-val="" onclick="toggleKpiFilter('ctba', '')">
+                <span class="kpi-char">無</span>
+                <b id="kpiCtbaNone" class="kpi-num">0</b>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
