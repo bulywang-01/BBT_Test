@@ -22,7 +22,7 @@
       --down-bg: #fee2e2;
       --down-ink: #b91c1c;
 
-      /* 最佳化聯盟等級配色（金 > 銀 > 銅 > 育成） */
+      /* 聯盟等級配色（金 > 銀 > 銅 > 育成） */
       --lg-gold-bg: #fef3c7;
       --lg-gold-ink: #92400e;
       --lg-gold-bd: #f59e0b;
@@ -39,7 +39,7 @@
       --lg-dev-ink: #64748b;
       --lg-dev-bd: #cbd5e1;
 
-      /* 最佳化棒協等級配色（A / B / C / 無，避免與聯盟撞色） */
+      /* 棒協等級配色（A / B / C / 無） */
       --ctba-a-bg: #d1fae5;
       --ctba-a-ink: #065f46;
       --ctba-a-bd: #34d399;
@@ -182,27 +182,28 @@
       font-weight: 700;
     }
 
-    /* 緊湊型 KPI 區塊：桌機左右各半並排 */
+    /* 重新設計的桌機 KPI 區塊：左右雙欄卡片＋頂部色條＋直向數值焦點 */
     .kpi-wrap {
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 10px 12px;
+      border-radius: 14px;
+      padding: 12px 14px;
       margin-bottom: 10px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
     .kpi-summary-bar {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       font-size: 13px;
       color: #475569;
       font-weight: 700;
-      padding-bottom: 6px;
+      padding-bottom: 8px;
       border-bottom: 1px solid #f1f5f9;
     }
     .kpi-summary-bar b {
@@ -213,94 +214,102 @@
     .kpi-split-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-      align-items: start;
+      gap: 12px;
+      align-items: stretch;
     }
-    .kpi-group {
+    .kpi-panel {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
       min-width: 0;
     }
-    .kpi-group.right-group {
-      padding-left: 14px;
-      border-left: 1px solid #e2e8f0;
+    .kpi-panel.ctba-panel {
+      background: #f4f8ff;
+      border-color: #dbeafe;
     }
     .kpi-section-label {
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 900;
-      color: #475569;
-      letter-spacing: 0.4px;
+      color: #1e293b;
+      letter-spacing: 0.3px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      min-height: 18px;
     }
     .kpi-section-hint {
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--muted);
     }
     .kpi-row-4 {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 7px;
+      gap: 8px;
     }
     .kpi-card {
-      background: #f8fafc;
+      position: relative;
+      background: #ffffff;
       border: 1px solid #e2e8f0;
       border-radius: 10px;
-      padding: 8px 10px;
-      min-height: 46px;
+      padding: 9px 10px 8px;
+      min-height: 62px;
       display: flex;
+      flex-direction: column;
       justify-content: space-between;
-      align-items: stretch;
-      gap: 6px;
+      align-items: center;
+      gap: 4px;
       min-width: 0;
       overflow: hidden;
       cursor: pointer;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: #cbd5e1;
+    }
+    .kpi-card[data-kpi-val="金"]::before { background: #f59e0b; }
+    .kpi-card[data-kpi-val="銀"]::before { background: #64748b; }
+    .kpi-card[data-kpi-val="銅"]::before { background: #ea580c; }
+    .kpi-card[data-kpi-val="育成"]::before { background: #94a3b8; }
+    .kpi-card[data-kpi-val="A"]::before { background: #10b981; }
+    .kpi-card[data-kpi-val="B"]::before { background: #0284c7; }
+    .kpi-card[data-kpi-val="C"]::before { background: #9333ea; }
+    .kpi-card[data-kpi-val=""]::before { background: #cbd5e1; }
+
     .kpi-card:hover {
+      transform: translateY(-1px);
       border-color: #93c5fd;
-      background: #f0f7ff;
-    }
-    .kpi-card.ctba {
-      background: #eff6ff;
-      border-color: #dbeafe;
-    }
-    .kpi-card.ctba:hover {
-      border-color: #60a5fa;
-      background: #e0f0ff;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.08);
     }
     .kpi-card.active {
       border-color: var(--primary);
       border-width: 2px;
       background: var(--primary-soft);
-      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16);
     }
     .kpi-char {
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      font-size: 18px;
-      font-weight: 900;
-      color: var(--ink);
-      line-height: 1;
-      text-align: left;
-      flex: 0 0 auto;
+      font-size: 12px;
+      font-weight: 800;
+      color: #475569;
+      line-height: 1.2;
+      text-align: center;
     }
     .kpi-num {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      flex: 1 1 auto;
-      font-size: 20px;
+      font-size: 22px;
       font-weight: 900;
       color: var(--ink);
-      line-height: 1;
-      text-align: right;
+      line-height: 1.1;
+      text-align: center;
     }
 
     .filter-card {
@@ -399,11 +408,25 @@
     tr:hover td.sticky-action {
       background: #f8fbff;
     }
+
+    /* 操作區兩顆按鍵：完全相同寬高與字級 */
     .action-group {
       display: inline-flex;
       flex-direction: column;
-      gap: 5px;
-      align-items: stretch;
+      gap: 6px;
+      width: 96px;
+    }
+    .action-group .btn,
+    .action-group .btn.sm {
+      width: 100%;
+      height: 30px;
+      padding: 0 8px;
+      font-size: 12px;
+      font-weight: 800;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     /* 桌機雙列徽章：大小與寬度一致 */
@@ -562,6 +585,17 @@
       display: flex;
       gap: 6px;
       flex-shrink: 0;
+    }
+    .m-card-actions .btn,
+    .m-card-actions .btn.sm {
+      width: 78px;
+      height: 28px;
+      padding: 0 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     .m-grid-3 {
       display: grid;
@@ -868,22 +902,18 @@
         grid-template-columns: 1fr;
         gap: 8px;
       }
-      .kpi-group.right-group {
-        padding-left: 0;
-        border-left: none;
-      }
+      .kpi-panel { padding: 8px; }
       .kpi-row-4 {
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 5px;
       }
       .kpi-card {
-        padding: 6px 8px;
-        min-height: 40px;
+        padding: 6px 6px;
+        min-height: 48px;
         border-radius: 8px;
-        gap: 4px;
       }
-      .kpi-char { font-size: 16px; }
-      .kpi-num { font-size: 18px; }
+      .kpi-char { font-size: 11px; }
+      .kpi-num { font-size: 17px; }
       .filter-card {
         padding: 8px 10px;
         gap: 6px;
@@ -953,7 +983,7 @@
         </div>
 
         <div class="kpi-split-grid">
-          <div class="kpi-group">
+          <div class="kpi-panel">
             <div class="kpi-section-label">
               <span>本聯盟</span>
               <span class="kpi-section-hint">點選卡片可篩選</span>
@@ -978,9 +1008,10 @@
             </div>
           </div>
 
-          <div class="kpi-group right-group">
+          <div class="kpi-panel ctba-panel">
             <div class="kpi-section-label">
               <span>中華民國棒球協會</span>
+              <span class="kpi-section-hint">證照分級統計</span>
             </div>
             <div class="kpi-row-4">
               <button type="button" class="kpi-card ctba" data-kpi-group="ctba" data-kpi-val="A" onclick="toggleKpiFilter('ctba', 'A')">
@@ -1129,7 +1160,7 @@
     </div>
   </div>
 
-  <!-- 批次審核抽屜：勾選人員後，下方逐一擁有獨立的適性、升／降級與評語選項 -->
+  <!-- 批次審核抽屜 -->
   <div id="batchBackdrop" class="drawer-backdrop" onclick="if(event.target===this) closeBatchModal()">
     <div class="drawer">
       <h2>☑️ 批次審核</h2>
