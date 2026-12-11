@@ -34,10 +34,11 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
+      font-weight: 700;
     }
     .league-banner-count {
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       opacity: 0.95;
     }
 
@@ -78,7 +79,7 @@
     }
     .day-badge {
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       color: #1d70f5;
       background: #dbeafe;
       padding: 3px 10px;
@@ -93,8 +94,8 @@
     }
     .signup-table thead th {
       background: #f8fafc;
-      color: #334155;
-      font-weight: 600;
+      color: #0f172a;
+      font-weight: 700;
       font-size: 13px;
       padding: 10px 8px;
       border-bottom: 1px solid #e2e8f0;
@@ -130,24 +131,28 @@
       border: 1px solid #bfdbfe;
       color: #1d70f5;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       white-space: nowrap;
     }
     .info-box {
       text-align: left;
       font-size: 13px;
-      line-height: 1.6;
+      line-height: 1.65;
       color: #0f172a;
     }
-    .info-box b {
+    .info-label {
       font-weight: 700;
+      color: #0f172a;
     }
     .match-box {
       text-align: left;
       font-size: 13px;
-      line-height: 1.6;
+      line-height: 1.65;
       color: #0f172a;
-      font-weight: 600;
+    }
+    .team-name-bold {
+      font-weight: 700;
+      color: #0f172a;
     }
 
     .slot-wrap {
@@ -171,7 +176,7 @@
       background: #ffffff;
       color: #1d70f5;
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -388,35 +393,19 @@ function isSelfSlotValue(val) {
   return Boolean(cur.name && String(val).trim() === String(cur.name).trim());
 }
 
-// 取得該場比賽真正需要的裁判席次清單（依 need_count / judge_count / positions 動態決定）
-function getNeededJudgeRoles(g) {
-  const allRoles = [
-    ['PU', '主審'],
-    ['U1', '一壘'],
-    ['U2', '二壘'],
-    ['U3', '三壘']
-  ];
-
-  if (Array.isArray(g.needed_positions) && g.needed_positions.length) {
-    const labelMap = { PU: '主審', U1: '一壘', U2: '二壘', U3: '三壘' };
-    return g.needed_positions.map(r => [r, labelMap[r] || r]);
-  }
-
-  const rawCount = Number(g.need_count ?? g.judge_count ?? g.needed_judges ?? 0);
-  if (rawCount >= 1 && rawCount <= 4) {
-    return allRoles.slice(0, rawCount);
-  }
-
-  // 若未明確給 need_count，則依已填寫站位或預設 3 席
-  const filledRoles = allRoles.filter(([role]) => Boolean(g.judges?.[role]));
-  if (filledRoles.length > 0 && filledRoles.length < 4) {
-    return filledRoles;
-  }
-
-  return allRoles.slice(0, 3);
+// 依舊版 judge_dashboard.html 的 need_count 決定該場需要幾席
+function getGameNeedCount(g) {
+  const n = Number(g.need_count);
+  if (n >= 1 && n <= 4) return n;
+  return 4;
 }
 
-function renderJudgeSlotCell(g, role, label, isPast) {
+function renderJudgeSlotCell(g, role, label, slotIndex, isPast) {
+  const needCount = getGameNeedCount(g);
+  if (slotIndex >= needCount) {
+    return `<span style="color:#cbd5e1; font-weight:700;">—</span>`;
+  }
+
   const slot = g.judges?.[role];
   const isMe = (g.my_position === role) || isSelfSlotValue(slot);
   const isTempSelected = selectedPositions[g.game_id] === role;
@@ -451,6 +440,13 @@ function renderJudgeSlotCell(g, role, label, isPast) {
 }
 
 function renderDesktopLeagueBlock(tournamentName, leagueGames) {
+  const roles = [
+    ['PU', '主審'],
+    ['U1', '一壘'],
+    ['U2', '二壘'],
+    ['U3', '三壘']
+  ];
+
   const byDate = {};
   leagueGames.forEach(g => {
     const d = g.date || '未定日期';
@@ -468,17 +464,11 @@ function renderDesktopLeagueBlock(tournamentName, leagueGames) {
       return String(a.game_code || '').localeCompare(String(b.game_code || ''), 'zh-Hant', { numeric: true });
     });
 
-    // 該日賽事中最大的所需裁判席次數，確保表頭與每列對齊
-    const maxSlots = Math.max(
+    const maxCols = Math.max(
       1,
-      ...dayList.map(g => getNeededJudgeRoles(g).length)
+      ...dayList.map(g => getGameNeedCount(g))
     );
-    const defaultHeaderRoles = [
-      ['PU', '主審'],
-      ['U1', '一壘'],
-      ['U2', '二壘'],
-      ['U3', '三壘']
-    ].slice(0, maxSlots);
+    const headerRoles = roles.slice(0, maxCols);
 
     return `
       <div class="day-section">
@@ -493,43 +483,31 @@ function renderDesktopLeagueBlock(tournamentName, leagueGames) {
               <th>時間</th>
               <th>賽事資訊</th>
               <th>對戰</th>
-              ${defaultHeaderRoles.map(([, label]) => `<th>${label}</th>`).join('')}
+              ${headerRoles.map(([, label]) => `<th>${label}</th>`).join('')}
             </tr>
           </thead>
           <tbody>
             ${dayList.map(g => {
               const isPast = typeof isPastGame === 'function' ? isPastGame(g.date) : false;
               const timeText = typeof getTime === 'function' ? getTime(g) : (g.time || g.time_range || '-');
-              const neededRoles = getNeededJudgeRoles(g);
-              const cells = [];
-
-              for (let i = 0; i < maxSlots; i++) {
-                if (i < neededRoles.length) {
-                  const [role, label] = neededRoles[i];
-                  cells.push(`<td>${renderJudgeSlotCell(g, role, label, isPast)}</td>`);
-                } else {
-                  cells.push(`<td><span style="color:#cbd5e1;">—</span></td>`);
-                }
-              }
-
               return `
                 <tr class="${isPast ? 'expired' : ''}">
                   <td><span class="code-text">${escapeHtml(g.game_code || '-')}</span></td>
                   <td><span class="time-chip">🕒 ${escapeHtml(timeText)}</span></td>
                   <td>
                     <div class="info-box">
-                      <div><b>賽事：</b>${escapeHtml(g.tournament || '-')}</div>
-                      <div><b>組別：</b>${escapeHtml(g.category || '-')}</div>
-                      <div><b>場地：</b>${escapeHtml(g.field || '-')}</div>
+                      <div><span class="info-label">賽事：</span>${escapeHtml(g.tournament || '-')}</div>
+                      <div><span class="info-label">組別：</span>${escapeHtml(g.category || '-')}</div>
+                      <div><span class="info-label">場地：</span>${escapeHtml(g.field || '-')}</div>
                     </div>
                   </td>
                   <td>
                     <div class="match-box">
-                      <div>客：${escapeHtml(g.away_team || '-')}</div>
-                      <div>主：${escapeHtml(g.home_team || '-')}</div>
+                      <div><span class="info-label">客：</span><span class="team-name-bold">${escapeHtml(g.away_team || '-')}</span></div>
+                      <div><span class="info-label">主：</span><span class="team-name-bold">${escapeHtml(g.home_team || '-')}</span></div>
                     </div>
                   </td>
-                  ${cells.join('')}
+                  ${headerRoles.map(([role, label], idx) => `<td>${renderJudgeSlotCell(g, role, label, idx, isPast)}</td>`).join('')}
                 </tr>
               `;
             }).join('')}
