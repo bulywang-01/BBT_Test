@@ -114,7 +114,7 @@
       border-bottom: none;
     }
     .signup-table tbody tr.expired {
-      opacity: 0.55;
+      opacity: 0.72;
     }
 
     .code-text {
@@ -165,10 +165,14 @@
       justify-content: center;
       gap: 3px;
     }
-    .slot-me {
+    .slot-name {
       font-size: 13px;
+      color: #0f172a;
+      font-weight: 600;
+    }
+    .slot-name.is-me {
       color: #1d70f5;
-      font-weight: 700;
+      font-weight: 800;
     }
     .slot-btn {
       min-width: 48px;
@@ -422,11 +426,12 @@ function renderJudgeSlotCell(g, role, label, isPast) {
   const isMe = (g.my_position === role) || isSelfSlotValue(slot);
   const isTempSelected = selectedPositions[g.game_id] === role;
 
-  if (isMe && slot) {
+  // 站位已有裁判（已完成／已排定／已報名），完整顯示裁判姓名
+  if (slot) {
     return `
       <div class="slot-wrap">
-        <span class="slot-me">${escapeHtml(getName(slot))}</span>
-        ${!isPast ? `<button type="button" class="slot-cancel-btn" onclick="handleSlotClick('${g.game_id}','${role}')">取消</button>` : ''}
+        <span class="slot-name ${isMe ? 'is-me' : ''}">${escapeHtml(getName(slot))}</span>
+        ${isMe && !isPast ? `<button type="button" class="slot-cancel-btn" onclick="handleSlotClick('${g.game_id}','${role}')">取消</button>` : ''}
       </div>
     `;
   }
@@ -502,7 +507,7 @@ function renderDesktopLeagueBlock(tournamentName, leagueGames) {
               const needCount = isNaN(rawNeed) ? 4 : rawNeed;
               const gameSlots = getJudgeSlotsByCount(needCount);
 
-              const slotCells = headerSlots.map(([hRole], idx) => {
+              const slotCells = headerSlots.map(([hRole]) => {
                 const matchSlot = gameSlots.find(([r]) => r === hRole);
                 if (!matchSlot) {
                   return `<td><span style="color:#cbd5e1;">—</span></td>`;
