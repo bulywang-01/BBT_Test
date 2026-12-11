@@ -38,7 +38,7 @@
     }
     .league-banner-count {
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 600;
       opacity: 0.95;
     }
 
@@ -79,7 +79,7 @@
     }
     .day-badge {
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 600;
       color: #1d70f5;
       background: #dbeafe;
       padding: 3px 10px;
@@ -94,8 +94,8 @@
     }
     .signup-table thead th {
       background: #f8fafc;
-      color: #0f172a;
-      font-weight: 700;
+      color: #334155;
+      font-weight: 600;
       font-size: 13px;
       padding: 10px 8px;
       border-bottom: 1px solid #e2e8f0;
@@ -139,9 +139,10 @@
       font-size: 13px;
       line-height: 1.65;
       color: #0f172a;
+      font-weight: 400;
     }
-    .info-label {
-      font-weight: 700;
+    .info-box .field-key {
+      font-weight: 600;
       color: #0f172a;
     }
     .match-box {
@@ -149,9 +150,10 @@
       font-size: 13px;
       line-height: 1.65;
       color: #0f172a;
+      font-weight: 400;
     }
-    .team-name-bold {
-      font-weight: 700;
+    .match-box .field-key {
+      font-weight: 600;
       color: #0f172a;
     }
 
@@ -165,7 +167,7 @@
     .slot-me {
       font-size: 13px;
       color: #1d70f5;
-      font-weight: 800;
+      font-weight: 700;
     }
     .slot-btn {
       min-width: 48px;
@@ -367,13 +369,9 @@ function rememberSelection(gameId, role, btn) {
 }
 
 function timeToMinutes(t){
-  if (!t) return 9999;
-  const parts = String(t).trim().split(':');
-  if (parts.length < 2) return 9999;
-  const h = Number(parts[0]);
-  const m = Number(parts[1]);
-  if (isNaN(h) || isNaN(m)) return 9999;
-  return h * 60 + m;
+  if (!t) return 0;
+  const [h,m] = t.split(':').map(Number);
+  return h*60+m;
 }
 
 function timeToMinutesSafe(t){
@@ -393,17 +391,17 @@ function isSelfSlotValue(val) {
   return Boolean(cur.name && String(val).trim() === String(cur.name).trim());
 }
 
-// 依舊版 judge_dashboard.html 的 need_count 決定該場需要幾席
-function getGameNeedCount(g) {
+// 照舊版 judge_dashboard_2.html 的 need_count 決定席次數量（1~4）
+function getNeedCount(g) {
   const n = Number(g.need_count);
   if (n >= 1 && n <= 4) return n;
   return 4;
 }
 
 function renderJudgeSlotCell(g, role, label, slotIndex, isPast) {
-  const needCount = getGameNeedCount(g);
+  const needCount = getNeedCount(g);
   if (slotIndex >= needCount) {
-    return `<span style="color:#cbd5e1; font-weight:700;">—</span>`;
+    return `<span style="color:#cbd5e1;">—</span>`;
   }
 
   const slot = g.judges?.[role];
@@ -420,11 +418,11 @@ function renderJudgeSlotCell(g, role, label, slotIndex, isPast) {
   }
 
   if (isPast) {
-    return `<span style="color:#94a3b8; font-weight:700;">—</span>`;
+    return `<span style="color:#94a3b8;">—</span>`;
   }
 
   if (g.my_position) {
-    return `<span style="color:#64748b; font-size:12.5px; font-weight:700;">待位</span>`;
+    return `<span style="color:#64748b; font-size:12.5px;">待位</span>`;
   }
 
   return `
@@ -466,7 +464,7 @@ function renderDesktopLeagueBlock(tournamentName, leagueGames) {
 
     const maxCols = Math.max(
       1,
-      ...dayList.map(g => getGameNeedCount(g))
+      ...dayList.map(g => getNeedCount(g))
     );
     const headerRoles = roles.slice(0, maxCols);
 
@@ -496,15 +494,15 @@ function renderDesktopLeagueBlock(tournamentName, leagueGames) {
                   <td><span class="time-chip">🕒 ${escapeHtml(timeText)}</span></td>
                   <td>
                     <div class="info-box">
-                      <div><span class="info-label">賽事：</span>${escapeHtml(g.tournament || '-')}</div>
-                      <div><span class="info-label">組別：</span>${escapeHtml(g.category || '-')}</div>
-                      <div><span class="info-label">場地：</span>${escapeHtml(g.field || '-')}</div>
+                      <div><span class="field-key">賽事：</span>${escapeHtml(g.tournament || '-')}</div>
+                      <div><span class="field-key">組別：</span>${escapeHtml(g.category || '-')}</div>
+                      <div><span class="field-key">場地：</span>${escapeHtml(g.field || '-')}</div>
                     </div>
                   </td>
                   <td>
                     <div class="match-box">
-                      <div><span class="info-label">客：</span><span class="team-name-bold">${escapeHtml(g.away_team || '-')}</span></div>
-                      <div><span class="info-label">主：</span><span class="team-name-bold">${escapeHtml(g.home_team || '-')}</span></div>
+                      <div><span class="field-key">客：</span>${escapeHtml(g.away_team || '-')}</div>
+                      <div><span class="field-key">主：</span>${escapeHtml(g.home_team || '-')}</div>
                     </div>
                   </td>
                   ${headerRoles.map(([role, label], idx) => `<td>${renderJudgeSlotCell(g, role, label, idx, isPast)}</td>`).join('')}
@@ -710,7 +708,10 @@ function groupGamesForMobile(games) {
 
 function renderTimeHHmm(t) {
   if (!t) return '';
-  if (typeof t === 'string') return t;
+  if (typeof t === 'string') {
+    if (/^\d{1,2}:\d{2}$/.test(t)) return t;
+    return t;
+  }
   if (t instanceof Date) {
     return t.getHours().toString().padStart(2,'0') + ':' + t.getMinutes().toString().padStart(2,'0');
   }
