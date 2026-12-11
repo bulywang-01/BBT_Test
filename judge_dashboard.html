@@ -479,28 +479,35 @@ function getUserAssignedRoleInGame(g) {
   return '';
 }
 
-// 找出「不同組別」的同日勤務衝突
-function getOtherCategoryConflictsForGame(g, dayList) {
+// 找出同一天、同時間且不同組別的衝突勤務（與手機版時段對應一致）
+function getMatchingTimeConflictsForGame(g, dayList) {
   const myCat = String(g.category || '').trim();
+  const myTimeStr = typeof getTime === 'function' ? getTime(g) : (g.time || g.time_range || '');
+  const myMins = timeToMinutes(myTimeStr);
   const conflicts = [];
+
   dayList.forEach(other => {
     if (other === g) return;
     const otherRole = getUserAssignedRoleInGame(other);
     if (!otherRole) return;
+
     const otherCat = String(other.category || '').trim();
-    // 同組別不算衝突，只有不同組別才提示
     if (myCat && otherCat && myCat === otherCat) return;
 
-    const tText = typeof getTime === 'function' ? getTime(other) : (other.time || other.time_range || '');
+    const otherTimeStr = typeof getTime === 'function' ? getTime(other) : (other.time || other.time_range || '');
+    const otherMins = timeToMinutes(otherTimeStr);
+    if (myMins !== otherMins) return;
+
     const gTitle = other.game_name || other.game_code || '場次';
     const fieldText = other.field || '';
     const roleText = getJudgeRoleTitle(otherRole);
     conflicts.push(
-      [gTitle, tText].filter(Boolean).join(' ') +
+      [gTitle, otherTimeStr].filter(Boolean).join(' ') +
       (fieldText ? ` | ${fieldText}` : '') +
       ` | ${roleText}`
     );
   });
+
   return conflicts;
 }
 
@@ -542,15 +549,14 @@ function renderSingleJudgeButton(g, role, label, isPast) {
 function renderGameSignupColumns(g, headerSlots, isPast, dayList) {
   const colSpan = Math.max(1, headerSlots.length);
   const myRoleInGame = getUserAssignedRoleInGame(g);
-  const otherCatConflicts = !myRoleInGame && !isPast ? getOtherCategoryConflictsForGame(g, dayList) : [];
+  const timeConflicts = !myRoleInGame && !isPast ? getMatchingTimeConflictsForGame(g, dayList) : [];
 
-  // 跨組衝突時，把這場的全部報名欄位合併成一格只秀一次
-  if (otherCatConflicts.length > 0) {
+  if (timeConflicts.length > 0) {
     return `
       <td colspan="${colSpan}">
         <div class="merged-conflict-box">
           <span class="merged-conflict-title">本日已有其他勤務</span>
-          <span class="merged-conflict-sub">${escapeHtml(otherCatConflicts[0])}</span>
+          <span class="merged-conflict-sub">${escapeHtml(timeConflicts[0])}</span>
         </div>
       </td>
     `;
