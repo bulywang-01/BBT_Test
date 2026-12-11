@@ -18,128 +18,131 @@
     }
     #content.judge-mobile-cards { display: none; }
 
-    .schedule-outer-card {
+    .league-banner {
+      background: linear-gradient(90deg, #162a66 0%, #1e3a8a 100%);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 12px 18px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .league-banner-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .league-banner-count {
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0.95;
+    }
+
+    .league-card {
       background: #ffffff;
       border: 1.5px solid #cbd5e1;
       border-radius: 16px;
       padding: 16px 18px 18px;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     }
 
-    .sub-group-block {
-      margin-bottom: 16px;
+    .day-section {
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 12px 14px 8px;
+      margin-bottom: 14px;
+      background: #ffffff;
     }
-    .sub-group-block:last-child {
+    .day-section:last-child {
       margin-bottom: 0;
     }
 
-    .sub-group-heading {
-      font-size: 13.5px;
-      font-weight: 600;
-      color: #0f172a;
-      margin-bottom: 6px;
-      line-height: 1.45;
-    }
-
-    .sub-date-bar {
+    .day-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 6px 2px 8px;
+      padding-bottom: 10px;
       border-bottom: 1px solid #e2e8f0;
     }
-    .sub-date-label {
-      font-size: 13.5px;
+    .day-title {
+      font-size: 14px;
       font-weight: 700;
       color: #1e3a8a;
       display: inline-flex;
       align-items: center;
       gap: 6px;
     }
-    .sub-count-pill {
-      font-size: 12.5px;
+    .day-badge {
+      font-size: 12px;
       font-weight: 600;
       color: #1d70f5;
       background: #dbeafe;
-      padding: 2px 11px;
+      padding: 3px 10px;
       border-radius: 999px;
-      line-height: 1.4;
     }
 
-    .schedule-table {
+    .signup-table {
       width: 100%;
       border-collapse: collapse;
-      table-layout: fixed;
       font-size: 13.5px;
       color: #0f172a;
     }
-    .schedule-table thead th {
+    .signup-table thead th {
       background: #f8fafc;
-      color: #0f172a;
+      color: #334155;
       font-weight: 600;
-      font-size: 13.5px;
-      padding: 9px 8px;
+      font-size: 13px;
+      padding: 10px 8px;
       border-bottom: 1px solid #e2e8f0;
       text-align: center;
       white-space: nowrap;
     }
-    .schedule-table tbody td {
+    .signup-table tbody td {
       padding: 12px 8px;
       border-bottom: 1px solid #eef2f6;
       text-align: center;
       vertical-align: middle;
       line-height: 1.55;
     }
-    .schedule-table tbody tr:nth-child(even) {
-      background: #fcfcfd;
-    }
-    .schedule-table tbody tr:hover {
-      background: #f3f8ff;
-    }
-    .schedule-table tbody tr:last-child td {
+    .signup-table tbody tr:last-child td {
       border-bottom: none;
     }
-    .schedule-table tbody tr.expired {
+    .signup-table tbody tr.expired {
       opacity: 0.55;
     }
 
-    .col-code { width: 13%; }
-    .col-time { width: 12%; }
-    .col-info { width: 23%; }
-    .col-match { width: 20%; }
-    .col-slot { width: 8%; }
-
-    .game-code-link {
+    .code-text {
       color: #1d70f5;
-      font-weight: 600;
+      font-weight: 700;
       font-size: 13.5px;
     }
-    .time-pill-badge {
+    .time-chip {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
       gap: 4px;
       padding: 3px 9px;
       border-radius: 6px;
       background: #eef5ff;
-      border: 1px solid #bfd9ff;
+      border: 1px solid #bfdbfe;
       color: #1d70f5;
       font-size: 13px;
       font-weight: 600;
       white-space: nowrap;
     }
-    .info-stack {
+    .info-box {
       text-align: left;
       font-size: 13px;
       line-height: 1.6;
       color: #0f172a;
     }
-    .info-stack b {
-      color: #0f172a;
+    .info-box b {
       font-weight: 700;
     }
-    .match-stack {
+    .match-box {
       text-align: left;
       font-size: 13px;
       line-height: 1.6;
@@ -154,12 +157,12 @@
       justify-content: center;
       gap: 3px;
     }
-    .slot-name.is-me {
+    .slot-me {
       font-size: 13px;
       color: #1d70f5;
       font-weight: 800;
     }
-    .slot-action-btn {
+    .slot-btn {
       min-width: 48px;
       height: 26px;
       padding: 0 9px;
@@ -175,15 +178,15 @@
       justify-content: center;
       white-space: nowrap;
     }
-    .slot-action-btn:hover {
+    .slot-btn:hover {
       background: #eef5ff;
     }
-    .slot-action-btn.selected {
+    .slot-btn.selected {
       background: #1d70f5;
       border-color: #1d70f5;
       color: #ffffff;
     }
-    .slot-del-btn {
+    .slot-cancel-btn {
       padding: 1px 6px;
       border-radius: 4px;
       border: 1px solid #fecaca;
@@ -267,17 +270,17 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
-function formatShortDateWithWeekday(dateStr) {
+function formatDateWithWeekday(dateStr) {
   if (!dateStr) return '未定日期';
   const normalized = String(dateStr).replace(/\//g, '-');
   const parts = normalized.split('-');
   if (parts.length !== 3) return dateStr;
-  const m = Number(parts[1]);
-  const dNum = Number(parts[2]);
-  const dObj = new Date(Number(parts[0]), m - 1, dNum);
+  const dObj = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
   if (isNaN(dObj)) return dateStr;
-  const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
-  return `${m}/${dNum}(${weekdays[dObj.getDay()]})`;
+  const weekdays = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+  const mm = String(parts[1]).padStart(2, '0');
+  const dd = String(parts[2]).padStart(2, '0');
+  return `${parts[0]}-${mm}-${dd} (${weekdays[dObj.getDay()]})`;
 }
 
 function applyCategoryBadgeColor() {
@@ -385,6 +388,34 @@ function isSelfSlotValue(val) {
   return Boolean(cur.name && String(val).trim() === String(cur.name).trim());
 }
 
+// 取得該場比賽真正需要的裁判席次清單（依 need_count / judge_count / positions 動態決定）
+function getNeededJudgeRoles(g) {
+  const allRoles = [
+    ['PU', '主審'],
+    ['U1', '一壘'],
+    ['U2', '二壘'],
+    ['U3', '三壘']
+  ];
+
+  if (Array.isArray(g.needed_positions) && g.needed_positions.length) {
+    const labelMap = { PU: '主審', U1: '一壘', U2: '二壘', U3: '三壘' };
+    return g.needed_positions.map(r => [r, labelMap[r] || r]);
+  }
+
+  const rawCount = Number(g.need_count ?? g.judge_count ?? g.needed_judges ?? 0);
+  if (rawCount >= 1 && rawCount <= 4) {
+    return allRoles.slice(0, rawCount);
+  }
+
+  // 若未明確給 need_count，則依已填寫站位或預設 3 席
+  const filledRoles = allRoles.filter(([role]) => Boolean(g.judges?.[role]));
+  if (filledRoles.length > 0 && filledRoles.length < 4) {
+    return filledRoles;
+  }
+
+  return allRoles.slice(0, 3);
+}
+
 function renderJudgeSlotCell(g, role, label, isPast) {
   const slot = g.judges?.[role];
   const isMe = (g.my_position === role) || isSelfSlotValue(slot);
@@ -393,8 +424,8 @@ function renderJudgeSlotCell(g, role, label, isPast) {
   if (isMe && slot) {
     return `
       <div class="slot-wrap">
-        <span class="slot-name is-me">${escapeHtml(getName(slot))}</span>
-        ${!isPast ? `<button type="button" class="slot-del-btn" onclick="handleSlotClick('${g.game_id}','${role}')">取消</button>` : ''}
+        <span class="slot-me">${escapeHtml(getName(slot))}</span>
+        ${!isPast ? `<button type="button" class="slot-cancel-btn" onclick="handleSlotClick('${g.game_id}','${role}')">取消</button>` : ''}
       </div>
     `;
   }
@@ -410,7 +441,7 @@ function renderJudgeSlotCell(g, role, label, isPast) {
   return `
     <div class="slot-wrap">
       <button type="button"
-        class="slot-action-btn signup-btn ${isTempSelected ? 'selected' : ''}"
+        class="slot-btn signup-btn ${isTempSelected ? 'selected' : ''}"
         data-game="${g.game_id}"
         onclick="rememberSelection('${g.game_id}','${role}',this); if(typeof handleSlotClick==='function') handleSlotClick('${g.game_id}','${role}');">
         ${label}
@@ -419,86 +450,86 @@ function renderJudgeSlotCell(g, role, label, isPast) {
   `;
 }
 
-function renderDesktopDateCard(date, dayGames) {
-  const roles = [
-    ['PU', '主審'],
-    ['U1', '一壘'],
-    ['U2', '二壘'],
-    ['U3', '三壘']
-  ];
-
-  const groupMap = {};
-  dayGames.forEach(g => {
-    const tName = String(g.tournament || g.tournament_type || '未分類賽事').trim();
-    const cName = String(g.category || '未分類').trim();
-    const fName = String(g.field || '未分類場地').trim();
-    const key = `${tName} | ${cName} | ${fName}`;
-    if (!groupMap[key]) {
-      groupMap[key] = { heading: key, items: [] };
-    }
-    groupMap[key].items.push(g);
+function renderDesktopLeagueBlock(tournamentName, leagueGames) {
+  const byDate = {};
+  leagueGames.forEach(g => {
+    const d = g.date || '未定日期';
+    if (!byDate[d]) byDate[d] = [];
+    byDate[d].push(g);
   });
 
-  const blocksHtml = Object.values(groupMap).map(grp => {
-    const sorted = [...grp.items].sort((a, b) => {
-      const timeDiff = timeToMinutes(typeof getTime === 'function' ? getTime(a) : a.time) -
-                       timeToMinutes(typeof getTime === 'function' ? getTime(b) : b.time);
-      if (timeDiff !== 0) return timeDiff;
+  const sortedDates = Object.keys(byDate).sort((a, b) => new Date(a) - new Date(b));
+
+  const daySectionsHtml = sortedDates.map(date => {
+    const dayList = [...byDate[date]].sort((a, b) => {
+      const tDiff = timeToMinutes(typeof getTime === 'function' ? getTime(a) : a.time) -
+                    timeToMinutes(typeof getTime === 'function' ? getTime(b) : b.time);
+      if (tDiff !== 0) return tDiff;
       return String(a.game_code || '').localeCompare(String(b.game_code || ''), 'zh-Hant', { numeric: true });
     });
 
+    // 該日賽事中最大的所需裁判席次數，確保表頭與每列對齊
+    const maxSlots = Math.max(
+      1,
+      ...dayList.map(g => getNeededJudgeRoles(g).length)
+    );
+    const defaultHeaderRoles = [
+      ['PU', '主審'],
+      ['U1', '一壘'],
+      ['U2', '二壘'],
+      ['U3', '三壘']
+    ].slice(0, maxSlots);
+
     return `
-      <div class="sub-group-block">
-        <div class="sub-group-heading">${escapeHtml(grp.heading)}（${sorted.length} 場）</div>
-        <div class="sub-date-bar">
-          <span class="sub-date-label">📅 ${escapeHtml(formatShortDateWithWeekday(date))}</span>
-          <span class="sub-count-pill">共 ${sorted.length} 場</span>
+      <div class="day-section">
+        <div class="day-header">
+          <span class="day-title">📅 ${escapeHtml(formatDateWithWeekday(date))}</span>
+          <span class="day-badge">共 ${dayList.length} 場</span>
         </div>
-        <table class="schedule-table">
-          <colgroup>
-            <col class="col-code">
-            <col class="col-time">
-            <col class="col-info">
-            <col class="col-match">
-            <col class="col-slot">
-            <col class="col-slot">
-            <col class="col-slot">
-            <col class="col-slot">
-          </colgroup>
+        <table class="signup-table">
           <thead>
             <tr>
               <th>場次</th>
               <th>時間</th>
-              <th>賽事 / 組別 / 場地</th>
+              <th>賽事資訊</th>
               <th>對戰</th>
-              <th>主審</th>
-              <th>一壘</th>
-              <th>二壘</th>
-              <th>三壘</th>
+              ${defaultHeaderRoles.map(([, label]) => `<th>${label}</th>`).join('')}
             </tr>
           </thead>
           <tbody>
-            ${sorted.map(g => {
+            ${dayList.map(g => {
               const isPast = typeof isPastGame === 'function' ? isPastGame(g.date) : false;
               const timeText = typeof getTime === 'function' ? getTime(g) : (g.time || g.time_range || '-');
+              const neededRoles = getNeededJudgeRoles(g);
+              const cells = [];
+
+              for (let i = 0; i < maxSlots; i++) {
+                if (i < neededRoles.length) {
+                  const [role, label] = neededRoles[i];
+                  cells.push(`<td>${renderJudgeSlotCell(g, role, label, isPast)}</td>`);
+                } else {
+                  cells.push(`<td><span style="color:#cbd5e1;">—</span></td>`);
+                }
+              }
+
               return `
                 <tr class="${isPast ? 'expired' : ''}">
-                  <td><span class="game-code-link">${escapeHtml(g.game_code || '-')}</span></td>
-                  <td><span class="time-pill-badge">🕒 ${escapeHtml(timeText)}</span></td>
+                  <td><span class="code-text">${escapeHtml(g.game_code || '-')}</span></td>
+                  <td><span class="time-chip">🕒 ${escapeHtml(timeText)}</span></td>
                   <td>
-                    <div class="info-stack">
+                    <div class="info-box">
                       <div><b>賽事：</b>${escapeHtml(g.tournament || '-')}</div>
                       <div><b>組別：</b>${escapeHtml(g.category || '-')}</div>
                       <div><b>場地：</b>${escapeHtml(g.field || '-')}</div>
                     </div>
                   </td>
                   <td>
-                    <div class="match-stack">
+                    <div class="match-box">
                       <div>客：${escapeHtml(g.away_team || '-')}</div>
                       <div>主：${escapeHtml(g.home_team || '-')}</div>
                     </div>
                   </td>
-                  ${roles.map(([role, label]) => `<td>${renderJudgeSlotCell(g, role, label, isPast)}</td>`).join('')}
+                  ${cells.join('')}
                 </tr>
               `;
             }).join('')}
@@ -508,7 +539,15 @@ function renderDesktopDateCard(date, dayGames) {
     `;
   }).join('');
 
-  return `<div class="schedule-outer-card">${blocksHtml}</div>`;
+  return `
+    <div class="league-banner">
+      <span class="league-banner-left">📁 ${escapeHtml(tournamentName)}</span>
+      <span class="league-banner-count">${leagueGames.length} 場</span>
+    </div>
+    <div class="league-card">
+      ${daySectionsHtml}
+    </div>
+  `;
 }
 
 function render(){
@@ -532,6 +571,7 @@ function render(){
     return;
   }
 
+  const filteredGames = [];
   const dateMap = {};
 
   games.forEach(g => {
@@ -561,6 +601,7 @@ function render(){
       if (d < monday) return;
     }
 
+    filteredGames.push(g);
     if (!dateMap[g.date]) dateMap[g.date] = [];
     dateMap[g.date].push(g);
   });
@@ -578,15 +619,24 @@ function render(){
     return;
   }
 
+  if (desktopRoot) {
+    const leagueMap = {};
+    filteredGames.forEach(g => {
+      const tName = String(g.tournament || g.tournament_type || '未分類賽事').trim();
+      if (!leagueMap[tName]) leagueMap[tName] = [];
+      leagueMap[tName].push(g);
+    });
+
+    desktopRoot.innerHTML = Object.keys(leagueMap)
+      .map(tName => renderDesktopLeagueBlock(tName, leagueMap[tName]))
+      .join('');
+  }
+
   Object.keys(dateMap)
     .sort((a,b) => new Date(a) - new Date(b))
     .forEach(date => {
       const dayGames = dateMap[date];
       const dateLabel = typeof formatDateTW === 'function' ? formatDateTW(date) : date;
-
-      if (desktopRoot) {
-        desktopRoot.innerHTML += renderDesktopDateCard(date, dayGames);
-      }
 
       root.innerHTML += `
         <div class="date-header">
