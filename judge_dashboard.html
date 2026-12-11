@@ -174,22 +174,28 @@
       color: #1d70f5;
       font-weight: 800;
     }
-    .slot-conflict {
-      display: inline-block;
-      padding: 2px 7px;
-      border-radius: 5px;
+    .merged-conflict-box {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 12px;
+      border-radius: 7px;
       background: #fff7ed;
       border: 1px solid #fdba74;
+    }
+    .merged-conflict-title {
       color: #ea580c;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 700;
       line-height: 1.35;
       white-space: nowrap;
     }
-    .slot-conflict-sub {
-      font-size: 11px;
-      color: #64748b;
-      line-height: 1.3;
+    .merged-conflict-sub {
+      color: #475569;
+      font-size: 11.5px;
+      line-height: 1.35;
     }
     .slot-btn {
       min-width: 48px;
@@ -404,15 +410,18 @@ function timeToMinutesSafe(t){
   return timeToMinutes(t);
 }
 
-function sortGamesByTimeThenOrder(list) {
+// 先依組別（category）排好，同組別內再依時間排序
+function sortGamesByCategoryThenTime(list) {
   return [...list].sort((a, b) => {
+    const catA = String(a.category || '').trim();
+    const catB = String(b.category || '').trim();
+    if (catA !== catB) {
+      return catA.localeCompare(catB, 'zh-Hant');
+    }
     const timeA = typeof getTime === 'function' ? getTime(a) : (a.time || a.time_range || '');
     const timeB = typeof getTime === 'function' ? getTime(b) : (b.time || b.time_range || '');
     const tDiff = timeToMinutes(timeA) - timeToMinutes(timeB);
     if (tDiff !== 0) return tDiff;
-    const orderA = Number(a.sort_order ?? a.game_order ?? 0);
-    const orderB = Number(b.sort_order ?? b.game_order ?? 0);
-    if (!isNaN(orderA) && !isNaN(orderB) && orderA !== orderB) return orderA - orderB;
     return String(a.game_code || '').localeCompare(String(b.game_code || ''), 'zh-Hant', { numeric: true });
   });
 }
@@ -470,7 +479,32 @@ function getUserAssignedRoleInGame(g) {
   return '';
 }
 
-function renderJudgeSlotCell(g, role, label, isPast, sameDayOtherAssigned) {
+// 找出「不同組別」的同日勤務衝突
+function getOtherCategoryConflictsForGame(g, dayList) {
+  const myCat = String(g.category || '').trim();
+  const conflicts = [];
+  dayList.forEach(other => {
+    if (other === g) return;
+    const otherRole = getUserAssignedRoleInGame(other);
+    if (!otherRole) return;
+    const otherCat = String(other.category || '').trim();
+    // 同組別不算衝突，只有不同組別才提示
+    if (myCat && otherCat && myCat === otherCat) return;
+
+    const tText = typeof getTime === 'function' ? getTime(other) : (other.time || other.time_range || '');
+    const gTitle = other.game_name || other.game_code || '場次';
+    const fieldText = other.field || '';
+    const roleText = getJudgeRoleTitle(otherRole);
+    conflicts.push(
+      [gTitle, tText].filter(Boolean).join(' ') +
+      (fieldText ? ` | ${fieldText}` : '') +
+      ` | ${roleText}`
+    );
+  });
+  return conflicts;
+}
+
+function renderSingleJudgeButton(g, role, label, isPast) {
   const slot = g.judges?.[role];
   const myRoleInGame = getUserAssignedRoleInGame(g);
   const isMe = (myRoleInGame === role) || isSelfSlotValue(slot);
@@ -489,17 +523,6 @@ function renderJudgeSlotCell(g, role, label, isPast, sameDayOtherAssigned) {
     return `<span style="color:#94a3b8;">—</span>`;
   }
 
-  // 本場或同日其他場次已有本人勤務，直接在衝突位置的站位格告知
-  if (sameDayOtherAssigned && sameDayOtherAssigned.length > 0 && !myRoleInGame) {
-    const firstConflict = sameDayOtherAssigned[0];
-    return `
-      <div class="slot-wrap">
-        <span class="slot-conflict">本日已有其他勤務</span>
-        <span class="slot-conflict-sub">${escapeHtml(firstConflict)}</span>
-      </div>
-    `;
-  }
-
   if (myRoleInGame) {
     return `<span style="color:#64748b; font-size:12.5px;">待位</span>`;
   }
@@ -516,6 +539,37 @@ function renderJudgeSlotCell(g, role, label, isPast, sameDayOtherAssigned) {
   `;
 }
 
+function renderGameSignupColumns(g, headerSlots, isPast, dayList) {
+  const colSpan = Math.max(1, headerSlots.length);
+  const myRoleInGame = getUserAssignedRoleInGame(g);
+  const otherCatConflicts = !myRoleInGame && !isPast ? getOtherCategoryConflictsForGame(g, dayList) : [];
+
+  // 跨組衝突時，把這場的全部報名欄位合併成一格只秀一次
+  if (otherCatConflicts.length > 0) {
+    return `
+      <td colspan="${colSpan}">
+        <div class="merged-conflict-box">
+          <span class="merged-conflict-title">本日已有其他勤務</span>
+          <span class="merged-conflict-sub">${escapeHtml(otherCatConflicts[0])}</span>
+        </div>
+      </td>
+    `;
+  }
+
+  const rawNeed = Number(g.need_count);
+  const needCount = isNaN(rawNeed) ? 4 : rawNeed;
+  const gameSlots = getJudgeSlotsByCount(needCount);
+
+  return headerSlots.map(([hRole]) => {
+    const matchSlot = gameSlots.find(([r]) => r === hRole);
+    if (!matchSlot) {
+      return `<td><span style="color:#cbd5e1;">—</span></td>`;
+    }
+    const [role, label] = matchSlot;
+    return `<td>${renderSingleJudgeButton(g, role, label, isPast)}</td>`;
+  }).join('');
+}
+
 function renderDesktopLeagueBlock(tournamentName, leagueGames) {
   const byDate = {};
   leagueGames.forEach(g => {
@@ -527,23 +581,7 @@ function renderDesktopLeagueBlock(tournamentName, leagueGames) {
   const sortedDates = Object.keys(byDate).sort((a, b) => new Date(a) - new Date(b));
 
   const daySectionsHtml = sortedDates.map(date => {
-    const dayList = sortGamesByTimeThenOrder(byDate[date]);
-
-    const dayAssignedItems = [];
-    dayList.forEach(g => {
-      const assignedRole = getUserAssignedRoleInGame(g);
-      if (assignedRole) {
-        const tText = typeof getTime === 'function' ? getTime(g) : (g.time || g.time_range || '');
-        const gTitle = g.game_name || g.game_code || '場次';
-        const fieldText = g.field || '';
-        const roleText = getJudgeRoleTitle(assignedRole);
-        dayAssignedItems.push(
-          [gTitle, tText].filter(Boolean).join(' ') +
-          (fieldText ? ` | ${fieldText}` : '') +
-          ` | ${roleText}`
-        );
-      }
-    });
+    const dayList = sortGamesByCategoryThenTime(byDate[date]);
 
     const maxCount = Math.max(
       0,
@@ -574,18 +612,6 @@ function renderDesktopLeagueBlock(tournamentName, leagueGames) {
             ${dayList.map(g => {
               const isPast = typeof isPastGame === 'function' ? isPastGame(g.date) : false;
               const timeText = typeof getTime === 'function' ? getTime(g) : (g.time || g.time_range || '-');
-              const rawNeed = Number(g.need_count);
-              const needCount = isNaN(rawNeed) ? 4 : rawNeed;
-              const gameSlots = getJudgeSlotsByCount(needCount);
-
-              const slotCells = headerSlots.map(([hRole]) => {
-                const matchSlot = gameSlots.find(([r]) => r === hRole);
-                if (!matchSlot) {
-                  return `<td><span style="color:#cbd5e1;">—</span></td>`;
-                }
-                const [role, label] = matchSlot;
-                return `<td>${renderJudgeSlotCell(g, role, label, isPast, dayAssignedItems)}</td>`;
-              });
 
               return `
                 <tr class="${isPast ? 'expired' : ''}">
@@ -604,7 +630,7 @@ function renderDesktopLeagueBlock(tournamentName, leagueGames) {
                       <div><span class="field-key">主：</span>${escapeHtml(g.home_team || '-')}</div>
                     </div>
                   </td>
-                  ${slotCells.join('')}
+                  ${renderGameSignupColumns(g, headerSlots, isPast, dayList)}
                 </tr>
               `;
             }).join('')}
@@ -710,7 +736,7 @@ function render(){
   Object.keys(dateMap)
     .sort((a,b) => new Date(a) - new Date(b))
     .forEach(date => {
-      const dayGames = sortGamesByTimeThenOrder(dateMap[date]);
+      const dayGames = sortGamesByCategoryThenTime(dateMap[date]);
       const dateLabel = typeof formatDateTW === 'function' ? formatDateTW(date) : date;
 
       root.innerHTML += `
@@ -738,7 +764,7 @@ function render(){
         const hasMultiCategory = new Set(gamesInField.map(x => x.category)).size > 1;
 
         if (hasMultiCategory) {
-          const sorted = sortGamesByTimeThenOrder(gamesInField);
+          const sorted = sortGamesByCategoryThenTime(gamesInField);
           root.innerHTML += `
             <div class="category-title">${tournament}｜混合組｜${field}</div>
             <div class="card-grid">
@@ -754,7 +780,7 @@ function render(){
           });
 
           Object.keys(categoryMap).forEach(cat => {
-            const sorted = sortGamesByTimeThenOrder(categoryMap[cat]);
+            const sorted = sortGamesByCategoryThenTime(categoryMap[cat]);
             root.innerHTML += `
               <div class="category-title">${tournament}｜${cat}</div>
               <div class="card-grid">
