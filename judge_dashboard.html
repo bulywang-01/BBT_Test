@@ -51,39 +51,40 @@
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     }
 
-    .day-section {
+    .day-block {
       border: 1px solid #bfdbfe;
       border-radius: 12px;
-      padding: 12px 14px 8px;
+      padding: 10px 14px 4px;
       margin-bottom: 14px;
       background: #ffffff;
     }
-    .day-section:last-child {
+    .day-block:last-child {
       margin-bottom: 0;
     }
 
-    .day-header {
+    .day-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-bottom: 10px;
+      padding: 2px 2px 10px;
       border-bottom: 1px solid #e2e8f0;
     }
-    .day-title {
-      font-size: 14px;
+    .day-bar-title {
+      font-size: 13.5px;
       font-weight: 700;
       color: #1e3a8a;
       display: inline-flex;
       align-items: center;
       gap: 6px;
     }
-    .day-badge {
+    .day-bar-pill {
       font-size: 12px;
       font-weight: 600;
       color: #1d70f5;
       background: #dbeafe;
-      padding: 3px 10px;
+      padding: 2px 10px;
       border-radius: 999px;
+      line-height: 1.4;
     }
 
     .signup-table {
@@ -97,13 +98,13 @@
       color: #334155;
       font-weight: 600;
       font-size: 13px;
-      padding: 10px 8px;
+      padding: 9px 8px;
       border-bottom: 1px solid #e2e8f0;
       text-align: center;
       white-space: nowrap;
     }
     .signup-table tbody td {
-      padding: 12px 8px;
+      padding: 13px 8px;
       border-bottom: 1px solid #eef2f6;
       text-align: center;
       vertical-align: middle;
@@ -391,19 +392,32 @@ function isSelfSlotValue(val) {
   return Boolean(cur.name && String(val).trim() === String(cur.name).trim());
 }
 
-// 照舊版 judge_dashboard_2.html 的 need_count 決定席次數量（1~4）
-function getNeedCount(g) {
-  const n = Number(g.need_count);
-  if (n >= 1 && n <= 4) return n;
-  return 4;
+/*
+  裁判人數對應席次：
+  0 -> 無需裁判
+  1 -> 主審 (PU)
+  2 -> 主審 (PU) + 壘審 (U1)
+  3 -> 主審 (PU) + 一壘 (U1) + 三壘 (U3)
+  4 -> 主審 (PU) + 一壘 (U1) + 二壘 (U2) + 三壘 (U3)
+*/
+function getJudgeSlotsByCount(count) {
+  const n = Number(count);
+  switch (n) {
+    case 0:
+      return [];
+    case 1:
+      return [['PU', '主審']];
+    case 2:
+      return [['PU', '主審'], ['U1', '壘審']];
+    case 3:
+      return [['PU', '主審'], ['U1', '一壘'], ['U3', '三壘']];
+    case 4:
+    default:
+      return [['PU', '主審'], ['U1', '一壘'], ['U2', '二壘'], ['U3', '三壘']];
+  }
 }
 
-function renderJudgeSlotCell(g, role, label, slotIndex, isPast) {
-  const needCount = getNeedCount(g);
-  if (slotIndex >= needCount) {
-    return `<span style="color:#cbd5e1;">—</span>`;
-  }
-
+function renderJudgeSlotCell(g, role, label, isPast) {
   const slot = g.judges?.[role];
   const isMe = (g.my_position === role) || isSelfSlotValue(slot);
   const isTempSelected = selectedPositions[g.game_id] === role;
@@ -438,13 +452,6 @@ function renderJudgeSlotCell(g, role, label, slotIndex, isPast) {
 }
 
 function renderDesktopLeagueBlock(tournamentName, leagueGames) {
-  const roles = [
-    ['PU', '主審'],
-    ['U1', '一壘'],
-    ['U2', '二壘'],
-    ['U3', '三壘']
-  ];
-
   const byDate = {};
   leagueGames.forEach(g => {
     const d = g.date || '未定日期';
@@ -462,17 +469,20 @@ function renderDesktopLeagueBlock(tournamentName, leagueGames) {
       return String(a.game_code || '').localeCompare(String(b.game_code || ''), 'zh-Hant', { numeric: true });
     });
 
-    const maxCols = Math.max(
-      1,
-      ...dayList.map(g => getNeedCount(g))
+    const maxCount = Math.max(
+      0,
+      ...dayList.map(g => {
+        const raw = Number(g.need_count);
+        return isNaN(raw) ? 4 : raw;
+      })
     );
-    const headerRoles = roles.slice(0, maxCols);
+    const headerSlots = getJudgeSlotsByCount(maxCount);
 
     return `
-      <div class="day-section">
-        <div class="day-header">
-          <span class="day-title">📅 ${escapeHtml(formatDateWithWeekday(date))}</span>
-          <span class="day-badge">共 ${dayList.length} 場</span>
+      <div class="day-block">
+        <div class="day-bar">
+          <span class="day-bar-title">📅 ${escapeHtml(formatDateWithWeekday(date))}</span>
+          <span class="day-bar-pill">共 ${dayList.length} 場</span>
         </div>
         <table class="signup-table">
           <thead>
@@ -481,13 +491,26 @@ function renderDesktopLeagueBlock(tournamentName, leagueGames) {
               <th>時間</th>
               <th>賽事資訊</th>
               <th>對戰</th>
-              ${headerRoles.map(([, label]) => `<th>${label}</th>`).join('')}
+              ${headerSlots.map(([, label]) => `<th>${label}</th>`).join('')}
             </tr>
           </thead>
           <tbody>
             ${dayList.map(g => {
               const isPast = typeof isPastGame === 'function' ? isPastGame(g.date) : false;
               const timeText = typeof getTime === 'function' ? getTime(g) : (g.time || g.time_range || '-');
+              const rawNeed = Number(g.need_count);
+              const needCount = isNaN(rawNeed) ? 4 : rawNeed;
+              const gameSlots = getJudgeSlotsByCount(needCount);
+
+              const slotCells = headerSlots.map(([hRole], idx) => {
+                const matchSlot = gameSlots.find(([r]) => r === hRole);
+                if (!matchSlot) {
+                  return `<td><span style="color:#cbd5e1;">—</span></td>`;
+                }
+                const [role, label] = matchSlot;
+                return `<td>${renderJudgeSlotCell(g, role, label, isPast)}</td>`;
+              });
+
               return `
                 <tr class="${isPast ? 'expired' : ''}">
                   <td><span class="code-text">${escapeHtml(g.game_code || '-')}</span></td>
@@ -505,7 +528,7 @@ function renderDesktopLeagueBlock(tournamentName, leagueGames) {
                       <div><span class="field-key">主：</span>${escapeHtml(g.home_team || '-')}</div>
                     </div>
                   </td>
-                  ${headerRoles.map(([role, label], idx) => `<td>${renderJudgeSlotCell(g, role, label, idx, isPast)}</td>`).join('')}
+                  ${slotCells.join('')}
                 </tr>
               `;
             }).join('')}
@@ -708,10 +731,7 @@ function groupGamesForMobile(games) {
 
 function renderTimeHHmm(t) {
   if (!t) return '';
-  if (typeof t === 'string') {
-    if (/^\d{1,2}:\d{2}$/.test(t)) return t;
-    return t;
-  }
+  if (typeof t === 'string') return t;
   if (t instanceof Date) {
     return t.getHours().toString().padStart(2,'0') + ':' + t.getMinutes().toString().padStart(2,'0');
   }
