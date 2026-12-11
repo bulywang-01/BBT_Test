@@ -87,6 +87,26 @@
       line-height: 1.4;
     }
 
+    .day-conflict-banner {
+      margin: 10px 0 4px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #fdba74;
+      background: #fff7ed;
+      text-align: center;
+      line-height: 1.55;
+    }
+    .day-conflict-title {
+      color: #ea580c;
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+    .day-conflict-detail {
+      color: #475569;
+      font-size: 12.5px;
+      margin-top: 2px;
+    }
+
     .signup-table {
       width: 100%;
       border-collapse: collapse;
@@ -374,9 +394,13 @@ function rememberSelection(gameId, role, btn) {
 }
 
 function timeToMinutes(t){
-  if (!t) return 0;
-  const [h,m] = t.split(':').map(Number);
-  return h*60+m;
+  if (!t) return 9999;
+  const match = String(t).match(/(\d{1,2}):(\d{2})/);
+  if (!match) return 9999;
+  const h = Number(match[1]);
+  const m = Number(match[2]);
+  if (isNaN(h) || isNaN(m)) return 9999;
+  return h * 60 + m;
 }
 
 function timeToMinutesSafe(t){
@@ -421,12 +445,27 @@ function getJudgeSlotsByCount(count) {
   }
 }
 
+function getJudgeRoleTitle(role) {
+  const map = { PU: '主審', U1: '一壘審', U2: '二壘審', U3: '三壘審' };
+  return map[role] || role;
+}
+
+function getUserAssignedRoleInGame(g) {
+  if (g.my_position) return g.my_position;
+  if (g.judges) {
+    for (const [role, val] of Object.entries(g.judges)) {
+      if (isSelfSlotValue(val)) return role;
+    }
+  }
+  return '';
+}
+
 function renderJudgeSlotCell(g, role, label, isPast) {
   const slot = g.judges?.[role];
-  const isMe = (g.my_position === role) || isSelfSlotValue(slot);
+  const myRoleInGame = getUserAssignedRoleInGame(g);
+  const isMe = (myRoleInGame === role) || isSelfSlotValue(slot);
   const isTempSelected = selectedPositions[g.game_id] === role;
 
-  // 站位已有裁判（已完成／已排定／已報名），完整顯示裁判姓名
   if (slot) {
     return `
       <div class="slot-wrap">
@@ -440,7 +479,7 @@ function renderJudgeSlotCell(g, role, label, isPast) {
     return `<span style="color:#94a3b8;">—</span>`;
   }
 
-  if (g.my_position) {
+  if (myRoleInGame) {
     return `<span style="color:#64748b; font-size:12.5px;">待位</span>`;
   }
 
@@ -468,10 +507,28 @@ function renderDesktopLeagueBlock(tournamentName, leagueGames) {
 
   const daySectionsHtml = sortedDates.map(date => {
     const dayList = [...byDate[date]].sort((a, b) => {
-      const tDiff = timeToMinutes(typeof getTime === 'function' ? getTime(a) : a.time) -
-                    timeToMinutes(typeof getTime === 'function' ? getTime(b) : b.time);
+      const timeA = typeof getTime === 'function' ? getTime(a) : (a.time || a.time_range || '');
+      const timeB = typeof getTime === 'function' ? getTime(b) : (b.time || b.time_range || '');
+      const tDiff = timeToMinutes(timeA) - timeToMinutes(timeB);
       if (tDiff !== 0) return tDiff;
       return String(a.game_code || '').localeCompare(String(b.game_code || ''), 'zh-Hant', { numeric: true });
+    });
+
+    // 檢查當日是否已有本人報名／排定的勤務
+    const sameDayAssigned = [];
+    dayList.forEach(g => {
+      const assignedRole = getUserAssignedRoleInGame(g);
+      if (assignedRole) {
+        const tText = typeof getTime === 'function' ? getTime(g) : (g.time || g.time_range || '');
+        const gTitle = g.game_name || g.game_code || '場次';
+        const fieldText = g.field || '';
+        const roleText = getJudgeRoleTitle(assignedRole);
+        sameDayAssigned.push(
+          [gTitle, tText].filter(Boolean).join(' ') +
+          (fieldText ? ` | ${fieldText}` : '') +
+          ` | ${roleText}`
+        );
+      }
     });
 
     const maxCount = Math.max(
@@ -483,12 +540,20 @@ function renderDesktopLeagueBlock(tournamentName, leagueGames) {
     );
     const headerSlots = getJudgeSlotsByCount(maxCount);
 
+    const conflictBannerHtml = sameDayAssigned.length > 0 ? `
+      <div class="day-conflict-banner">
+        <div class="day-conflict-title">⚠️ 本日已有其他勤務</div>
+        <div class="day-conflict-detail">${sameDayAssigned.map(item => escapeHtml(item)).join(' ／ ')}</div>
+      </div>
+    ` : '';
+
     return `
       <div class="day-block">
         <div class="day-bar">
           <span class="day-bar-title">📅 ${escapeHtml(formatDateWithWeekday(date))}</span>
           <span class="day-bar-pill">共 ${dayList.length} 場</span>
         </div>
+        ${conflictBannerHtml}
         <table class="signup-table">
           <thead>
             <tr>
@@ -639,7 +704,12 @@ function render(){
   Object.keys(dateMap)
     .sort((a,b) => new Date(a) - new Date(b))
     .forEach(date => {
-      const dayGames = dateMap[date];
+      const dayGames = [...dateMap[date]].sort((a,b) => {
+        const tDiff = timeToMinutes(typeof getTime === 'function' ? getTime(a) : a.time) -
+                      timeToMinutes(typeof getTime === 'function' ? getTime(b) : b.time);
+        if (tDiff !== 0) return tDiff;
+        return String(a.game_code || '').localeCompare(String(b.game_code || ''), 'zh-Hant', { numeric: true });
+      });
       const dateLabel = typeof formatDateTW === 'function' ? formatDateTW(date) : date;
 
       root.innerHTML += `
