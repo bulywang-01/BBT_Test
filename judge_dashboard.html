@@ -54,7 +54,7 @@
     .day-block {
       border: 1px solid #bfdbfe;
       border-radius: 12px;
-      padding: 10px 14px 4px;
+      padding: 10px 14px 8px;
       margin-bottom: 14px;
       background: #ffffff;
     }
@@ -68,6 +68,7 @@
       align-items: center;
       padding: 2px 2px 10px;
       border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 6px;
     }
     .day-bar-title {
       font-size: 13.5px;
@@ -89,7 +90,8 @@
 
     .signup-table {
       width: 100%;
-      border-collapse: collapse;
+      border-collapse: separate;
+      border-spacing: 0;
       font-size: 13.5px;
       color: #0f172a;
     }
@@ -104,17 +106,54 @@
       white-space: nowrap;
     }
     .signup-table tbody td {
-      padding: 13px 8px;
-      border-bottom: 1px solid #eef2f6;
+      padding: 12px 8px;
+      border-top: 1px solid transparent;
+      border-bottom: 1px solid transparent;
       text-align: center;
       vertical-align: middle;
       line-height: 1.55;
+      background-color: var(--cat-bg, #ffffff);
     }
-    .signup-table tbody tr:last-child td {
-      border-bottom: none;
+
+    /* 同組別群組外框與底色 */
+    .signup-table tbody tr.cat-group-row td:first-child {
+      border-left: 4px solid var(--cat-accent, #3b82f6);
+    }
+    .signup-table tbody tr.cat-group-start td {
+      border-top: 1.5px solid var(--cat-border, #93c5fd);
+    }
+    .signup-table tbody tr.cat-group-start td:first-child {
+      border-top-left-radius: 8px;
+    }
+    .signup-table tbody tr.cat-group-start td:last-child {
+      border-top-right-radius: 8px;
+    }
+    .signup-table tbody tr.cat-group-end td {
+      border-bottom: 1.5px solid var(--cat-border, #93c5fd);
+    }
+    .signup-table tbody tr.cat-group-end td:first-child {
+      border-bottom-left-radius: 8px;
+    }
+    .signup-table tbody tr.cat-group-end td:last-child {
+      border-bottom-right-radius: 8px;
+    }
+    .signup-table tbody tr.cat-group-row + tr.cat-group-start td {
+      border-top-width: 1.5px;
     }
     .signup-table tbody tr.expired {
       opacity: 0.72;
+    }
+
+    .cat-tag {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      background-color: var(--cat-badge-bg, #dbeafe);
+      color: var(--cat-badge-text, #1e40af);
+      border: 1px solid var(--cat-border, #93c5fd);
+      margin-left: 2px;
     }
 
     .code-text {
@@ -128,8 +167,8 @@
       gap: 4px;
       padding: 3px 9px;
       border-radius: 6px;
-      background: #eef5ff;
-      border: 1px solid #bfdbfe;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
       color: #1d70f5;
       font-size: 13px;
       font-weight: 700;
@@ -290,6 +329,24 @@ document.addEventListener('DOMContentLoaded', () => {
 <script>
 const s = JSON.parse(localStorage.getItem('session_user')||'{}');
 
+const CATEGORY_PALETTES = [
+  { bg: '#eff6ff', border: '#93c5fd', accent: '#2563eb', badgeBg: '#dbeafe', badgeText: '#1e40af' },
+  { bg: '#f0fdf4', border: '#86efac', accent: '#16a34a', badgeBg: '#dcfce7', badgeText: '#166534' },
+  { bg: '#fffbeb', border: '#fcd34d', accent: '#d97706', badgeBg: '#fef3c7', badgeText: '#92400e' },
+  { bg: '#faf5ff', border: '#d8b4fe', accent: '#9333ea', badgeBg: '#f3e8ff', badgeText: '#6b21a8' },
+  { bg: '#fff1f2', border: '#fda4af', accent: '#e11d48', badgeBg: '#ffe4e6', badgeText: '#9f1239' }
+];
+
+function getCategoryStyle(categoryName, paletteIndexMap) {
+  const key = String(categoryName || '未分類').trim();
+  if (key.includes('大聯盟')) return CATEGORY_PALETTES[0];
+  if (key.includes('小聯盟')) return CATEGORY_PALETTES[1];
+  if (!paletteIndexMap.has(key)) {
+    paletteIndexMap.set(key, paletteIndexMap.size % CATEGORY_PALETTES.length);
+  }
+  return CATEGORY_PALETTES[paletteIndexMap.get(key)];
+}
+
 function getName(v){
   if (!v) return '—';
   if (typeof v === 'object') return v.name || '—';
@@ -410,7 +467,6 @@ function timeToMinutesSafe(t){
   return timeToMinutes(t);
 }
 
-// 先依組別（category）排好，同組別內再依時間排序
 function sortGamesByCategoryThenTime(list) {
   return [...list].sort((a, b) => {
     const catA = String(a.category || '').trim();
@@ -439,14 +495,6 @@ function isSelfSlotValue(val) {
   return Boolean(cur.name && String(val).trim() === String(cur.name).trim());
 }
 
-/*
-  裁判人數對應席次：
-  0 -> 無需裁判
-  1 -> 主審 (PU)
-  2 -> 主審 (PU) + 壘審 (U1)
-  3 -> 主審 (PU) + 一壘 (U1) + 三壘 (U3)
-  4 -> 主審 (PU) + 一壘 (U1) + 二壘 (U2) + 三壘 (U3)
-*/
 function getJudgeSlotsByCount(count) {
   const n = Number(count);
   switch (n) {
@@ -479,7 +527,6 @@ function getUserAssignedRoleInGame(g) {
   return '';
 }
 
-// 找出同一天、同時間且不同組別的衝突勤務（與手機版時段對應一致）
 function getMatchingTimeConflictsForGame(g, dayList) {
   const myCat = String(g.category || '').trim();
   const myTimeStr = typeof getTime === 'function' ? getTime(g) : (g.time || g.time_range || '');
@@ -585,6 +632,7 @@ function renderDesktopLeagueBlock(tournamentName, leagueGames) {
   });
 
   const sortedDates = Object.keys(byDate).sort((a, b) => new Date(a) - new Date(b));
+  const paletteIndexMap = new Map();
 
   const daySectionsHtml = sortedDates.map(date => {
     const dayList = sortGamesByCategoryThenTime(byDate[date]);
@@ -615,18 +663,31 @@ function renderDesktopLeagueBlock(tournamentName, leagueGames) {
             </tr>
           </thead>
           <tbody>
-            ${dayList.map(g => {
+            ${dayList.map((g, idx) => {
               const isPast = typeof isPastGame === 'function' ? isPastGame(g.date) : false;
               const timeText = typeof getTime === 'function' ? getTime(g) : (g.time || g.time_range || '-');
+              const catName = String(g.category || '未分類').trim();
+              const prevCat = idx > 0 ? String(dayList[idx - 1].category || '未分類').trim() : '';
+              const nextCat = idx < dayList.length - 1 ? String(dayList[idx + 1].category || '未分類').trim() : '';
+              const isStart = catName !== prevCat;
+              const isEnd = catName !== nextCat;
+              const pal = getCategoryStyle(catName, paletteIndexMap);
+              const rowStyle = [
+                `--cat-bg:${pal.bg}`,
+                `--cat-border:${pal.border}`,
+                `--cat-accent:${pal.accent}`,
+                `--cat-badge-bg:${pal.badgeBg}`,
+                `--cat-badge-text:${pal.badgeText}`
+              ].join(';');
 
               return `
-                <tr class="${isPast ? 'expired' : ''}">
+                <tr class="cat-group-row ${isStart ? 'cat-group-start' : ''} ${isEnd ? 'cat-group-end' : ''} ${isPast ? 'expired' : ''}" style="${rowStyle}">
                   <td><span class="code-text">${escapeHtml(g.game_code || '-')}</span></td>
                   <td><span class="time-chip">🕒 ${escapeHtml(timeText)}</span></td>
                   <td>
                     <div class="info-box">
                       <div><span class="field-key">賽事：</span>${escapeHtml(g.tournament || '-')}</div>
-                      <div><span class="field-key">組別：</span>${escapeHtml(g.category || '-')}</div>
+                      <div><span class="field-key">組別：</span><span class="cat-tag">${escapeHtml(catName)}</span></div>
                       <div><span class="field-key">場地：</span>${escapeHtml(g.field || '-')}</div>
                     </div>
                   </td>
