@@ -157,13 +157,8 @@
       justify-content: center;
       gap: 3px;
     }
-    .slot-name {
-      font-size: 13px;
-      font-weight: 700;
-      color: #0f172a;
-      word-break: break-all;
-    }
     .slot-name.is-me {
+      font-size: 13px;
       color: #1d70f5;
       font-weight: 800;
     }
@@ -383,16 +378,30 @@ function timeToMinutesSafe(t){
   return timeToMinutes(t);
 }
 
+function isSelfSlotValue(val) {
+  const cur = (typeof session !== 'undefined' && session && session.user_id) ? session : s;
+  if (!val || !cur) return false;
+  if (typeof isMySlot === 'function') {
+    try { return Boolean(isMySlot(val, cur)); } catch (e) {}
+  }
+  if (typeof val === 'object') {
+    return (cur.user_id && val.user_id === cur.user_id) ||
+           (cur.name && val.name === cur.name);
+  }
+  return Boolean(cur.name && String(val).trim() === String(cur.name).trim());
+}
+
 function renderJudgeSlotCell(g, role, label, isPast) {
   const slot = g.judges?.[role];
-  const isMe = g.my_position === role;
+  const isMe = (g.my_position === role) || isSelfSlotValue(slot);
   const isTempSelected = selectedPositions[g.game_id] === role;
 
-  if (slot) {
+  // 僅當「本人自己」已報該站位時顯示本人姓名與取消；其他人已報名的站位不秀出姓名
+  if (isMe && slot) {
     return `
       <div class="slot-wrap">
-        <span class="slot-name ${isMe ? 'is-me' : ''}">${escapeHtml(getName(slot))}</span>
-        ${isMe && !isPast ? `<button type="button" class="slot-del-btn" onclick="handleSlotClick('${g.game_id}','${role}')">取消</button>` : ''}
+        <span class="slot-name is-me">${escapeHtml(getName(slot))}</span>
+        ${!isPast ? `<button type="button" class="slot-del-btn" onclick="handleSlotClick('${g.game_id}','${role}')">取消</button>` : ''}
       </div>
     `;
   }
