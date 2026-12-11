@@ -15,7 +15,6 @@
       max-width: 1180px;
       margin: 0 auto;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", sans-serif;
-      -webkit-font-smoothing: antialiased;
     }
     #content.judge-mobile-cards { display: none; }
 
@@ -41,7 +40,6 @@
       color: #0f172a;
       margin-bottom: 6px;
       line-height: 1.45;
-      letter-spacing: 0.01em;
     }
 
     .sub-date-bar {
@@ -136,7 +134,6 @@
       font-size: 13px;
       line-height: 1.6;
       color: #0f172a;
-      font-weight: 400;
     }
     .info-stack b {
       color: #0f172a;
@@ -247,10 +244,7 @@ document.addEventListener('DOMContentLoaded', () => {
     <div id="month-tabs" class="month-tabs"></div>
     <div id="tournamentFilterArea" style="margin:8px 0 14px;"></div>
 
-    <!-- 桌機版 -->
     <div id="desktopContent" class="desktop-signup-view"></div>
-
-    <!-- 手機／原有卡片容器 -->
     <div id="content" class="judge-mobile-cards"></div>
     <div id="mobileView"></div>
   </div>
@@ -396,7 +390,6 @@ function renderJudgeSlotCell(g, role, label, isPast) {
   const isMe = (g.my_position === role) || isSelfSlotValue(slot);
   const isTempSelected = selectedPositions[g.game_id] === role;
 
-  // 僅當「本人自己」已報該站位時顯示本人姓名與取消；其他人已報名的站位不秀出姓名
   if (isMe && slot) {
     return `
       <div class="slot-wrap">
