@@ -7,14 +7,14 @@
 
 <link rel="stylesheet" href="css/signup_dashboard.css">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
-
   .desktop-signup-view { display: none; }
 
   @media (min-width: 769px) {
     .desktop-signup-view {
       display: block;
-      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      max-width: 1180px;
+      margin: 0 auto;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", sans-serif;
     }
     #content.judge-mobile-cards { display: none; }
 
@@ -36,23 +36,22 @@
 
     .sub-group-heading {
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 600;
       color: #334155;
       margin-bottom: 6px;
-      line-height: 1.4;
+      line-height: 1.45;
     }
 
     .sub-date-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 7px 2px 8px;
+      padding: 6px 2px 8px;
       border-bottom: 1px solid #e2e8f0;
-      margin-bottom: 0;
     }
     .sub-date-label {
       font-size: 13px;
-      font-weight: 800;
+      font-weight: 700;
       color: #1e40af;
       display: inline-flex;
       align-items: center;
@@ -60,7 +59,7 @@
     }
     .sub-count-pill {
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 600;
       color: #2563eb;
       background: #dbeafe;
       padding: 2px 10px;
@@ -78,7 +77,7 @@
     .schedule-table thead th {
       background: #f8fafc;
       color: #334155;
-      font-weight: 700;
+      font-weight: 600;
       font-size: 13px;
       padding: 8px 8px;
       border-bottom: 1px solid #e2e8f0;
@@ -113,7 +112,7 @@
 
     .game-code-link {
       color: #2563eb;
-      font-weight: 700;
+      font-weight: 600;
       font-size: 13px;
     }
     .time-pill-badge {
@@ -127,7 +126,7 @@
       border: 1px solid #bfdbfe;
       color: #2563eb;
       font-size: 12.5px;
-      font-weight: 700;
+      font-weight: 600;
       white-space: nowrap;
     }
     .info-stack {
@@ -138,14 +137,14 @@
     }
     .info-stack b {
       color: #0f172a;
-      font-weight: 700;
+      font-weight: 600;
     }
     .match-stack {
       text-align: left;
       font-size: 12.5px;
       line-height: 1.55;
       color: #1e293b;
-      font-weight: 600;
+      font-weight: 500;
     }
 
     .slot-wrap {
@@ -157,13 +156,13 @@
     }
     .slot-name {
       font-size: 12.5px;
-      font-weight: 700;
+      font-weight: 600;
       color: #1e293b;
       word-break: break-all;
     }
     .slot-name.is-me {
       color: #1d4ed8;
-      font-weight: 900;
+      font-weight: 700;
     }
     .slot-action-btn {
       min-width: 48px;
@@ -174,7 +173,7 @@
       background: #ffffff;
       color: #2563eb;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -196,7 +195,7 @@
       background: #fef2f2;
       color: #dc2626;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
     }
   }
@@ -250,7 +249,7 @@ document.addEventListener('DOMContentLoaded', () => {
     <div id="month-tabs" class="month-tabs"></div>
     <div id="tournamentFilterArea" style="margin:8px 0 14px;"></div>
 
-    <!-- 桌機版（對齊參考圖排版） -->
+    <!-- 桌機版（寬度適中＋系統預設字體） -->
     <div id="desktopContent" class="desktop-signup-view"></div>
 
     <!-- 手機／原有卡片容器 -->
