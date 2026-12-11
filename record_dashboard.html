@@ -499,7 +499,15 @@ function isSelfSlotValue(val) {
 }
 
 function getRecordRoleTitle(role) {
-  const map = { REC_MAIN: '紀錄', REC_TRAINEE: '見習', REC_VIDEO: '影像' };
+  const map = {
+    REC_MAIN: '紀錄',
+    REC_TRAINEE: '見習',
+    REC_VIDEO: '影像',
+    PU: '主審',
+    U1: '一壘審',
+    U2: '二壘審',
+    U3: '三壘審'
+  };
   return map[role] || role;
 }
 
