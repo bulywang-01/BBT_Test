@@ -421,14 +421,19 @@
 <script>
 const session = (typeof getSession === 'function') ? getSession() : JSON.parse(localStorage.getItem('session_user')||'{}');
 window.showCompletedGames = false;
+window.__manualMonthSelected = false;
+
+function syncCompletedButtonUI() {
+  const btn = document.getElementById('toggleCompletedBtn');
+  if (!btn) return;
+  const active = Boolean(window.showCompletedGames);
+  btn.classList.toggle('active', active);
+  btn.textContent = active ? '✓ 顯示已完賽（開）' : '顯示已完賽（關）';
+}
 
 function toggleCompletedGames() {
   window.showCompletedGames = !window.showCompletedGames;
-  const btn = document.getElementById('toggleCompletedBtn');
-  if (btn) {
-    btn.classList.toggle('active', window.showCompletedGames);
-    btn.textContent = window.showCompletedGames ? '✓ 顯示已完賽（開）' : '顯示已完賽（關）';
-  }
+  syncCompletedButtonUI();
   if (typeof render === 'function') render();
 }
 
@@ -556,10 +561,15 @@ function relocateMobileGameStatus() {
 document.addEventListener('DOMContentLoaded', () => {
   loadHeader();
   loadGames();
-  const btn = document.getElementById('toggleCompletedBtn');
-  if (btn) {
-    btn.classList.toggle('active', window.showCompletedGames);
-    btn.textContent = window.showCompletedGames ? '✓ 顯示已完賽（開）' : '顯示已完賽（關）';
+  syncCompletedButtonUI();
+  const tabsRoot = document.getElementById('month-tabs');
+  if (tabsRoot) {
+    tabsRoot.addEventListener('click', (e) => {
+      if (!e.target.closest('.month-tab')) return;
+      window.__manualMonthSelected = true;
+      window.showCompletedGames = true;
+      syncCompletedButtonUI();
+    });
   }
   const mobileRoot = document.getElementById('content');
   if (mobileRoot) {
@@ -754,8 +764,7 @@ function renderDesktopLeagueBlock(tournamentName, leagueGames) {
                   <td><div class="code-cell"><span class="cat-plain">${escapeHtml(catName)}</span><span class="code-text">${escapeHtml(g.game_code || '-')}</span>${getGameStatusBadgeHtml(g)}</div></td>
                   <td><span class="time-chip">🕒 ${escapeHtml(getTime(g) || '-')}</span></td>
                   <td><div class="venue-box"><span class="venue-name">${escapeHtml(g.field || '-')}</span>${renderTournamentTypeBadge(g.tournament_type)}</div></td>
-                  <td><div class="match-box"><span class="match-team-away">${escapeHtml(g.away_team || '-')}</span><span class="match-vs">vs</span><span class="match-team-home">${escapeHtml(g.home_team || '-')}</span></div></td>
-                  ${renderGameSignupColumns(g, headerSlots, isPast, dayList)}
+                  <td><div class="match-box"><span class="match-team-away">${escapeHtml(g.away_team || '-')}</span><span class="match-vs">vs</span><span class="match-team-home">${escapeHtml(g.home_team || '-')}</span></div></td>${renderGameSignupColumns(g, headerSlots, isPast, dayList)}
                 </tr>
               `;
             }).join('')}
@@ -785,9 +794,13 @@ function render(){
     root.innerHTML = emptyMsg;
     return;
   }
+
   const filteredGames = [], dateMap = {};
   const today = new Date(); today.setHours(0,0,0,0);
-  const showCompleted = Boolean(window.showCompletedGames);
+  const currentMonthNow = today.getMonth() + 1;
+  const isDefaultCurrentMonthMode =
+    !window.__manualMonthSelected && window.currentMonth === null && !window.isFullYear;
+  const showCompleted = isDefaultCurrentMonthMode ? false : Boolean(window.showCompletedGames);
   let hiddenCompletedCount = 0;
 
   games.forEach(g => {
@@ -795,12 +808,17 @@ function render(){
     const st = Number(g.status || 0);
     if (st === 3) return;
     const d = new Date(String(g.date || '').replace(/\//g,'-')); d.setHours(0,0,0,0);
-    if (window.currentMonth !== null) { if (d.getMonth() + 1 !== window.currentMonth) return; }
-    else if (!window.isFullYear) {
+
+    if (window.currentMonth !== null) {
+      if (d.getMonth() + 1 !== window.currentMonth) return;
+    } else if (isDefaultCurrentMonthMode) {
+      if (d.getMonth() + 1 !== currentMonthNow) return;
+    } else if (!window.isFullYear) {
       const monday = new Date(today);
       monday.setDate(today.getDate() - (today.getDay() === 0 ? 6 : today.getDay() - 1));
       if (d < monday) return;
     }
+
     if (!showCompleted && st === 4) { hiddenCompletedCount++; return; }
     filteredGames.push(g);
     (dateMap[g.date] = dateMap[g.date] || []).push(g);
@@ -809,7 +827,9 @@ function render(){
   const dates = Object.keys(dateMap);
   if (!dates.length) {
     const hint = hiddenCompletedCount > 0 ? `（另有 ${hiddenCompletedCount} 場已完賽已隱藏，可按「顯示已完賽」）` : '';
-    const noMatchMsg = `<div class="row-warning">📅 ${window.currentMonth ? `${window.currentMonth}月無賽事` : '目前沒有符合條件的賽事'}${hint}</div>`;
+    const noMatchMsg = `<div class="row-warning">📅 ${
+      window.currentMonth ? `${window.currentMonth}月無賽事` : (isDefaultCurrentMonthMode ? `${currentMonthNow}月無未完賽事` : '目前沒有符合條件的賽事')
+    }${hint}</div>`;
     if (desktopRoot) desktopRoot.innerHTML = noMatchMsg;
     root.innerHTML = noMatchMsg;
     return;
@@ -847,7 +867,13 @@ function render(){
 function logout(){ localStorage.clear(); location.replace('login.html'); }
 window.currentMonth = null; window.isFullYear = false;
 initMonthTabsCommon({ games: allGames });
-function setActiveTab(el) { document.querySelectorAll('.month-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); }
+function setActiveTab(el) {
+  document.querySelectorAll('.month-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  window.__manualMonthSelected = true;
+  window.showCompletedGames = true;
+  syncCompletedButtonUI();
+}
 function safeMerge(g){
   if (g.judges && Object.keys(g.judges).some(v => g.judges[v])) return g;
   g.judges = g.judges || {}; g.records = g.records || {};
