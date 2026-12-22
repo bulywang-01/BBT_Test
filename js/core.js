@@ -499,9 +499,11 @@ function renderGameCard(g, opt={}){
     const meta = buildCardMeta(g);
     const dutyList = buildDutyList(g,type);
     const tourTypeLabel = formatTournamentTypeLabel(g.tournament_type || g.tournamentType || '');
+    const isSpecialTourType = /(冠軍|季軍|四強|八強|淘汰|表演|熱身|友誼)/.test(tourTypeLabel);
 
     /* =====================================================
       統一賽程資訊，取代裁判／紀錄頁的 render 內程式
+      手機版：tournament_type 放在組別與場地中間
     ===================================================== */
     
     const headerHtml = `
@@ -514,9 +516,15 @@ function renderGameCard(g, opt={}){
             <span class="tag-category">
               ${g.category || ''}
             </span>
+
+            ${
+              tourTypeLabel
+                ? `<span class="tag-tournament-type ${isSpecialTourType ? 'is-special' : ''}">${tourTypeLabel}</span>`
+                : ''
+            }
       
             <span class="tag-location">
-              📍 ${g.field || ''}${tourTypeLabel ? ` · ${tourTypeLabel}` : ''} ｜ ${g.game_code}
+              📍 ${g.field || ''} ｜ ${g.game_code}
             </span>
       
           </div>
@@ -756,7 +764,8 @@ function getOtherGameSameDay(g){
 /* =========================
  ✅ 班表：裁判 slot（統一版）
 ========================= */
-function renderJudgeSlots(g, isPast, session){
+function renderJudgeSlots(g, isPast, session, opt = {}){
+  const isViewMode = Boolean(opt.isViewMode);
 
   const roles = ['PU','U1','U2','U3'];
 
@@ -826,7 +835,7 @@ function renderJudgeSlots(g, isPast, session){
         }
 
         // ✅ ✅ ✅ 可報名
-           // const s = Number(g.status || 0);
+           const s = Number(g.status || 0);
            
            if ([1,2,4].includes(s)){
              return `
@@ -853,7 +862,10 @@ function renderJudgeSlots(g, isPast, session){
 /* =========================
  ✅ 班表：紀錄 slot（統一版）
 ========================= */
-function renderRecordSlots(g, isPast, session){
+function renderRecordSlots(g, isPast, session, opt = {}){
+  const isViewMode = Boolean(opt.isViewMode);
+  const s = Number(g.status || 0);
+  if (s === 3) return '';
 
   const teamConflict = isMyTeamConflict(g, session);
  
@@ -888,7 +900,6 @@ function renderRecordSlots(g, isPast, session){
             <div class="record-role ${isMe?'me':'other'}">
               ${label}<br>${slot.name}
               ${
-                // isMe && !isPast
                isMe && !isPast && !isViewMode && ![1,2,4].includes(s)
                 ? `<div class="cancel-btn"
                      onclick="event.stopPropagation(); handleSlotClick('${g.game_id}','${role}')">
@@ -940,8 +951,6 @@ function renderRecordSlots(g, isPast, session){
       }
       
       // ✅ ✅ ✅ 加這段（重點🔥）
-      const s = Number(g.status || 0);
-      if (s === 3) return '';
       if ([1,2,4].includes(s)){
         return `
           <div class="record-role other">
@@ -2235,7 +2244,7 @@ function loadGamesCommon(options = {}) {
             if (isMySlot(slot, s)){
 
               g.my_position = role;
-              return;
+              break;
             }
           }
         }
@@ -2254,13 +2263,13 @@ function loadGamesCommon(options = {}) {
             ){
 
               g.my_position = role;
-              return;
+              break;
             }
 
             if (isMySlot(slot, s)){
 
               g.my_position = role;
-              return;
+              break;
             }
           }
         }
