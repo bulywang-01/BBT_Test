@@ -281,7 +281,7 @@ document.addEventListener('DOMContentLoaded', () => {
   <div id="month-tabs" class="month-tabs"></div>
   <div id="tournamentFilterArea" style="margin:8px 0 6px;"></div>
   <div class="filter-extra-bar">
-    <button type="button" id="toggleCompletedBtn" class="toggle-completed-btn active" onclick="toggleCompletedGames()">✓ 顯示已完賽（開）</button>
+    <button type="button" id="toggleCompletedBtn" class="toggle-completed-btn" onclick="toggleCompletedGames()">顯示已完賽（關）</button>
   </div>
   <div id="desktopContent" class="desktop-signup-view"></div>
   <div id="content" class="record-mobile-cards"></div>
@@ -577,7 +577,7 @@ function render() {
     const d = new Date(String(g.date || '').replace(/\//g, '-'));
     d.setHours(0,0,0,0);
 
-    if (window.currentMonth !== null) {
+    if (!window.isFullYear && window.currentMonth !== null) {
       if (d.getMonth() + 1 !== window.currentMonth) return;
     }
 
