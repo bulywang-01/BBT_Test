@@ -1069,8 +1069,8 @@ function buildTournamentSelector(){
   `;
 }
 
-window.currentMonth = null;
-window.isFullYear = true;
+window.currentMonth = new Date().getMonth() + 1;
+window.isFullYear = false;
 
 function initMonthTabsCommon(options = {}){
   const { containerId = 'month-tabs', games = [] } = options;
@@ -1078,8 +1078,18 @@ function initMonthTabsCommon(options = {}){
   if (!container) return;
   container.innerHTML = '';
 
+  const months = [...new Set(
+    games
+      .filter(g => g.date)
+      .map(g => new Date(String(g.date).replace(/\//g,'-')).getMonth() + 1)
+  )].sort((a,b) => a - b);
+
+  if (months.length && !months.includes(window.currentMonth)){
+    window.currentMonth = months[0];
+  }
+
   const allBtn = document.createElement('div');
-  allBtn.className = 'month-tab' + (window.currentMonth === null ? ' active' : '');
+  allBtn.className = 'month-tab' + (window.isFullYear ? ' active' : '');
   allBtn.textContent = '📊 全年';
   allBtn.onclick = () => {
     window.currentMonth = null;
@@ -1089,15 +1099,9 @@ function initMonthTabsCommon(options = {}){
   };
   container.appendChild(allBtn);
 
-  const months = [...new Set(
-    games
-      .filter(g => g.date)
-      .map(g => new Date(String(g.date).replace(/\//g,'-')).getMonth() + 1)
-  )].sort((a,b) => a - b);
-
   months.forEach(month => {
     const btn = document.createElement('div');
-    btn.className = 'month-tab' + (window.currentMonth === month ? ' active' : '');
+    btn.className = 'month-tab' + (!window.isFullYear && window.currentMonth === month ? ' active' : '');
     btn.textContent = `${month}月`;
     btn.onclick = () => {
       window.currentMonth = month;
