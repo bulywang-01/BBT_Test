@@ -36,76 +36,44 @@
       box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
     }
     .league-banner-left {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 900;
-      font-size: 17px !important;
-      letter-spacing: 0.02em;
+      display: inline-flex; align-items: center; gap: 8px;
+      font-weight: 900; font-size: 17px !important; letter-spacing: 0.02em;
     }
     .league-banner-count {
-      font-size: 13px !important;
-      font-weight: 800;
-      background: rgba(255, 255, 255, 0.16);
-      padding: 4px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.24);
+      font-size: 13px !important; font-weight: 800;
+      background: rgba(255, 255, 255, 0.16); padding: 4px 12px;
+      border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.24);
     }
 
     .league-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 20px;
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px;
+      padding: 18px; margin-bottom: 20px; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
     }
 
     .day-block {
-      border: 1.5px solid #cbd5e1;
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-      background: #ffffff;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 12px 14px;
+      margin-bottom: 14px; background: #ffffff; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
     .day-block:last-child { margin-bottom: 0; }
 
     .day-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 4px 6px 10px;
-      border-bottom: 1.5px solid #e2e8f0;
-      margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 4px 6px 10px; border-bottom: 1.5px solid #e2e8f0; margin-bottom: 8px;
     }
     .day-bar-title {
-      font-size: 14.5px !important;
-      font-weight: 900;
-      color: #0f172a;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      font-size: 14.5px !important; font-weight: 900; color: #0f172a;
+      display: inline-flex; align-items: center; gap: 6px;
     }
     .day-bar-pill {
-      font-size: 12px !important;
-      font-weight: 800;
-      color: #1d4ed8;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      padding: 2px 10px;
-      border-radius: 999px;
-      line-height: 1.4;
+      font-size: 12px !important; font-weight: 800; color: #1d4ed8;
+      background: #eff6ff; border: 1px solid #bfdbfe; padding: 2px 10px;
+      border-radius: 999px; line-height: 1.4;
     }
 
     .signup-table {
-      width: 100%;
-      table-layout: fixed;
-      border-collapse: separate;
-      border-spacing: 0 4px;
-      font-size: 14px !important;
-      font-family: 'Noto Sans TC', sans-serif !important;
-      color: #0f172a;
+      width: 100%; table-layout: fixed; border-collapse: separate;
+      border-spacing: 0 4px; font-size: 14px !important;
+      font-family: 'Noto Sans TC', sans-serif !important; color: #0f172a;
     }
     .signup-table col.col-code { width: 12%; }
     .signup-table col.col-time { width: 11%; }
@@ -114,40 +82,49 @@
     .signup-table col.col-slot { width: auto; }
 
     .signup-table thead th {
-      background: #f8fafc;
-      color: #334155;
-      font-weight: 800;
-      font-size: 13.5px !important;
-      padding: 10px 6px;
-      border-bottom: 2px solid #cbd5e1;
-      text-align: center;
-      white-space: nowrap;
-      letter-spacing: 0.02em;
+      background: #f8fafc; color: #334155; font-weight: 800; font-size: 13.5px !important;
+      padding: 10px 6px; border-bottom: 2px solid #cbd5e1; text-align: center;
+      white-space: nowrap; letter-spacing: 0.02em;
     }
     .signup-table tbody td {
-      padding: 11px 8px;
-      border-top: 1px solid transparent;
-      border-bottom: 1px solid transparent;
-      text-align: center;
-      vertical-align: middle !important;
-      line-height: 1.5;
-      font-size: 14px !important;
-      background-color: var(--cat-bg, #ffffff);
-      transition: filter 0.15s ease;
+      padding: 11px 8px; border-top: 1px solid transparent; border-bottom: 1px solid transparent;
+      text-align: center; vertical-align: middle !important; line-height: 1.5;
+      font-size: 14px !important; background-color: var(--cat-bg, #ffffff); transition: filter 0.15s ease;
     }
     .signup-table tbody tr.cat-group-row:hover td { filter: brightness(0.985); }
     .signup-table tbody tr.cat-group-row td:first-child {
-      border-left: 4px solid var(--cat-accent, #3b82f6);
-      border-top-left-radius: 10px;
-      border-bottom-left-radius: 10px;
+      border-left: 4px solid var(--cat-accent, #3b82f6); border-top-left-radius: 10px; border-bottom-left-radius: 10px;
     }
     .signup-table tbody tr.cat-group-row td:last-child {
-      border-top-right-radius: 10px;
-      border-bottom-right-radius: 10px;
+      border-top-right-radius: 10px; border-bottom-right-radius: 10px;
     }
     .signup-table tbody tr.cat-group-start td { border-top: 1.5px solid var(--cat-border, #93c5fd); }
     .signup-table tbody tr.cat-group-end td { border-bottom: 1.5px solid var(--cat-border, #93c5fd); }
+    .signup-table tbody tr.cat-group-row.has-subrow td:first-child { border-bottom-left-radius: 0; }
+    .signup-table tbody tr.cat-group-row.has-subrow td:last-child { border-bottom-right-radius: 0; }
     .signup-table tbody tr.expired { opacity: 0.72; }
+
+    .signup-table tbody tr.game-subrow td {
+      padding: 6px 12px 8px;
+      background-color: var(--cat-bg, #f8fafc);
+      border-top: 1px dashed rgba(148, 163, 184, 0.45);
+      border-bottom: 1.5px solid var(--cat-border, #93c5fd);
+      border-left: 4px solid var(--cat-accent, #3b82f6);
+      border-bottom-left-radius: 10px;
+      border-bottom-right-radius: 10px;
+      text-align: left;
+    }
+    .game-subrow-inner {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .subrow-type-label, .subrow-type-muted {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px !important; font-weight: 800; color: #334155;
+    }
+    .subrow-warnings { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .subrow-warn-chip {
+      display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;
+      background: #fff7ed; border: 1px solid #fdba74; color: #c2410c; font-size: 12px !important; font-weight: 800;
+    }
 
     .code-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
     .cat-plain { color: var(--cat-badge-text, #1e40af); font-size: 12px !important; font-weight: 800; line-height: 1.25; }
@@ -209,7 +186,7 @@
 
 <script src="js/auth.js"></script>
 <script src="js/config.js"></script>
-<script src="js/core.js?v=4"></script>
+<script src="js/core.js?v=5"></script>
 
 <div id="header-container"></div>
 
@@ -393,6 +370,7 @@ function renderGameSignupColumns(g, roles, isPast, dayList) {
 
 function renderDesktopLeagueBlock(tournamentName, leagueGames) {
   const roles = [['REC_MAIN', '紀錄'], ['REC_TRAINEE', '見習'], ['REC_VIDEO', '影像']];
+  const totalCols = 4 + roles.length;
   const byDate = {};
   leagueGames.forEach(g => {
     normalizeTournamentTypeField(g);
@@ -431,13 +409,14 @@ function renderDesktopLeagueBlock(tournamentName, leagueGames) {
               const rowStyle = `--cat-bg:${pal.bg};--cat-border:${pal.border};--cat-accent:${pal.accent};--cat-badge-bg:${pal.badgeBg};--cat-badge-text:${pal.badgeText}`;
 
               return `
-                <tr class="cat-group-row ${catName !== prevCat ? 'cat-group-start' : ''} ${catName !== nextCat ? 'cat-group-end' : ''} ${isPast ? 'expired' : ''}" style="${rowStyle}">
+                <tr class="cat-group-row has-subrow ${catName !== prevCat ? 'cat-group-start' : ''} ${catName !== nextCat ? 'cat-group-end' : ''} ${isPast ? 'expired' : ''}" style="${rowStyle}">
                   <td><div class="code-cell"><span class="cat-plain">${escapeHtml(catName)}</span><span class="code-text">${escapeHtml(g.game_code || '-')}</span></div></td>
                   <td><span class="time-chip">🕒 ${escapeHtml(getTime(g) || '-')}</span></td>
                   <td><div class="venue-box"><span class="venue-name">${escapeHtml(g.field || '-')}</span>${renderTournamentTypeBadge(g)}</div></td>
                   <td><div class="match-box"><span class="match-team-away">${escapeHtml(g.away_team || '-')}</span><span class="match-vs">vs</span><span class="match-team-home">${escapeHtml(g.home_team || '-')}</span></div></td>
                   ${renderGameSignupColumns(g, roles, isPast, dayList)}
                 </tr>
+                ${buildDesktopTournamentSubRow(g, totalCols, rowStyle, { allGames: games, session })}
               `;
             }).join('')}
           </tbody>
