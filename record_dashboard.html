@@ -207,7 +207,7 @@
 
 <script>
 const session = (typeof getSession === 'function') ? getSession() : JSON.parse(localStorage.getItem('session_user') || '{}');
-window.showCompletedGames = false;
+window.showCompletedGames = true;
 
 function toggleCompletedGames() {
   window.showCompletedGames = !window.showCompletedGames;
@@ -265,6 +265,11 @@ function relocateMobileGameStatus() {
 document.addEventListener('DOMContentLoaded', () => {
   loadHeader();
   loadGames();
+  const btn = document.getElementById('toggleCompletedBtn');
+  if (btn) {
+    btn.classList.toggle('active', window.showCompletedGames);
+    btn.textContent = window.showCompletedGames ? '✓ 顯示已完賽（開）' : '顯示已完賽（關）';
+  }
   const mobileRoot = document.getElementById('content');
   if (mobileRoot) {
     new MutationObserver(() => relocateMobileGameStatus()).observe(mobileRoot, { childList: true, subtree: true });
@@ -276,7 +281,7 @@ document.addEventListener('DOMContentLoaded', () => {
   <div id="month-tabs" class="month-tabs"></div>
   <div id="tournamentFilterArea" style="margin:8px 0 6px;"></div>
   <div class="filter-extra-bar">
-    <button type="button" id="toggleCompletedBtn" class="toggle-completed-btn" onclick="toggleCompletedGames()">顯示已完賽（關）</button>
+    <button type="button" id="toggleCompletedBtn" class="toggle-completed-btn active" onclick="toggleCompletedGames()">✓ 顯示已完賽（開）</button>
   </div>
   <div id="desktopContent" class="desktop-signup-view"></div>
   <div id="content" class="record-mobile-cards"></div>
@@ -427,13 +432,25 @@ function renderSingleRecordButton(g, role, label, isPast) {
 }
 
 function renderGameSignupColumns(g, roles, isPast, dayList) {
+  const cur = (session && session.user_id) ? session : s;
+  const teamConflict = typeof isMyTeamConflict === 'function' ? isMyTeamConflict(g, cur) : false;
+  if (teamConflict) {
+    return `
+      <td colspan="${roles.length}">
+        <div class="merged-conflict-box">
+          <span class="merged-conflict-title">⚠️ 不可報名自己母隊的比賽</span>
+        </div>
+      </td>
+    `;
+  }
+
   const myRoleInGame = getUserAssignedRoleInGame(g);
   const conflicts = !myRoleInGame && !isPast ? getMatchingTimeConflictsForGame(g, dayList) : [];
   if (conflicts.length > 0) {
     return `
       <td colspan="${roles.length}">
         <div class="merged-conflict-box">
-          <span class="merged-conflict-title">本日已有其他勤務</span>
+          <span class="merged-conflict-title">⚠️ 本日已有其他勤務</span>
           <span class="merged-conflict-sub">${escapeHtml(conflicts[0])}</span>
         </div>
       </td>
@@ -562,8 +579,6 @@ function render() {
 
     if (window.currentMonth !== null) {
       if (d.getMonth() + 1 !== window.currentMonth) return;
-    } else if (!window.isFullYear && typeof isBeforeThisWeek === 'function' && isBeforeThisWeek(g.date)) {
-      return;
     }
 
     filteredGames.push(g);
