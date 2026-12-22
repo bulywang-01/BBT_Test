@@ -223,7 +223,7 @@
 
 <script>
 const session = (typeof getSession === 'function') ? getSession() : JSON.parse(localStorage.getItem('session_user') || '{}');
-window.showCompletedGames = true;
+window.showCompletedGames = false;
 
 function toggleCompletedGames() {
   window.showCompletedGames = !window.showCompletedGames;
