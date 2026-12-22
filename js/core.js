@@ -87,16 +87,17 @@ const TOURNAMENT_TYPE_MAP = {
   quarterfinal: '八強賽',
   semifinal: '四強賽',
   final: '冠軍賽',
+  grand_final: '總冠軍賽',
   third_place: '季軍賽',
   exhibition: '表演賽'
 };
 
 function formatTournamentTypeLabel(raw){
   if (!raw) return '';
-  const key = String(raw).trim().toLowerCase();
+  const s = String(raw).trim();
+  const key = s.toLowerCase();
   if (TOURNAMENT_TYPE_MAP[key]) return TOURNAMENT_TYPE_MAP[key];
-  const zh = String(raw).trim();
-  return Object.values(TOURNAMENT_TYPE_MAP).includes(zh) ? zh : zh;
+  return s;
 }
 
 
@@ -116,7 +117,7 @@ const CATEGORY_FALLBACK = [
   'card-extra-1',
   'card-extra-2'
 ];
- 
+
 // ✅ 動態分配
 function getCategoryClass(category){
 
@@ -390,7 +391,7 @@ function buildDutyList(g, type){
 function renderGameCard(g, opt={}){
 
   const s = Number(g.status || 0);
-  
+
   // ✅ 暫存 → 不顯示
   if (s === 3){
     return '';
@@ -401,7 +402,7 @@ function renderGameCard(g, opt={}){
     || (typeof getSession === 'function'
         ? getSession()
         : JSON.parse(localStorage.getItem('session_user')||'{}'));
- 
+
   const isViewMode = opt.mode === 'view';
 
   // ✅ 自動判斷頁面（核心封裝）
@@ -419,14 +420,14 @@ function renderGameCard(g, opt={}){
 
   const tournament =
    String(g.tournament || '').trim();
- 
+
   const allowJudgeSignup =
     JUDGE_SIGNUP_CONFIG.mode === 'ALL'
       ? true
       : JUDGE_SIGNUP_CONFIG.tournaments.includes(
           tournament
         );
-  
+
   const allowRecordSignup =
     RECORD_SIGNUP_CONFIG.mode === 'ALL'
       ? true
@@ -447,7 +448,7 @@ function renderGameCard(g, opt={}){
   const conflict = conflictInfo.conflict;
   const myRole = g.my_position;
   const teamConflict = isMyTeamConflict(g, session);
- 
+
   function getReason(targetRole, isRecordSlot){
     if (conflict){
       if (conflictInfo){
@@ -481,12 +482,12 @@ function renderGameCard(g, opt={}){
       </div>
     </div>
   `;
- 
+
   let statusBanner = '';
   if (s === 1) statusBanner = '<div class="row-warning">延賽</div>';
   if (s === 2) statusBanner = '<div class="row-warning">停賽</div>';
   if (s === 4) statusBanner = '<div class="status-badge completed">已完賽</div>';
- 
+
   return `
     <div class="game-card 
       ${catClass}
@@ -500,7 +501,7 @@ function renderGameCard(g, opt={}){
 
       ${teamConflict ? `<div class="row-warning">⚠️ 不可報名自己母隊的比賽</div>` : ''}
       ${headerHtml}
-      
+
       <div class="card-match">
         <div class="match-team away">${g.away_team}</div>
         <div class="match-center"><div class="match-time">${getTime(g)}</div></div>
@@ -533,13 +534,13 @@ function renderGameCard(g, opt={}){
         }
         return '';
       })()}
-      
+
       ${statusBanner}
 
       <div class="card-duty-section">
         <div class="card-duty-list">${dutyList}</div>
       </div>
-      
+
       ${(() => {
         const remain = isRecordPage
           ? recordRoles.filter(([role]) => !safeName(g.records?.[role])).length
@@ -1069,7 +1070,7 @@ function buildTournamentSelector(){
 }
 
 window.currentMonth = null;
-window.isFullYear = false;
+window.isFullYear = true;
 
 function initMonthTabsCommon(options = {}){
   const { containerId = 'month-tabs', games = [] } = options;
@@ -1077,19 +1078,8 @@ function initMonthTabsCommon(options = {}){
   if (!container) return;
   container.innerHTML = '';
 
-  const weekBtn = document.createElement('div');
-  weekBtn.className = 'month-tab' + (!window.isFullYear && window.currentMonth === null ? ' active' : '');
-  weekBtn.textContent = '📅 本週起';
-  weekBtn.onclick = () => {
-    window.currentMonth = null;
-    window.isFullYear = false;
-    setActiveTab(weekBtn);
-    render();
-  };
-  container.appendChild(weekBtn);
-
   const allBtn = document.createElement('div');
-  allBtn.className = 'month-tab' + (window.isFullYear ? ' active' : '');
+  allBtn.className = 'month-tab' + (window.currentMonth === null ? ' active' : '');
   allBtn.textContent = '📊 全年';
   allBtn.onclick = () => {
     window.currentMonth = null;
@@ -1100,7 +1090,9 @@ function initMonthTabsCommon(options = {}){
   container.appendChild(allBtn);
 
   const months = [...new Set(
-    games.filter(g => g.date).map(g => new Date(String(g.date).replace(/\//g,'-')).getMonth() + 1)
+    games
+      .filter(g => g.date)
+      .map(g => new Date(String(g.date).replace(/\//g,'-')).getMonth() + 1)
   )].sort((a,b) => a - b);
 
   months.forEach(month => {
