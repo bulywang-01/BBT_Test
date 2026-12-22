@@ -9,6 +9,30 @@
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800;900&display=swap');
 
+  .filter-extra-bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin: 4px 0 12px;
+    font-size: 13.5px;
+    color: #334155;
+  }
+  .toggle-completed-btn {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #1e293b;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .toggle-completed-btn.active {
+    background: #1e3a8a;
+    border-color: #1e3a8a;
+    color: #ffffff;
+  }
+
   .desktop-signup-view { display: none; }
 
   @media (min-width: 769px) {
@@ -119,12 +143,8 @@
     }
 
     .field-cell {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      text-align: center;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; text-align: center;
     }
     .field-name { font-weight: 700; color: #0f172a; line-height: 1.35; }
     .tournament-type-pill {
@@ -135,12 +155,8 @@
     }
 
     .matchup-row {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-      align-items: center;
-      gap: 6px;
-      width: 100%;
-      text-align: center;
+      display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center; gap: 6px; width: 100%; text-align: center;
     }
     .matchup-team {
       font-weight: 700; color: #0f172a; line-height: 1.35;
@@ -185,12 +201,23 @@
 
 <script src="js/auth.js"></script>
 <script src="js/config.js"></script>
-<script src="js/core.js?v=3"></script>
+<script src="js/core.js?v=4"></script>
 
 <div id="header-container"></div>
 
 <script>
 const session = (typeof getSession === 'function') ? getSession() : JSON.parse(localStorage.getItem('session_user') || '{}');
+window.showCompletedGames = false;
+
+function toggleCompletedGames() {
+  window.showCompletedGames = !window.showCompletedGames;
+  const btn = document.getElementById('toggleCompletedBtn');
+  if (btn) {
+    btn.classList.toggle('active', window.showCompletedGames);
+    btn.textContent = window.showCompletedGames ? '✓ 顯示已完賽（開）' : '顯示已完賽（關）';
+  }
+  render();
+}
 
 function loadHeader() {
   fetch('header.html')
@@ -247,7 +274,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
 <div class="main">
   <div id="month-tabs" class="month-tabs"></div>
-  <div id="tournamentFilterArea" style="margin:8px 0 14px;"></div>
+  <div id="tournamentFilterArea" style="margin:8px 0 6px;"></div>
+  <div class="filter-extra-bar">
+    <button type="button" id="toggleCompletedBtn" class="toggle-completed-btn" onclick="toggleCompletedGames()">顯示已完賽（關）</button>
+  </div>
   <div id="desktopContent" class="desktop-signup-view"></div>
   <div id="content" class="record-mobile-cards"></div>
   <div id="mobileView"></div>
@@ -519,20 +549,20 @@ function render() {
 
   const filteredGames = [];
   const dateMap = {};
-  const today = new Date(); today.setHours(0,0,0,0);
-  const monday = new Date(today);
-  const day = today.getDay();
-  monday.setDate(today.getDate() - (day === 0 ? 6 : day - 1));
-  monday.setHours(0,0,0,0);
+  const showCompleted = Boolean(window.showCompletedGames);
 
   games.forEach(g => {
     if (currentTournament && String(g.tournament || '').trim() !== currentTournament) return;
-    if (Number(g.status || 0) === 3) return;
-    const d = new Date(String(g.date || '').replace(/\//g, '-')); d.setHours(0,0,0,0);
+    const st = Number(g.status || 0);
+    if (st === 3) return;
+    if (!showCompleted && st === 4) return;
+
+    const d = new Date(String(g.date || '').replace(/\//g, '-'));
+    d.setHours(0,0,0,0);
 
     if (window.currentMonth !== null) {
       if (d.getMonth() + 1 !== window.currentMonth) return;
-    } else if (!window.isFullYear && d < monday) {
+    } else if (!window.isFullYear && typeof isBeforeThisWeek === 'function' && isBeforeThisWeek(g.date)) {
       return;
     }
 
