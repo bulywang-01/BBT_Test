@@ -100,7 +100,31 @@
     }
     .signup-table tbody tr.cat-group-start td { border-top: 1.5px solid var(--cat-border, #93c5fd); }
     .signup-table tbody tr.cat-group-end td { border-bottom: 1.5px solid var(--cat-border, #93c5fd); }
+    .signup-table tbody tr.cat-group-row.has-subrow td:first-child { border-bottom-left-radius: 0; }
+    .signup-table tbody tr.cat-group-row.has-subrow td:last-child { border-bottom-right-radius: 0; }
     .signup-table tbody tr.expired { opacity: 0.72; }
+
+    .signup-table tbody tr.game-subrow td {
+      padding: 6px 12px 8px;
+      background-color: var(--cat-bg, #f8fafc);
+      border-top: 1px dashed rgba(148, 163, 184, 0.45);
+      border-bottom: 1.5px solid var(--cat-border, #93c5fd);
+      border-left: 4px solid var(--cat-accent, #3b82f6);
+      border-bottom-left-radius: 10px;
+      border-bottom-right-radius: 10px;
+      text-align: left;
+    }
+    .game-subrow-inner {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .subrow-type-label, .subrow-type-muted {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px !important; font-weight: 800; color: #334155;
+    }
+    .subrow-warnings { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .subrow-warn-chip {
+      display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;
+      background: #fff7ed; border: 1px solid #fdba74; color: #c2410c; font-size: 12px !important; font-weight: 800;
+    }
 
     .code-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
     .cat-plain { color: var(--cat-badge-text, #1e40af); font-size: 12px !important; font-weight: 800; line-height: 1.25; }
@@ -179,7 +203,7 @@
 
 <script src="js/auth.js"></script>
 <script src="js/config.js"></script>
-<script src="js/core.js?v=4"></script>
+<script src="js/core.js?v=5"></script>
 
 <div id="header-container"></div>
 
@@ -434,6 +458,7 @@ function renderDesktopLeagueBlock(tournamentName, leagueGames) {
     const dayList = sortGamesByCategoryThenTime(byDate[date]);
     const maxCount = Math.max(0, ...dayList.map(g => isNaN(Number(g.need_count)) ? 4 : Number(g.need_count)));
     const headerSlots = getJudgeSlotsByCount(maxCount);
+    const totalCols = 4 + headerSlots.length;
 
     return `
       <div class="day-block">
@@ -462,13 +487,14 @@ function renderDesktopLeagueBlock(tournamentName, leagueGames) {
               const rowStyle = `--cat-bg:${pal.bg};--cat-border:${pal.border};--cat-accent:${pal.accent};--cat-badge-bg:${pal.badgeBg};--cat-badge-text:${pal.badgeText}`;
 
               return `
-                <tr class="cat-group-row ${catName !== prevCat ? 'cat-group-start' : ''} ${catName !== nextCat ? 'cat-group-end' : ''} ${isPast ? 'expired' : ''}" style="${rowStyle}">
+                <tr class="cat-group-row has-subrow ${catName !== prevCat ? 'cat-group-start' : ''} ${catName !== nextCat ? 'cat-group-end' : ''} ${isPast ? 'expired' : ''}" style="${rowStyle}">
                   <td><div class="code-cell"><span class="cat-plain">${escapeHtml(catName)}</span><span class="code-text">${escapeHtml(g.game_code || '-')}</span>${getGameStatusBadgeHtml(g)}</div></td>
                   <td><span class="time-chip">🕒 ${escapeHtml(getTime(g) || '-')}</span></td>
                   <td><div class="venue-box"><span class="venue-name">${escapeHtml(g.field || '-')}</span>${renderTournamentTypeBadge(g)}</div></td>
                   <td><div class="match-box"><span class="match-team-away">${escapeHtml(g.away_team || '-')}</span><span class="match-vs">vs</span><span class="match-team-home">${escapeHtml(g.home_team || '-')}</span></div></td>
                   ${renderGameSignupColumns(g, headerSlots, isPast, dayList)}
                 </tr>
+                ${buildDesktopTournamentSubRow(g, totalCols, rowStyle, { allGames: games, session })}
               `;
             }).join('')}
           </tbody>
