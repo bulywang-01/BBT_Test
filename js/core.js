@@ -77,7 +77,7 @@ function getTournamentConfig(){
 
 
 /*********************************************************
- ✅ tournament_type 中文對照
+ ✅ tournament_type 中文對照（自 core_T.js 合併）
 *********************************************************/
 const TOURNAMENT_TYPE_MAP = {
   warmup: '熱身賽',
@@ -117,7 +117,7 @@ const CATEGORY_FALLBACK = [
   'card-extra-1',
   'card-extra-2'
 ];
-
+ 
 // ✅ 動態分配
 function getCategoryClass(category){
 
@@ -391,7 +391,7 @@ function buildDutyList(g, type){
 function renderGameCard(g, opt={}){
 
   const s = Number(g.status || 0);
-
+  
   // ✅ 暫存 → 不顯示
   if (s === 3){
     return '';
@@ -402,7 +402,7 @@ function renderGameCard(g, opt={}){
     || (typeof getSession === 'function'
         ? getSession()
         : JSON.parse(localStorage.getItem('session_user')||'{}'));
-
+ 
   const isViewMode = opt.mode === 'view';
 
   // ✅ 自動判斷頁面（核心封裝）
@@ -420,14 +420,14 @@ function renderGameCard(g, opt={}){
 
   const tournament =
    String(g.tournament || '').trim();
-
+ 
   const allowJudgeSignup =
     JUDGE_SIGNUP_CONFIG.mode === 'ALL'
       ? true
       : JUDGE_SIGNUP_CONFIG.tournaments.includes(
           tournament
         );
-
+  
   const allowRecordSignup =
     RECORD_SIGNUP_CONFIG.mode === 'ALL'
       ? true
@@ -448,20 +448,40 @@ function renderGameCard(g, opt={}){
   const conflict = conflictInfo.conflict;
   const myRole = g.my_position;
   const teamConflict = isMyTeamConflict(g, session);
-
+ 
   function getReason(targetRole, isRecordSlot){
+
     if (conflict){
       if (conflictInfo){
-        return conflictInfo.isSameField ? '⏱️' : '🚗';
+        return conflictInfo.isSameField
+          ? '⏱️'
+          : '🚗';
       }
       return '時間衝突';
     }
+  
     if (!myRole) return '';
+  
     const myIsRecord = myRole.startsWith('REC');
-    if (!myIsRecord && !isRecordSlot && myRole !== targetRole) return '待位';
-    if (myIsRecord && isRecordSlot) return '';
-    if (myIsRecord && !isRecordSlot) return '紀錄';
-    if (!myIsRecord && isRecordSlot) return '裁判';
+  
+    if (!myIsRecord && !isRecordSlot){
+      if (myRole !== targetRole){
+        return '待位';
+      }
+    }
+  
+    if (myIsRecord && isRecordSlot){
+      return '';
+    }
+  
+    if (myIsRecord && !isRecordSlot){
+      return '紀錄';
+    }
+  
+    if (!myIsRecord && isRecordSlot){
+      return '裁判';
+    }
+  
     return '';
   }
 
@@ -474,7 +494,9 @@ function renderGameCard(g, opt={}){
     <div class="game-header">
       <div class="game-header-top">
         <div class="game-tags">
-          <span class="tag-category">${g.category || ''}</span>
+          <span class="tag-category">
+            ${g.category || ''}
+          </span>
           <span class="tag-location">
             📍 ${g.field || ''}${tourTypeLabel ? ` · ${tourTypeLabel}` : ''} ｜ ${g.game_code}
           </span>
@@ -482,12 +504,19 @@ function renderGameCard(g, opt={}){
       </div>
     </div>
   `;
-
+ 
   let statusBanner = '';
-  if (s === 1) statusBanner = '<div class="row-warning">延賽</div>';
-  if (s === 2) statusBanner = '<div class="row-warning">停賽</div>';
-  if (s === 4) statusBanner = '<div class="status-badge completed">已完賽</div>';
-
+  
+  if (s === 1){
+    statusBanner = '<div class="row-warning">延賽</div>';
+  }
+  if (s === 2){
+    statusBanner = '<div class="row-warning">停賽</div>';
+  }
+  if (s === 4){
+    statusBanner = '<div class="status-badge completed">已完賽</div>';
+  }
+ 
   return `
     <div class="game-card 
       ${catClass}
@@ -501,10 +530,12 @@ function renderGameCard(g, opt={}){
 
       ${teamConflict ? `<div class="row-warning">⚠️ 不可報名自己母隊的比賽</div>` : ''}
       ${headerHtml}
-
+      
       <div class="card-match">
         <div class="match-team away">${g.away_team}</div>
-        <div class="match-center"><div class="match-time">${getTime(g)}</div></div>
+        <div class="match-center">
+          <div class="match-time">${getTime(g)}</div>
+        </div>
         <div class="match-team home">${g.home_team}</div>
       </div>
 
@@ -515,7 +546,10 @@ function renderGameCard(g, opt={}){
             <div class="row-warning">
               ⚠️ 本日已有其他勤務
               <div class="sub">
-                ${otherGame.game.game_code} ${getTime(otherGame.game)} ｜${otherGame.game.field} ｜${roleTextMap(otherGame.role)}
+                ${otherGame.game.game_code}
+                ${getTime(otherGame.game)}
+                ｜${otherGame.game.field}
+                ｜${roleTextMap(otherGame.role)}
               </div>
             </div>
           `;
@@ -526,25 +560,31 @@ function renderGameCard(g, opt={}){
             <div class="row-warning">
               ⚠️ 時間衝突（本日已有其他場次）
               <div class="sub">
-                ${ref.game_code} ${getTime(ref)} ｜${ref.field}
-                ${conflictInfo.isSameField ? '（同場地 +10mins）' : '（跨場地 +60mins）'}
+                ${ref.game_code}
+                ${getTime(ref)}
+                ｜${ref.field}
+                ${conflictInfo.isSameField
+                  ? '（同場地 +10mins）'
+                  : '（跨場地 +60mins）'}
               </div>
             </div>
           `;
         }
         return '';
       })()}
-
+      
       ${statusBanner}
 
       <div class="card-duty-section">
         <div class="card-duty-list">${dutyList}</div>
       </div>
-
+      
       ${(() => {
-        const remain = isRecordPage
-          ? recordRoles.filter(([role]) => !safeName(g.records?.[role])).length
-          : judgeRoles.filter(role => !safeName(g.judges?.[role])).length;
+        const remain =
+          isRecordPage
+            ? recordRoles.filter(([role]) => !safeName(g.records?.[role])).length
+            : judgeRoles.filter(role => !safeName(g.judges?.[role])).length;
+      
         return `
           <div class="slot-status">
             ${
@@ -561,6 +601,7 @@ function renderGameCard(g, opt={}){
           </div>
         `;
       })()}
+      
     </div>
   `;
 }
@@ -569,25 +610,37 @@ function renderGameCard(g, opt={}){
  ✅ 不同場提醒
 ========================= */
 function getSameDayOtherFieldGames(g){
+
   const s = getSession ? getSession() : JSON.parse(localStorage.getItem('session_user')||'{}');
   if (!g || !g.date || !s?.user_id) return [];
 
   return __GAME_CACHE.filter(x => {
+
     if (x.game_id === g.game_id) return false;
     if (x.date !== g.date) return false;
 
-    const judgeHit = Object.values(x.judges || {}).some(j => isMySlot(j, s));
-    const recordHit = Object.values(x.records || {}).some(r => isMySlot(r, s));
+    const judgeHit = Object.values(x.judges || {}).some(j =>
+      isMySlot(j, s)
+    );
+
+    const recordHit = Object.values(x.records || {}).some(r =>
+      isMySlot(r, s)
+    );
+
     if (!judgeHit && !recordHit) return false;
 
     const t1 = new Date(x.date + ' ' + getTime(x)).getTime();
     const t2 = new Date(g.date + ' ' + getTime(g)).getTime();
-    const overlap = Math.abs(t1 - t2) < ((g.duration || 120) * 60000);
+
+    const overlap =
+      Math.abs(t1 - t2) < ((g.duration || 120) * 60000);
+
     if (overlap) return false;
 
     return x.field !== g.field;
   });
 }
+
 
 /* =========================
  ✅ 同時間另一場（提示用）
@@ -599,176 +652,365 @@ function toMinutes(t){
 }
 
 function getOtherGameSameDay(g){
+
   const s = getSession ? getSession() : JSON.parse(localStorage.getItem('session_user')||'{}');
   if (!g || !g.date || !s?.user_id) return null;
 
   const t = toMinutes(getTime(g));
 
   for (let x of __GAME_CACHE){
+
     if (x.game_id === g.game_id) continue;
     if (x.date !== g.date) continue;
 
     let role = null;
+
     for (let [r,j] of Object.entries(x.judges || {})){
-      if (isMySlot(j, s)){ role = r; break; }
-    }
-    if (!role){
-      for (let [r,v] of Object.entries(x.records || {})){
-        if (isMySlot(v, s)){ role = r; break; }
+      if (isMySlot(j, s)){
+        role = r;
+        break;
       }
     }
+
+    if (!role){
+      for (let [r,v] of Object.entries(x.records || {})){
+        if (isMySlot(v, s)){
+          role = r;
+          break;
+        }
+      }
+    }
+
     if (!role) continue;
 
     const t2 = toMinutes(getTime(x));
+
     if (Math.abs(t2 - t) > 5) continue;
-    return { game: x, role: role };
+
+    return {
+      game: x,
+      role: role
+    };
   }
+
   return null;
 }
 
+
 /* =========================
- ✅ 班表：裁判 slot（統一版）
+ ✅ 班表：裁判 slot（保留 OL 的 isViewMode 保護）
 ========================= */
-function renderJudgeSlots(g, isPast, session){
+function renderJudgeSlots(g, isPast, session, isViewMode = false){
+
   const roles = ['PU','U1','U2','U3'];
   const s = Number(g.status || 0);
 
   return `
     <div class="mobile-pos-labels">
-      <div>主審</div><div>一壘</div><div>二壘</div><div>三壘</div>
+      <div>主審</div>
+      <div>一壘</div>
+      <div>二壘</div>
+      <div>三壘</div>
     </div>
+
     <div class="mobile-pos-grid">
       ${roles.map(role=>{
+
         const slot = g.judges?.[role];
         const name = safeName(slot);
 
         if (name){
           const isMe = isMySlot(slot, session);
+          
           if ([1,2,4].includes(s)){
-            return `<div class="mobile-pos"><span>${s === 1 ? '延賽' : s === 2 ? '停賽' : '已完賽'}</span></div>`;
+            return `
+              <div class="mobile-pos">
+                <span>${s === 1 ? '延賽' : s === 2 ? '停賽' : '已完賽'}</span>
+              </div>
+            `;
           }
+          
           return `
             <div class="mobile-pos">
-              <span class="${isMe?'mobile-judge-me':''}">${name}</span>
-              ${isMe && !isPast ? `<div class="mobile-cancel" onclick="event.stopPropagation(); handleSlotClick('${g.game_id}','${role}')">取消</div>` : ''}
+              <span class="${isMe?'mobile-judge-me':''}">
+                ${name}
+              </span>
+
+             ${
+               isMe && !isPast && !isViewMode
+               ? `<div class="mobile-cancel"
+                    onclick="event.stopPropagation(); handleSlotClick('${g.game_id}','${role}')">
+                    取消</div>`
+               : ''
+             }
+
             </div>
           `;
         }
-        if (isPast) return `<div class="mobile-pos">—</div>`;
+
+        if (isPast){
+          return `<div class="mobile-pos">—</div>`;
+        }
+
         if (g.my_position && g.my_position !== role){
-          return `<div class="slot waiting"><div class="label">${roleMap(role)}</div><div class="name">待位</div></div>`;
+          return `
+            <div class="slot waiting">
+              <div class="label">${roleMap(role)}</div>
+              <div class="name">待位</div>
+            </div>`;
         }
+           
         if ([1,2,4].includes(s)){
-          return `<div class="mobile-pos"><span>${s === 1 ? '延賽' : s === 2 ? '停賽' : '已完賽'}</span></div>`;
+          return `
+            <div class="mobile-pos">
+              <span>${s === 1 ? '延賽' : s === 2 ? '停賽' : '已完賽'}</span>
+            </div>
+          `;
         }
-        return `<div class="mobile-pos"><div class="mobile-pos-btn" onclick="handleSlotClick('${g.game_id}','${role}')">報名</div></div>`;
+           
+        return `
+          <div class="mobile-pos">
+            <div class="mobile-pos-btn"
+              onclick="handleSlotClick('${g.game_id}','${role}')">
+              報名
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+
+/* =========================
+ ✅ 班表：紀錄 slot（保留 OL 的 s 與 isViewMode 保護 + safeName 容錯）
+========================= */
+function renderRecordSlots(g, isPast, session, isViewMode = false){
+
+  const teamConflict = isMyTeamConflict(g, session);
+  const s = Number(g.status || 0);
+ 
+  const roles = [
+    ['REC_MAIN','紀錄'],
+    ['REC_TRAINEE','見習'],
+    ['REC_VIDEO','影像']
+  ];
+ 
+  const conflictInfo =
+    checkConflictFront(
+      g,
+      __GAME_CACHE,
+      session
+    );
+
+  const conflict =
+    conflictInfo.conflict;
+
+  return `
+    <div class="record-roles">
+      ${roles.map(([role,label]) => {
+
+        const slot = g.records?.[role];
+        const name = safeName(slot);
+
+        if (slot && name){
+          const isMe = isMySlot(slot, session);
+
+          return `
+            <div class="record-role ${isMe?'me':'other'}">
+              ${label}<br>${name}
+              ${
+                isMe && !isPast && !isViewMode && ![1,2,4].includes(s)
+                ? `<div class="cancel-btn"
+                     onclick="event.stopPropagation(); handleSlotClick('${g.game_id}','${role}')">
+                     取消
+                   </div>`
+                : ''
+              }
+            </div>
+          `;
+        }
+
+        if (
+          teamConflict ||
+          (g.my_position && g.my_position !== role) ||
+          conflict
+        ){
+          let msg = '待位';
+          if (teamConflict) msg = '不可報名';
+          else if (g.my_position && g.my_position !== role) msg = roleTextMap(g.my_position);
+          else if (conflict) msg = conflictInfo.isSameField ? '⏱️' : '🚗';
+
+          return `
+            <div class="record-role other waiting">
+              ${label}<br>
+              ${msg}
+            </div>
+          `;
+        }
+      
+        if (!canSignup(g)){
+          return `<div class="record-role other">${label}<br>—</div>`;
+        }
+      
+        if (s === 3) return '';
+        if ([1,2,4].includes(s)){
+          return `
+            <div class="record-role other">
+              ${label}<br>
+              ${s === 1 ? '延賽' : s === 2 ? '停賽' : '已完賽'}
+            </div>
+          `;
+        }
+      
+        return `
+          <div class="record-role action"
+            onclick="handleSlotClick('${g.game_id}','${role}')">
+            ＋${label}
+          </div>
+        `;
+      
       }).join('')}
     </div>
   `;
 }
 
 /* =========================
- ✅ 班表：紀錄 slot（統一版）
+ ✅ 班表：手機 render（裁判）
 ========================= */
-function renderRecordSlots(g, isPast, session){
-  const teamConflict = isMyTeamConflict(g, session);
-  const s = Number(g.status || 0);
-  const roles = [['REC_MAIN','紀錄'],['REC_TRAINEE','見習'],['REC_VIDEO','影像']];
-  const conflictInfo = checkConflictFront(g, __GAME_CACHE, session);
-  const conflict = conflictInfo.conflict;
-
-  return `
-    <div class="record-roles">
-      ${roles.map(([role,label]) => {
-        const slot = g.records?.[role];
-        if (slot){
-          const isMe = isMySlot(slot, session);
-          return `
-            <div class="record-role ${isMe?'me':'other'}">
-              ${label}<br>${safeName(slot)}
-              ${isMe && !isPast && ![1,2,4].includes(s) ? `<div class="cancel-btn" onclick="event.stopPropagation(); handleSlotClick('${g.game_id}','${role}')">取消</div>` : ''}
-            </div>
-          `;
-        }
-        if (teamConflict || (g.my_position && g.my_position !== role) || conflict){
-          let msg = '待位';
-          if (teamConflict) msg = '不可報名';
-          else if (g.my_position && g.my_position !== role) msg = roleTextMap(g.my_position);
-          else if (conflict) msg = conflictInfo.isSameField ? '⏱️' : '🚗';
-          return `<div class="record-role other waiting">${label}<br>${msg}</div>`;
-        }
-        if (!canSignup(g)) return `<div class="record-role other">${label}<br>—</div>`;
-        if (s === 3) return '';
-        if ([1,2,4].includes(s)){
-          return `<div class="record-role other">${label}<br>${s === 1 ? '延賽' : s === 2 ? '停賽' : '已完賽'}</div>`;
-        }
-        return `<div class="record-role action" onclick="handleSlotClick('${g.game_id}','${role}')">＋${label}</div>`;
-      }).join('')}
-    </div>
-  `;
-}
-
 function renderMobileJudge(list, session){
+
   const root = document.getElementById('mobileView');
   if (!root) return;
-  root.innerHTML = list.map(g => renderGameCard(g, { type:'judge', session })).join('');
+  root.innerHTML = '';
+
+  list.forEach(g => {
+    root.innerHTML += renderGameCard(g, {
+      type:'judge',
+      session
+    });
+  });
 }
 
+
+/* =========================
+ ✅ 班表：手機 render（紀錄）
+========================= */
 function renderMobileRecord(list, session){
+
   const root = document.getElementById('mobileView');
   if (!root) return;
-  root.innerHTML = list.map(g => renderGameCard(g, { type:'record', session })).join('');
+  root.innerHTML = '';
+
+  list.forEach(g => {
+    root.innerHTML += renderGameCard(g, {
+      type:'record',
+      session
+    });
+  });
 }
 
 function highlight(name, session){
+
   if (!name) return '';
+
   if (session && name === session.name){
-    return `<span style="background:#dbeafe;color:#1d4ed8;padding:3px 6px;border-radius:6px;">${name}</span>`;
+    return `
+      <span style="
+        background:#dbeafe;
+        color:#1d4ed8;
+        padding:3px 6px;
+        border-radius:6px;">
+        ${name}
+      </span>
+    `;
   }
+
   return `<span style="white-space:nowrap;">${name}</span>`;
 }
 
+/*********************************************************
+ * ✅ 報名系統完整版本 - slot 點擊判斷（核心）
+*********************************************************/
 function handleSlotClick(gid, role){
+ 
   const gidNum = Number(gid);
   const g = __GAME_CACHE.find(x => Number(x.game_id) === gidNum);
+
   if (!g) return;
 
   const s = getSession ? getSession() : JSON.parse(localStorage.getItem('session_user')||'{}');
   if (!s || !s.user_id) return;
 
   const isRecord = role.startsWith('REC');
-  const slot = isRecord ? g.records?.[role] : g.judges?.[role];
+
+  const slot = isRecord
+    ? g.records?.[role]
+    : g.judges?.[role];
+
   const isMe = isMySlot(slot, s);
 
   if (isMe){
-    if (isRecord) cancelRecord(g, role);
-    else cancelJudge(g, role);
+    if (isRecord){
+      cancelRecord(g, role);
+    } else {
+      cancelJudge(g, role);
+    }
     return;
   }
 
   const err = validateSignup(g, role);
-  if (err){ showToast(err,'error'); return; }
+ 
+  if (err){
+    showToast(err,'error');
+    return;
+  }
 
-  if (isRecord) signupRecord(g, role);
-  else signupJudge(g, role);
+  if (isRecord){
+    signupRecord(g, role);
+  } else {
+    signupJudge(g, role);
+  }
 }
 
 function signupJudge(g, role){
+
   const s = JSON.parse(localStorage.getItem('session_user') || '{}');
   const el = document.getElementById(`game-${g.game_id}`);
   if (el) el.classList.add('loading');
   showToast('📨 報名送出中...');
 
-  callApi({ action:'judgeSignupByGames', user_id:s.user_id, games_with_position:`${g.game_id}:${role}` }, res => {
+  callApi({
+    action:'judgeSignupByGames',
+    user_id:s.user_id,
+    games_with_position:`${g.game_id}:${role}`
+  }, res => {
     if (el) el.classList.remove('loading');
-    if (!res || res.result === 'timeout'){ showToast('⏳ 系統忙碌中，正在確認報名結果...', 'error'); setTimeout(() => loadGames(), 3000); return; }
-    if (res.result === 'busy'){ showToast('⏳ 目前有其他人正在報名此位置', 'error'); setTimeout(() => loadGames(), 1000); return; }
-    if (res.result === 'occupied'){ showToast(res.message, 'error'); setTimeout(() => loadGames(), 3000); return; }
-    if (res.result !== 'ok'){ showToast(res.message || '報名失敗', 'error'); return; }
+
+    if (!res || res.result === 'timeout'){
+      showToast('⏳ 系統忙碌中，正在確認報名結果...', 'error');
+      setTimeout(() => loadGames(), 3000);
+      return;
+    }
+    if (res.result === 'busy'){
+      showToast('⏳ 目前有其他人正在報名此位置', 'error');
+      setTimeout(() => loadGames(), 1000);
+      return;
+    }
+    if (res.result === 'occupied'){
+      showToast(res.message, 'error');
+      setTimeout(() => loadGames(), 3000);
+      return;
+    }
+    if (res.result !== 'ok'){
+      showToast(res.message || '報名失敗', 'error');
+      return;
+    }
 
     g.judges ||= {};
     g.judges[role] = { user_id:s.user_id, name:s.name };
     g.my_position = role;
+
     updateAffectedCards(g);
     showToast(`✅ 已成功報名 ${roleMap(role)}`, 'success');
     setTimeout(() => loadGames(), 2500);
@@ -776,21 +1018,44 @@ function signupJudge(g, role){
 }
 
 function signupRecord(g, role){
+
   const s = JSON.parse(localStorage.getItem('session_user') || '{}');
   const el = document.getElementById(`game-${g.game_id}`);
   if (el) el.classList.add('loading');
   showToast('📨 報名送出中...');
 
-  callApi({ action:'recordSignup', game_id:g.game_id, user_id:s.user_id, record_role:role }, res => {
+  callApi({
+    action:'recordSignup',
+    game_id:g.game_id,
+    user_id:s.user_id,
+    record_role:role
+  }, res => {
     if (el) el.classList.remove('loading');
-    if (!res || res.result === 'timeout'){ showToast('⏳ 系統忙碌中，正在確認報名結果...', 'error'); setTimeout(() => loadGames(), 3000); return; }
-    if (res.result === 'busy'){ showToast('⏳ 目前有其他人正在報名此位置', 'error'); setTimeout(() => loadGames(), 1000); return; }
-    if (res.result === 'occupied'){ showToast(res.message, 'error'); setTimeout(() => loadGames(), 3000); return; }
-    if (res.result !== 'ok'){ showToast(res.message || '報名失敗', 'error'); return; }
+
+    if (!res || res.result === 'timeout'){
+      showToast('⏳ 系統忙碌中，正在確認報名結果...', 'error');
+      setTimeout(() => loadGames(), 3000);
+      return;
+    }
+    if (res.result === 'busy'){
+      showToast('⏳ 目前有其他人正在報名此位置', 'error');
+      setTimeout(() => loadGames(), 1000);
+      return;
+    }
+    if (res.result === 'occupied'){
+      showToast(res.message, 'error');
+      setTimeout(() => loadGames(), 3000);
+      return;
+    }
+    if (res.result !== 'ok'){
+      showToast(res.message || '報名失敗', 'error');
+      return;
+    }
 
     g.records ||= {};
     g.records[role] = { user_id:s.user_id, name:s.name };
     g.my_position = role;
+
     updateAffectedCards(g);
     showToast(`✅ 已成功報名 ${roleTextMap(role)}`, 'success');
     setTimeout(() => loadGames(), 2500);
@@ -798,13 +1063,20 @@ function signupRecord(g, role){
 }
 
 function cancelJudge(g, role){
+
   const s = JSON.parse(localStorage.getItem('session_user') || '{}');
   const el = document.getElementById(`game-${g.game_id}`);
   if (el) el.classList.add('loading');
   showToast('取消中...');
 
-  callApi({ action: 'cancelJudgeSignup', user_id: s.user_id, game_id: g.game_id, role: role }, function(res){
+  callApi({
+    action: 'cancelJudgeSignup', 
+    user_id: s.user_id,
+    game_id: g.game_id,
+    role: role
+  }, function(res){
     if (el) el.classList.remove('loading');
+
     if (res && res.result === 'ok'){
       if (g.judges) g.judges[role] = null;
       g.my_position = '';
@@ -818,13 +1090,20 @@ function cancelJudge(g, role){
 }
 
 function cancelRecord(g, role){
+
   const s = JSON.parse(localStorage.getItem('session_user') || '{}');
   const el = document.getElementById(`game-${g.game_id}`);
   if (el) el.classList.add('loading');
   showToast('取消中...');
 
-  callApi({ action:'cancelRecordSignup', game_id: g.game_id, user_id: s.user_id, record_role: role }, res => {
+  callApi({
+    action:'cancelRecordSignup',
+    game_id: g.game_id,
+    user_id: s.user_id,
+    record_role: role
+  }, res => {
     if (el) el.classList.remove('loading');
+
     if (res && res.result === 'ok'){
       if (g.records) g.records[role] = null;
       g.my_position = '';
@@ -845,62 +1124,140 @@ function reloadGames(){
 function renderFromCache(){
   const session = getSession();
   const list = document.getElementById('my-schedule-list');
-  if (list) list.innerHTML = __GAME_CACHE.filter(g=>g.my_position).map(g=>renderGameCard(g,{session})).join('');
+  if (list){
+    list.innerHTML = __GAME_CACHE
+      .filter(g=>g.my_position)
+      .map(g=>renderGameCard(g,{session}))
+      .join('');
+  }
   const weekly = document.getElementById('weeklyContent');
-  if (weekly) weekly.innerHTML = __GAME_CACHE.map(g=>renderGameCard(g,{session})).join('');
+  if (weekly){
+    weekly.innerHTML = __GAME_CACHE
+      .map(g=>renderGameCard(g,{session}))
+      .join('');
+  }
 }
 
 let __GAME_CACHE = [];
-function setGameCache(list){ __GAME_CACHE = list; }
+
+function setGameCache(list){
+  __GAME_CACHE = list;
+}
 
 function isTimeConflict(targetGame){
+
   const tStart = new Date(targetGame.date + ' ' + getTime(targetGame)).getTime();
   const tEnd   = tStart + (targetGame.duration || 120)*60000;
+
   return __GAME_CACHE.some(g=>{
-    if (!g.my_position || g.game_id === targetGame.game_id) return false;
+    if (!g.my_position) return false;
+    if (g.game_id === targetGame.game_id) return false;
+
     const gStart = new Date(g.date + ' ' + getTime(g)).getTime();
     const gEnd   = gStart + (g.duration || 120)*60000;
+
     return (tStart < gEnd && tEnd > gStart);
   });
 }
 
 function isMyTeamConflict(game, session){
+
   if (!game || !session) return false;
-  const userTeam = (game.user_team || session.team || '').trim();
+
+  const userTeam =
+    (game.user_team || session.team || '').trim();
+
   if (!userTeam) return false;
-  return userTeam === (game.home_team || '').trim() || userTeam === (game.away_team || '').trim();
+
+  const home = (game.home_team || '').trim();
+  const away = (game.away_team || '').trim();
+
+  return (userTeam === home || userTeam === away);
 }
 
+/*********************************************************
+ * ✅ 聯盟級報名規則引擎（保留 OL 區間重疊檢查）
+ *********************************************************/
 function validateSignup(targetGame, role){
-  if (isMyTeamConflict(targetGame, getSession())) return '❌ 不可報名自己母隊的比賽';
+ 
+  if (isMyTeamConflict(targetGame, getSession())){
+    return '❌ 不可報名自己母隊的比賽';
+  }
+ 
   const isRecord = role.startsWith('REC');
 
   if (targetGame.my_position){
-    if (targetGame.my_position === role) return '';
-    if (!targetGame.my_position.startsWith('REC')) return '❌ 同一場裁判只能一個角色，且不能兼紀錄';
-    if (!isRecord) return '❌ 已報名紀錄，不可再擔任裁判';
+    if (targetGame.my_position === role){
+      return '';
+    }
+    if (!targetGame.my_position.startsWith('REC')){
+      return '❌ 同一場裁判只能一個角色，且不能兼紀錄';
+    }
+    if (!isRecord){
+      return '❌ 已報名紀錄，不可再擔任裁判';
+    }
   }
 
-  const occupied = (targetGame.judges && targetGame.judges[role]) || (targetGame.records && targetGame.records[role]);
-  if (occupied && targetGame.my_position !== role) return '❌ 該位置已有人';
+  const occupied =
+    (targetGame.judges && targetGame.judges[role]) ||
+    (targetGame.records && targetGame.records[role]);
+
+  if (occupied && targetGame.my_position !== role){
+    return '❌ 該位置已有人';
+  }
+
+  const tStart = new Date(targetGame.date + ' ' + getTime(targetGame)).getTime();
+  const tEnd   = tStart + (targetGame.duration || 120) * 60000;
 
   for (let g of __GAME_CACHE){
-    if (!g.my_position || g.game_id === targetGame.game_id || g.date !== targetGame.date) continue;
-    if (Math.abs(toMinutes(getTime(targetGame)) - toMinutes(getTime(g))) < 5) return '❌ 同時間已有其他場次';
+    if (!g.my_position) continue;
+    if (g.game_id === targetGame.game_id) continue;
+    if (g.date !== targetGame.date) continue;
+
+    const gStart = new Date(g.date + ' ' + getTime(g)).getTime();
+    const gEnd   = gStart + (g.duration || 120) * 60000;
+    if (tStart < gEnd && tEnd > gStart){
+      return '❌ 同時間已有其他場次';
+    }
   }
+
   return '';
 }
 
 let __toastTimer = null;
+
 function showToast(msg,type='normal'){
   let el = document.getElementById('_toast');
-  if(!el){ el = document.createElement('div'); el.id = '_toast'; document.body.appendChild(el); }
+  if(!el){
+    el = document.createElement('div');
+    el.id = '_toast';
+    document.body.appendChild(el);
+  }
   if(__toastTimer) clearTimeout(__toastTimer);
+
   let bg = '#374151';
   if(type==='error') bg='#dc2626';
   if(type==='success') bg='#16a34a';
+
   el.innerHTML = msg;
-  el.style.cssText = `position:fixed;top:20px;left:50%;transform:translateX(-50%);background:${bg};color:#fff;padding:14px 22px;border-radius:10px;font-size:15px;font-weight:700;z-index:99999;opacity:1;transition:.25s;max-width:90%;box-shadow:0 4px 20px rgba(0,0,0,.25);`;
+  el.style.cssText = `
+    position:fixed;
+    top:20px;
+    left:50%;
+    transform:translateX(-50%);
+    background:${bg};
+    color:#fff;
+    padding:14px 22px;
+    border-radius:10px;
+    font-size:15px;
+    font-weight:700;
+    z-index:99999;
+    opacity:1;
+    transition:.25s;
+    max-width:90%;
+    box-shadow:0 4px 20px rgba(0,0,0,.25);
+  `;
+
   __toastTimer = setTimeout(()=>{ el.style.opacity = 0; }, type==='error' ? 8000 : 3000);
 }
 
@@ -912,19 +1269,27 @@ function getTime(g){
 }
 
 function isPastGame(dateStr){
-  const today = new Date(); today.setHours(0,0,0,0);
-  const d = new Date((dateStr||'').replace(/\//g,'-')); d.setHours(0,0,0,0);
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  const d = new Date((dateStr||'').replace(/\//g,'-'));
+  d.setHours(0,0,0,0);
   return d < today;
 }
 
 function formatDateTW(dateStr){
   if (!dateStr) return '';
   const d = new Date(dateStr.replace(/\//g,'-'));
+  const m = d.getMonth() + 1;
+  const day = d.getDate();
   const w = ['日','一','二','三','四','五','六'][d.getDay()];
-  return `${d.getMonth() + 1}/${d.getDate()}(${w})`;
+  return `${m}/${day}(${w})`;
 }
 
-function canSignup(g){ return Boolean(g) && !isPastGame(g.date); }
+function canSignup(g){
+  if (!g) return false;
+  if (isPastGame(g.date)) return false;
+  return true;
+}
 
 function getJudgeRoles(g){
   const count = Number(g.umpire_count) || Number(g.need_count) || 0;
@@ -935,13 +1300,19 @@ function getJudgeRoles(g){
   return ['PU','U1','U2','U3'];
 }
 
-function roleMap(r){ return { PU:'主審', U1:'一壘', U2:'二壘', U3:'三壘' }[r] || r; }
+function roleMap(r){
+  return { PU:'主審', U1:'一壘', U2:'二壘', U3:'三壘' }[r] || r;
+}
 
 function reloadCurrentView(){
   const now = new Date();
   if (window.currentMonth !== null){
-    if (typeof loadJudgeGamesByMonth === 'function') loadJudgeGamesByMonth(window.currentYear || now.getFullYear(), window.currentMonth);
-    if (typeof loadRecordGamesByMonth === 'function') loadRecordGamesByMonth(window.currentYear || now.getFullYear(), window.currentMonth);
+    if (typeof loadJudgeGamesByMonth === 'function'){
+      loadJudgeGamesByMonth(window.currentYear || now.getFullYear(), window.currentMonth);
+    }
+    if (typeof loadRecordGamesByMonth === 'function'){
+      loadRecordGamesByMonth(window.currentYear || now.getFullYear(), window.currentMonth);
+    }
   } else if (typeof loadGames === 'function'){
     loadGames();
   }
@@ -950,9 +1321,11 @@ function reloadCurrentView(){
 function updateAffectedCards(targetGame){
   if (!targetGame) return;
   const t1 = toMinutes(getTime(targetGame));
+
   __GAME_CACHE.forEach(g => {
     if (g.date !== targetGame.date) return;
-    if (Math.abs(t1 - toMinutes(getTime(g))) > 5) return;
+    const t2 = toMinutes(getTime(g));
+    if (Math.abs(t1 - t2) > 5) return;
     updateGameCard(g);
   });
 }
@@ -983,20 +1356,25 @@ function isMySlot(slot, session){
 }
 
 function roleTextMap(role){
-  return {
+  const map = {
     PU:'主審', U1:'一壘審', U2:'二壘審', U3:'三壘審',
     REC_MAIN:'紀錄員', REC_TRAINEE:'見習紀錄員', REC_VIDEO:'影像紀錄員'
-  }[role] || role;
+  };
+  return map[role] || role;
 }
 
 function isSameTimeOtherFieldLocked(g){
   const s = getSession ? getSession() : JSON.parse(localStorage.getItem('session_user')||'{}');
   if (!g || !s?.user_id) return false;
+
   return __GAME_CACHE.some(x => {
     if (x.game_id === g.game_id || x.date !== g.date) return false;
     if (Math.abs(toMinutes(getTime(g)) - toMinutes(getTime(x))) > 5) return false;
     if ((x.field||'') === (g.field||'')) return false;
-    return Object.values(x.judges || {}).some(j => isMySlot(j, s)) || Object.values(x.records || {}).some(r => isMySlot(r, s));
+
+    const judgeHit = Object.values(x.judges || {}).some(j => isMySlot(j, s));
+    const recordHit = Object.values(x.records || {}).some(r => isMySlot(r, s));
+    return judgeHit || recordHit;
   });
 }
 
@@ -1006,6 +1384,7 @@ function isBeforeThisWeek(dateStr){
   const monday = new Date(now);
   monday.setDate(now.getDate() - (day === 0 ? 6 : day - 1));
   monday.setHours(0,0,0,0);
+
   const d = new Date(String(dateStr || '').replace(/\//g,'-'));
   d.setHours(0,0,0,0);
   return d < monday;
@@ -1014,8 +1393,10 @@ function isBeforeThisWeek(dateStr){
 function checkConflictFront(game, allGames, session){
   if (!game || !allGames || !session) return { conflict:false };
   const t1 = toMinutes(getTime(game));
+
   for (const g of allGames){
     if (g.game_id === game.game_id || g.date !== game.date) continue;
+
     let hasMyDuty = false;
     Object.values(g.judges || {}).forEach(j => { if (isMySlot(j, session)) hasMyDuty = true; });
     Object.values(g.records || {}).forEach(r => { if (isMySlot(r, session)) hasMyDuty = true; });
@@ -1036,8 +1417,11 @@ function buildTournamentSelector(){
   const pageTitle = document.body.classList.contains('page-record') ? '📝 紀錄員班表' : '⚾ 裁判班表';
   const cfg = getTournamentConfig();
 
-  let tournaments = [...new Set(allGames.map(g => String(g.tournament || '').trim()).filter(Boolean))].sort();
-  if (cfg.mode === 'LIMIT' && cfg.tournaments?.length){
+  let tournaments = [
+    ...new Set(allGames.map(g => String(g.tournament || '').trim()).filter(Boolean))
+  ].sort();
+
+  if (cfg.mode === 'LIMIT' && cfg.tournaments && cfg.tournaments.length){
     tournaments = tournaments.filter(t => cfg.tournaments.includes(t));
   }
 
@@ -1061,7 +1445,8 @@ function buildTournamentSelector(){
   area.innerHTML = `
     <div class="toolbar-card">
       <div class="toolbar-title">${pageTitle}</div>
-      <select id="tournamentFilter" class="toolbar-select" onchange="currentTournament=this.value;localStorage.setItem('currentTournament',currentTournament);render();">
+      <select id="tournamentFilter" class="toolbar-select"
+        onchange="currentTournament=this.value;localStorage.setItem('currentTournament',currentTournament);render();">
         <option value="">請選擇賽事</option>
         ${tournaments.map(t => `<option value="${t}" ${t === currentTournament ? 'selected' : ''}>${t}</option>`).join('')}
       </select>
@@ -1069,27 +1454,20 @@ function buildTournamentSelector(){
   `;
 }
 
-window.currentMonth = new Date().getMonth() + 1;
-window.isFullYear = false;
+/*********************************************************
+ ✅ 共用月份列（保留 OL 預設全年，避免 11 月被完賽過濾誤判）
+*********************************************************/
+window.currentMonth = null;
+window.isFullYear = true;
 
-function initMonthTabsCommon(options = {}){
+function initMonthTabsCommon(options = {}) {
   const { containerId = 'month-tabs', games = [] } = options;
   const container = document.getElementById(containerId);
   if (!container) return;
   container.innerHTML = '';
 
-  const months = [...new Set(
-    games
-      .filter(g => g.date)
-      .map(g => new Date(String(g.date).replace(/\//g,'-')).getMonth() + 1)
-  )].sort((a,b) => a - b);
-
-  if (months.length && !months.includes(window.currentMonth)){
-    window.currentMonth = months[0];
-  }
-
   const allBtn = document.createElement('div');
-  allBtn.className = 'month-tab' + (window.isFullYear ? ' active' : '');
+  allBtn.className = 'month-tab active';
   allBtn.textContent = '📊 全年';
   allBtn.onclick = () => {
     window.currentMonth = null;
@@ -1099,9 +1477,17 @@ function initMonthTabsCommon(options = {}){
   };
   container.appendChild(allBtn);
 
+  const months = [
+    ...new Set(
+      games
+        .filter(g => g.date)
+        .map(g => new Date(String(g.date).replace(/\//g,'-')).getMonth() + 1)
+    )
+  ].sort((a,b) => a - b);
+
   months.forEach(month => {
     const btn = document.createElement('div');
-    btn.className = 'month-tab' + (!window.isFullYear && window.currentMonth === month ? ' active' : '');
+    btn.className = 'month-tab';
     btn.textContent = `${month}月`;
     btn.onclick = () => {
       window.currentMonth = month;
@@ -1113,7 +1499,10 @@ function initMonthTabsCommon(options = {}){
   });
 }
 
-function loadGamesCommon(options = {}){
+/*********************************************************
+ ✅ 共用載入賽事
+*********************************************************/
+function loadGamesCommon(options = {}) {
   const { action } = options;
   const s = JSON.parse(localStorage.getItem('session_user') || '{}');
   showToast('載入賽事資料中...');
