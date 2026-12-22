@@ -440,6 +440,10 @@ function loadHeader() {
 }
 
 function formatTournamentTypeZh(raw) {
+  if (typeof formatTournamentTypeLabel === 'function') {
+    const lbl = String(formatTournamentTypeLabel(raw) || '').trim();
+    if (lbl) return lbl;
+  }
   const s = String(raw || '').trim();
   if (!s) return '';
   const map = {
@@ -639,6 +643,17 @@ function getUserAssignedRoleInGame(g) {
   if (g.records) for (const [role, val] of Object.entries(g.records)) if (isSelfSlotValue(val)) return role;
   return '';
 }
+function getTeamConflictMessage(g) {
+  const cur = (session && session.user_id) ? session : s;
+  if (typeof isMyTeamConflict === 'function') {
+    try { if (isMyTeamConflict(g, cur)) return '不可報名自己母隊的比賽'; } catch (e) {}
+  }
+  const myTeam = String(cur?.team || cur?.team_name || '').trim();
+  if (myTeam && (myTeam === String(g.away_team || '').trim() || myTeam === String(g.home_team || '').trim())) {
+    return '不可報名自己母隊的比賽';
+  }
+  return '';
+}
 function getMatchingTimeConflictsForGame(g, dayList) {
   const myCat = String(g.category || '').trim(), myTimeStr = getTime(g), myMins = timeToMinutes(myTimeStr), conflicts = [];
   dayList.forEach(other => {
@@ -666,10 +681,14 @@ function renderSingleRecordButton(g, role, label, isPast) {
   return `<div class="slot-wrap"><button type="button" class="slot-btn signup-btn ${isTempSelected ? 'selected' : ''}" data-game="${g.game_id}" onclick="rememberSelection('${g.game_id}','${role}',this); if(typeof handleSlotClick==='function') handleSlotClick('${g.game_id}','${role}');">${label}</button></div>`;
 }
 function renderGameSignupColumns(g, roles, isPast, dayList) {
+  const teamConflict = getTeamConflictMessage(g);
+  if (teamConflict) {
+    return `<td colspan="${Math.max(1, roles.length)}"><div class="merged-conflict-box"><span class="merged-conflict-title">⚠️ ${escapeHtml(teamConflict)}</span></div></td>`;
+  }
   const myRoleInGame = getUserAssignedRoleInGame(g);
   const timeConflicts = !myRoleInGame && !isPast ? getMatchingTimeConflictsForGame(g, dayList) : [];
   if (timeConflicts.length > 0) {
-    return `<td colspan="${Math.max(1, roles.length)}"><div class="merged-conflict-box"><span class="merged-conflict-title">本日已有其他勤務</span><span class="merged-conflict-sub">${escapeHtml(timeConflicts[0])}</span></div></td>`;
+    return `<td colspan="${Math.max(1, roles.length)}"><div class="merged-conflict-box"><span class="merged-conflict-title">⚠️ 本日已有其他勤務</span><span class="merged-conflict-sub">${escapeHtml(timeConflicts[0])}</span></div></td>`;
   }
   return roles.map(([role, label]) => `<td>${renderSingleRecordButton(g, role, label, isPast)}</td>`).join('');
 }
