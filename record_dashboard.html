@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>紀錄員報名</title>
-<link rel="icon" href="data:,">
 
 <link rel="stylesheet" href="css/signup_dashboard.css">
 <style>
@@ -23,160 +22,160 @@
     #content.record-mobile-cards { display: none !important; }
 
     .league-banner {
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+      background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 100%);
       color: #ffffff;
       border-radius: 14px;
-      padding: 14px 20px;
+      padding: 14px 18px;
       margin-bottom: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-weight: 900;
       font-size: 17px !important;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
     }
-    .league-banner-left {
-      display: inline-flex; align-items: center; gap: 8px;
-      font-weight: 900; font-size: 17px !important; letter-spacing: 0.02em;
-    }
-    .league-banner-count {
-      font-size: 13px !important; font-weight: 800;
-      background: rgba(255, 255, 255, 0.16); padding: 4px 12px;
-      border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.24);
-    }
+    .league-banner-left { display: inline-flex; align-items: center; gap: 8px; }
+    .league-banner-count { font-size: 14px !important; font-weight: 700; opacity: 0.9; }
 
     .league-card {
-      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px;
-      padding: 18px; margin-bottom: 20px; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
     }
 
     .day-block {
-      border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 12px 14px;
-      margin-bottom: 14px; background: #ffffff; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      border: 2px solid #bfdbfe;
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.06);
     }
     .day-block:last-child { margin-bottom: 0; }
 
     .day-bar {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 4px 6px 10px; border-bottom: 1.5px solid #e2e8f0; margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 8px 10px;
+      border-bottom: 1.5px solid #bfdbfe;
+      margin-bottom: 6px;
     }
-    .day-bar-title {
-      font-size: 14.5px !important; font-weight: 900; color: #0f172a;
-      display: inline-flex; align-items: center; gap: 6px;
-    }
+    .day-bar-title { font-size: 14px !important; font-weight: 900; color: #1e3a8a; }
     .day-bar-pill {
       font-size: 12px !important; font-weight: 800; color: #1d4ed8;
-      background: #eff6ff; border: 1px solid #bfdbfe; padding: 2px 10px;
-      border-radius: 999px; line-height: 1.4;
+      background: #dbeafe; padding: 2px 10px; border-radius: 999px;
     }
 
     .signup-table {
-      width: 100%; table-layout: fixed; border-collapse: separate;
-      border-spacing: 0 4px; font-size: 14px !important;
-      font-family: 'Noto Sans TC', sans-serif !important; color: #0f172a;
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 14px !important;
+      color: #0f172a;
     }
-    .signup-table col.col-code { width: 12%; }
-    .signup-table col.col-time { width: 11%; }
-    .signup-table col.col-venue { width: 21%; }
-    .signup-table col.col-match { width: 26%; }
+    .signup-table col.col-code { width: 11%; }
+    .signup-table col.col-time { width: 10%; }
+    .signup-table col.col-field { width: 17%; }
+    .signup-table col.col-match { width: 29%; }
     .signup-table col.col-slot { width: auto; }
 
     .signup-table thead th {
-      background: #f8fafc; color: #334155; font-weight: 800; font-size: 13.5px !important;
-      padding: 10px 6px; border-bottom: 2px solid #cbd5e1; text-align: center;
-      white-space: nowrap; letter-spacing: 0.02em;
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 700;
+      padding: 9px 6px;
+      border-bottom: 2px solid #e2e8f0;
+      text-align: center;
+      white-space: nowrap;
     }
     .signup-table tbody td {
-      padding: 11px 8px; border-top: 1px solid transparent; border-bottom: 1px solid transparent;
-      text-align: center; vertical-align: middle !important; line-height: 1.5;
-      font-size: 14px !important; background-color: var(--cat-bg, #ffffff); transition: filter 0.15s ease;
+      padding: 11px 6px;
+      text-align: center;
+      vertical-align: middle !important;
+      line-height: 1.5;
+      background-color: var(--cat-bg, #ffffff);
+      word-break: break-word;
     }
-    .signup-table tbody tr.cat-group-row:hover td { filter: brightness(0.985); }
-    .signup-table tbody tr.cat-group-row td:first-child {
-      border-left: 4px solid var(--cat-accent, #3b82f6); border-top-left-radius: 10px; border-bottom-left-radius: 10px;
-    }
-    .signup-table tbody tr.cat-group-row td:last-child {
-      border-top-right-radius: 10px; border-bottom-right-radius: 10px;
-    }
+
+    .signup-table tbody tr.cat-group-row td:first-child { border-left: 4px solid var(--cat-accent, #3b82f6); }
     .signup-table tbody tr.cat-group-start td { border-top: 1.5px solid var(--cat-border, #93c5fd); }
     .signup-table tbody tr.cat-group-end td { border-bottom: 1.5px solid var(--cat-border, #93c5fd); }
-    .signup-table tbody tr.cat-group-row.has-subrow td:first-child { border-bottom-left-radius: 0; }
-    .signup-table tbody tr.cat-group-row.has-subrow td:last-child { border-bottom-right-radius: 0; }
     .signup-table tbody tr.expired { opacity: 0.72; }
 
-    .signup-table tbody tr.game-subrow td {
-      padding: 6px 12px 8px;
-      background-color: var(--cat-bg, #f8fafc);
-      border-top: 1px dashed rgba(148, 163, 184, 0.45);
-      border-bottom: 1.5px solid var(--cat-border, #93c5fd);
-      border-left: 4px solid var(--cat-accent, #3b82f6);
-      border-bottom-left-radius: 10px;
-      border-bottom-right-radius: 10px;
-      text-align: left;
-    }
-    .game-subrow-inner {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-    }
-    .subrow-type-label, .subrow-type-muted {
-      display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px !important; font-weight: 800; color: #334155;
-    }
-    .subrow-warnings { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .subrow-warn-chip {
-      display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;
-      background: #fff7ed; border: 1px solid #fdba74; color: #c2410c; font-size: 12px !important; font-weight: 800;
-    }
-
-    .code-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
-    .cat-plain { color: var(--cat-badge-text, #1e40af); font-size: 12px !important; font-weight: 800; line-height: 1.25; }
-    .code-text { color: #1e3a8a; font-weight: 900; font-size: 14px !important; display: inline-block; line-height: 1.3; }
+    .code-cell { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .cat-plain { color: var(--cat-badge-text, #1e40af); font-size: 12.5px !important; font-weight: 800; }
+    .code-text { color: #2563eb; font-weight: 900; }
 
     .time-chip {
-      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-      padding: 4px 9px; border-radius: 8px; background: #ffffff; border: 1px solid #cbd5e1;
-      color: #0f172a; font-size: 13.5px !important; font-weight: 800; letter-spacing: 0.02em;
-      white-space: nowrap; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 8px;
+      background: #eff6ff; border: 1px solid #bfdbfe;
+      color: #1d4ed8; font-weight: 900; white-space: nowrap;
     }
 
-    .venue-box { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; text-align: center; }
-    .venue-name { font-size: 14px !important; font-weight: 800; color: #0f172a; line-height: 1.35; overflow-wrap: anywhere; word-break: break-word; }
-    .tourney-type-pill {
-      display: inline-flex; align-items: center; justify-content: center; padding: 2px 9px;
-      border-radius: 999px; font-size: 11.5px !important; font-weight: 800; line-height: 1.35;
-      background: rgba(255, 255, 255, 0.88); color: #334155; border: 1px solid rgba(100, 116, 139, 0.35); white-space: nowrap;
+    .field-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-align: center;
     }
-    .tourney-type-pill.is-special { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+    .field-name { font-weight: 700; color: #0f172a; line-height: 1.35; }
+    .tournament-type-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 2px 8px; border-radius: 999px;
+      font-size: 11.5px !important; font-weight: 800;
+      background: #e2e8f0; color: #1e293b; white-space: nowrap;
+    }
 
-    .match-box { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: 8px; font-size: 14px !important; line-height: 1.45; color: #0f172a; font-weight: 700; }
-    .match-team-away, .match-team-home { text-align: center; overflow-wrap: anywhere; word-break: break-word; }
-    .match-vs { color: #64748b; font-size: 12px !important; font-weight: 900; padding: 1px 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.75); border: 1px solid rgba(148, 163, 184, 0.35); white-space: nowrap; user-select: none; }
+    .matchup-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      text-align: center;
+    }
+    .matchup-team {
+      font-weight: 700; color: #0f172a; line-height: 1.35;
+      text-align: center; word-break: break-word; overflow-wrap: anywhere;
+    }
+    .matchup-vs { font-size: 12px !important; font-weight: 900; color: #475569; white-space: nowrap; }
 
     .slot-wrap { min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
-    .slot-name { font-size: 14px !important; color: #0f172a; font-weight: 700; }
-    .slot-name.is-me { color: #1d4ed8; font-weight: 900; background: #dbeafe; padding: 2px 8px; border-radius: 6px; }
+    .slot-name { font-weight: 700; color: #0f172a; }
+    .slot-name.is-me { color: #1d4ed8; font-weight: 900; }
+
     .merged-conflict-box {
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-      width: 100%; min-height: 52px; padding: 7px 14px; border-radius: 8px; background: #fff7ed;
-      border: 1px solid #fdba74; box-sizing: border-box;
+      width: 100%; min-height: 52px; padding: 7px 14px; border-radius: 8px;
+      background: #fff7ed; border: 1px solid #fdba74; box-sizing: border-box;
     }
-    .merged-conflict-title { color: #ea580c; font-size: 13px !important; font-weight: 800; line-height: 1.4; white-space: nowrap; }
-    .merged-conflict-sub { color: #334155; font-size: 13px !important; font-weight: 600; line-height: 1.4; }
+    .merged-conflict-title { color: #ea580c; font-size: 13px !important; font-weight: 800; }
+    .merged-conflict-sub { color: #334155; font-size: 13px !important; font-weight: 600; }
+
     .slot-btn {
-      min-width: 54px; height: 29px; padding: 0 11px; border-radius: 7px; border: 1px solid #93c5fd;
-      background: #ffffff; color: #1d4ed8; font-size: 13px !important; font-weight: 800; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
-      box-shadow: 0 1px 2px rgba(37, 99, 235, 0.08);
+      min-width: 52px; height: 28px; padding: 0 10px; border-radius: 6px;
+      border: 1px solid #93c5fd; background: #ffffff; color: #1d4ed8;
+      font-size: 13px !important; font-weight: 700; cursor: pointer;
     }
-    .slot-btn:hover { background: #eff6ff; border-color: #60a5fa; }
+    .slot-btn:hover { background: #eff6ff; }
     .slot-btn.selected { background: #2563eb; border-color: #2563eb; color: #ffffff; }
     .slot-cancel-btn {
-      padding: 2px 7px; border-radius: 6px; border: 1px solid #fecaca; background: #fef2f2;
-      color: #dc2626; font-size: 12px !important; font-weight: 700; cursor: pointer;
+      padding: 2px 7px; border-radius: 6px; border: 1px solid #fecaca;
+      background: #fef2f2; color: #dc2626; font-size: 12px !important; font-weight: 700; cursor: pointer;
     }
   }
 
   .mobile-status-row {
-    display: flex !important; flex-direction: row !important; align-items: center !important;
-    gap: 8px !important; flex-wrap: nowrap !important;
+    display: flex !important; flex-direction: row !important;
+    align-items: center !important; gap: 8px !important; flex-wrap: nowrap !important;
   }
   .mobile-status-row > * { margin: 0 !important; flex-shrink: 0; }
 </style>
@@ -186,12 +185,12 @@
 
 <script src="js/auth.js"></script>
 <script src="js/config.js"></script>
-<script src="js/core.js?v=5"></script>
+<script src="js/core.js?v=3"></script>
 
 <div id="header-container"></div>
 
 <script>
-const session = (typeof getSession === 'function') ? getSession() : JSON.parse(localStorage.getItem('session_user')||'{}');
+const session = (typeof getSession === 'function') ? getSession() : JSON.parse(localStorage.getItem('session_user') || '{}');
 
 function loadHeader() {
   fetch('header.html')
@@ -199,12 +198,12 @@ function loadHeader() {
     .then(html => {
       document.getElementById('header-container').innerHTML = html;
       const currentSession = (typeof getSession === 'function' ? getSession() : null) || JSON.parse(localStorage.getItem('session_user') || '{}');
-      if (currentSession && currentSession.name) {
+      if (currentSession?.name) {
         const nameEl = document.getElementById('header-username');
         if (nameEl) nameEl.textContent = currentSession.name;
       }
       document.body.classList.remove('role-admin', 'role-judge', 'role-record');
-      if (currentSession && currentSession.role) {
+      if (currentSession?.role) {
         const roles = currentSession.role.split(',').map(r => r.trim());
         if (roles.includes('admin')) document.body.classList.add('role-admin');
         if (roles.includes('judge') || roles.includes('chief_judge')) document.body.classList.add('role-judge');
@@ -223,15 +222,16 @@ function relocateMobileGameStatus() {
       return /^(已完賽|進行中|未開賽|已取消|已截止)$/.test((el.textContent || '').trim());
     });
     if (!statusEl) return;
+
     const fullNode = Array.from(card.querySelectorAll('*')).find(el => {
       if (el.children.length > 0) return false;
       return /(已額滿|還缺\s*\d+\s*人)/.test((el.textContent || '').trim());
     });
     if (!fullNode) return;
-    const fullAnchor = (fullNode.parentElement && fullNode.parentElement !== card) ? fullNode.parentElement : fullNode;
-    fullAnchor.classList.add('mobile-status-row');
-    if (statusEl.parentElement !== fullAnchor) fullAnchor.appendChild(statusEl);
-    card.dataset.statusRelocated = '1';
+
+    const anchor = (fullNode.parentElement && fullNode.parentElement !== card) ? fullNode.parentElement : fullNode;
+    anchor.classList.add('mobile-status-row');
+    if (statusEl.parentElement !== anchor) anchor.appendChild(statusEl);
   });
 }
 
@@ -245,16 +245,16 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 
-  <div class="main">
-    <div id="month-tabs" class="month-tabs"></div>
-    <div id="tournamentFilterArea" style="margin:8px 0 14px;"></div>
-    <div id="desktopContent" class="desktop-signup-view"></div>
-    <div id="content" class="record-mobile-cards"></div>
-    <div id="mobileView"></div>
-  </div>
+<div class="main">
+  <div id="month-tabs" class="month-tabs"></div>
+  <div id="tournamentFilterArea" style="margin:8px 0 14px;"></div>
+  <div id="desktopContent" class="desktop-signup-view"></div>
+  <div id="content" class="record-mobile-cards"></div>
+  <div id="mobileView"></div>
+</div>
 
 <script>
-const s = JSON.parse(localStorage.getItem('session_user')||'{}');
+const s = JSON.parse(localStorage.getItem('session_user') || '{}');
 
 const CATEGORY_PALETTES = [
   { bg: '#eff6ff', border: '#93c5fd', accent: '#2563eb', badgeBg: '#dbeafe', badgeText: '#1e40af' },
@@ -272,7 +272,7 @@ function getCategoryStyle(categoryName, paletteIndexMap) {
   return CATEGORY_PALETTES[paletteIndexMap.get(key)];
 }
 
-function getName(v){
+function getName(v) {
   if (!v) return '—';
   if (typeof v === 'object') return v.name || '—';
   return v;
@@ -299,84 +299,127 @@ let selectedPositions = {};
 let games = [];
 let currentTournament = '';
 
-function loadGames(){ loadGamesCommon({ action:'getRecordGames', isRecordPage:true }); }
+function loadGames() {
+  loadGamesCommon({ action: 'getRecordGames', isRecordPage: true });
+}
+
 function rememberSelection(gameId, role, btn) {
   selectedPositions[gameId] = role;
   document.querySelectorAll(`.signup-btn[data-game="${gameId}"]`).forEach(b => b.classList.remove('selected'));
   if (btn) btn.classList.add('selected');
   render();
 }
-function timeToMinutes(t){
+
+function timeToMinutes(t) {
   const m = String(t || '').match(/(\d{1,2}):(\d{2})/);
   return m ? Number(m[1]) * 60 + Number(m[2]) : 9999;
 }
+
 function sortGamesByCategoryThenTime(list) {
   return [...list].sort((a, b) => {
-    const catA = String(a.category || '').trim(), catB = String(b.category || '').trim();
+    const catA = String(a.category || '').trim();
+    const catB = String(b.category || '').trim();
     if (catA !== catB) return catA.localeCompare(catB, 'zh-Hant');
-    const tDiff = timeToMinutes(getTime(a)) - timeToMinutes(getTime(b));
-    return tDiff !== 0 ? tDiff : String(a.game_code || '').localeCompare(String(b.game_code || ''), 'zh-Hant', { numeric: true });
+    const tA = typeof getTime === 'function' ? getTime(a) : (a.time || '');
+    const tB = typeof getTime === 'function' ? getTime(b) : (b.time || '');
+    const diff = timeToMinutes(tA) - timeToMinutes(tB);
+    return diff !== 0 ? diff : String(a.game_code || '').localeCompare(String(b.game_code || ''), 'zh-Hant', { numeric: true });
   });
 }
+
 function isSelfSlotValue(val) {
   const cur = (session && session.user_id) ? session : s;
   if (!val || !cur) return false;
-  if (typeof isMySlot === 'function') { try { return Boolean(isMySlot(val, cur)); } catch (e) {} }
+  if (typeof isMySlot === 'function') {
+    try { return Boolean(isMySlot(val, cur)); } catch (e) {}
+  }
   if (typeof val === 'object') return (cur.user_id && val.user_id === cur.user_id) || (cur.name && val.name === cur.name);
   return Boolean(cur.name && String(val).trim() === String(cur.name).trim());
 }
+
 function getRecordRoleTitle(role) {
-  return ({ REC_MAIN: '紀錄', REC_TRAINEE: '見習', REC_VIDEO: '影像', PU: '主審', U1: '一壘審', U2: '二壘審', U3: '三壘審' })[role] || role;
+  return { REC_MAIN: '紀錄', REC_TRAINEE: '見習', REC_VIDEO: '影像' }[role] || role;
 }
+
 function getUserAssignedRoleInGame(g) {
   if (g.my_position) return g.my_position;
-  if (g.records) for (const [role, val] of Object.entries(g.records)) if (isSelfSlotValue(val)) return role;
+  if (g.records) {
+    for (const [role, val] of Object.entries(g.records)) {
+      if (isSelfSlotValue(val)) return role;
+    }
+  }
   return '';
 }
+
 function getMatchingTimeConflictsForGame(g, dayList) {
-  const myCat = String(g.category || '').trim(), myTimeStr = getTime(g), myMins = timeToMinutes(myTimeStr), conflicts = [];
+  const myCat = String(g.category || '').trim();
+  const myMins = timeToMinutes(typeof getTime === 'function' ? getTime(g) : (g.time || ''));
+  const conflicts = [];
+
   dayList.forEach(other => {
     if (other === g) return;
     const otherRole = getUserAssignedRoleInGame(other);
     if (!otherRole) return;
     const otherCat = String(other.category || '').trim();
     if (myCat && otherCat && myCat === otherCat) return;
-    const otherTimeStr = getTime(other);
-    if (timeToMinutes(otherTimeStr) !== myMins) return;
-    conflicts.push([other.game_name || other.game_code || '場次', otherTimeStr, other.field || '', getRecordRoleTitle(otherRole)].filter(Boolean).join(' | '));
+    const otherTimeStr = typeof getTime === 'function' ? getTime(other) : (other.time || '');
+    if (myMins !== timeToMinutes(otherTimeStr)) return;
+    conflicts.push(`${other.game_name || other.game_code || '場次'} ${otherTimeStr}${other.field ? ` | ${other.field}` : ''} | ${getRecordRoleTitle(otherRole)}`);
   });
   return conflicts;
 }
+
 function renderSingleRecordButton(g, role, label, isPast) {
   const slot = g.records?.[role];
   const myRoleInGame = getUserAssignedRoleInGame(g);
   const isMe = (myRoleInGame === role) || isSelfSlotValue(slot);
   const isTempSelected = selectedPositions[g.game_id] === role;
+
   if (slot) {
-    return `<div class="slot-wrap"><span class="slot-name ${isMe ? 'is-me' : ''}">${escapeHtml(getName(slot))}</span>${isMe && !isPast ? `<button type="button" class="slot-cancel-btn" onclick="handleSlotClick('${g.game_id}','${role}')">取消</button>` : ''}</div>`;
+    return `
+      <div class="slot-wrap">
+        <span class="slot-name ${isMe ? 'is-me' : ''}">${escapeHtml(getName(slot))}</span>
+        ${isMe && !isPast ? `<button type="button" class="slot-cancel-btn" onclick="handleSlotClick('${g.game_id}','${role}')">取消</button>` : ''}
+      </div>
+    `;
   }
   if (isPast) return `<div class="slot-wrap"><span style="color:#94a3b8;">—</span></div>`;
-  if (myRoleInGame) return `<div class="slot-wrap"><span style="color:#64748b; font-size:13px; font-weight:700;">待位</span></div>`;
-  return `<div class="slot-wrap"><button type="button" class="slot-btn signup-btn ${isTempSelected ? 'selected' : ''}" data-game="${g.game_id}" onclick="rememberSelection('${g.game_id}','${role}',this); if(typeof handleSlotClick==='function') handleSlotClick('${g.game_id}','${role}');">${label}</button></div>`;
+  if (myRoleInGame) return `<div class="slot-wrap"><span style="color:#64748b;font-size:13px;font-weight:700;">待位</span></div>`;
+
+  return `
+    <div class="slot-wrap">
+      <button type="button" class="slot-btn signup-btn ${isTempSelected ? 'selected' : ''}" data-game="${g.game_id}"
+        onclick="rememberSelection('${g.game_id}','${role}',this); if(typeof handleSlotClick==='function') handleSlotClick('${g.game_id}','${role}');">
+        ${label}
+      </button>
+    </div>
+  `;
 }
+
 function renderGameSignupColumns(g, roles, isPast, dayList) {
   const myRoleInGame = getUserAssignedRoleInGame(g);
-  const timeConflicts = !myRoleInGame && !isPast ? getMatchingTimeConflictsForGame(g, dayList) : [];
-  if (timeConflicts.length > 0) {
-    return `<td colspan="${Math.max(1, roles.length)}"><div class="merged-conflict-box"><span class="merged-conflict-title">本日已有其他勤務</span><span class="merged-conflict-sub">${escapeHtml(timeConflicts[0])}</span></div></td>`;
+  const conflicts = !myRoleInGame && !isPast ? getMatchingTimeConflictsForGame(g, dayList) : [];
+  if (conflicts.length > 0) {
+    return `
+      <td colspan="${roles.length}">
+        <div class="merged-conflict-box">
+          <span class="merged-conflict-title">本日已有其他勤務</span>
+          <span class="merged-conflict-sub">${escapeHtml(conflicts[0])}</span>
+        </div>
+      </td>
+    `;
   }
   return roles.map(([role, label]) => `<td>${renderSingleRecordButton(g, role, label, isPast)}</td>`).join('');
 }
 
 function renderDesktopLeagueBlock(tournamentName, leagueGames) {
   const roles = [['REC_MAIN', '紀錄'], ['REC_TRAINEE', '見習'], ['REC_VIDEO', '影像']];
-  const totalCols = 4 + roles.length;
   const byDate = {};
   leagueGames.forEach(g => {
-    normalizeTournamentTypeField(g);
     const d = g.date || '未定日期';
-    (byDate[d] = byDate[d] || []).push(g);
+    (byDate[d] ||= []).push(g);
   });
+
   const sortedDates = Object.keys(byDate).sort((a, b) => new Date(a) - new Date(b));
   const paletteIndexMap = new Map();
 
@@ -390,33 +433,52 @@ function renderDesktopLeagueBlock(tournamentName, leagueGames) {
         </div>
         <table class="signup-table">
           <colgroup>
-            <col class="col-code"><col class="col-time"><col class="col-venue"><col class="col-match">
+            <col class="col-code"><col class="col-time"><col class="col-field"><col class="col-match">
             ${roles.map(() => `<col class="col-slot">`).join('')}
           </colgroup>
           <thead>
             <tr>
-              <th>場次</th><th>時間</th><th>比賽場地</th><th>對戰</th>
+              <th>場次</th><th>時間</th><th>場地</th><th>對戰</th>
               ${roles.map(([, label]) => `<th>${label}</th>`).join('')}
             </tr>
           </thead>
           <tbody>
             ${dayList.map((g, idx) => {
               const isPast = typeof isPastGame === 'function' ? isPastGame(g.date) : false;
+              const timeText = typeof getTime === 'function' ? getTime(g) : (g.time || '-');
               const catName = String(g.category || '未分類').trim();
-              const prevCat = idx > 0 ? String(dayList[idx - 1].category || '未分類').trim() : '';
-              const nextCat = idx < dayList.length - 1 ? String(dayList[idx + 1].category || '未分類').trim() : '';
+              const isStart = idx === 0 || catName !== String(dayList[idx - 1].category || '未分類').trim();
+              const isEnd = idx === dayList.length - 1 || catName !== String(dayList[idx + 1].category || '未分類').trim();
               const pal = getCategoryStyle(catName, paletteIndexMap);
-              const rowStyle = `--cat-bg:${pal.bg};--cat-border:${pal.border};--cat-accent:${pal.accent};--cat-badge-bg:${pal.badgeBg};--cat-badge-text:${pal.badgeText}`;
+              const tourTypeLabel = typeof formatTournamentTypeLabel === 'function'
+                ? formatTournamentTypeLabel(g.tournament_type)
+                : (g.tournament_type || '');
 
               return `
-                <tr class="cat-group-row has-subrow ${catName !== prevCat ? 'cat-group-start' : ''} ${catName !== nextCat ? 'cat-group-end' : ''} ${isPast ? 'expired' : ''}" style="${rowStyle}">
-                  <td><div class="code-cell"><span class="cat-plain">${escapeHtml(catName)}</span><span class="code-text">${escapeHtml(g.game_code || '-')}</span></div></td>
-                  <td><span class="time-chip">🕒 ${escapeHtml(getTime(g) || '-')}</span></td>
-                  <td><div class="venue-box"><span class="venue-name">${escapeHtml(g.field || '-')}</span>${renderTournamentTypeBadge(g)}</div></td>
-                  <td><div class="match-box"><span class="match-team-away">${escapeHtml(g.away_team || '-')}</span><span class="match-vs">vs</span><span class="match-team-home">${escapeHtml(g.home_team || '-')}</span></div></td>
+                <tr class="cat-group-row ${isStart ? 'cat-group-start' : ''} ${isEnd ? 'cat-group-end' : ''} ${isPast ? 'expired' : ''}"
+                    style="--cat-bg:${pal.bg};--cat-border:${pal.border};--cat-accent:${pal.accent};--cat-badge-text:${pal.badgeText}">
+                  <td>
+                    <div class="code-cell">
+                      <span class="cat-plain">${escapeHtml(catName)}</span>
+                      <span class="code-text">${escapeHtml(g.game_code || '-')}</span>
+                    </div>
+                  </td>
+                  <td><span class="time-chip">🕒 ${escapeHtml(timeText)}</span></td>
+                  <td>
+                    <div class="field-cell">
+                      <span class="field-name">${escapeHtml(g.field || '-')}</span>
+                      ${tourTypeLabel ? `<span class="tournament-type-pill">${escapeHtml(tourTypeLabel)}</span>` : ''}
+                    </div>
+                  </td>
+                  <td>
+                    <div class="matchup-row">
+                      <span class="matchup-team">${escapeHtml(g.away_team || '-')}</span>
+                      <span class="matchup-vs">vs</span>
+                      <span class="matchup-team">${escapeHtml(g.home_team || '-')}</span>
+                    </div>
+                  </td>
                   ${renderGameSignupColumns(g, roles, isPast, dayList)}
                 </tr>
-                ${buildDesktopTournamentSubRow(g, totalCols, rowStyle, { allGames: games, session })}
               `;
             }).join('')}
           </tbody>
@@ -425,20 +487,29 @@ function renderDesktopLeagueBlock(tournamentName, leagueGames) {
     `;
   }).join('');
 
-  return `<div class="league-banner"><span class="league-banner-left">📁 ${escapeHtml(tournamentName)}</span><span class="league-banner-count">${leagueGames.length} 場</span></div><div class="league-card">${daySectionsHtml}</div>`;
+  return `
+    <div class="league-banner">
+      <span class="league-banner-left">📁 ${escapeHtml(tournamentName)}</span>
+      <span class="league-banner-count">${leagueGames.length} 場</span>
+    </div>
+    <div class="league-card">${daySectionsHtml}</div>
+  `;
 }
 
-function render(){
+function render() {
   const desktopRoot = document.getElementById('desktopContent');
   const root = document.getElementById('content');
+
   if (document.getElementById('tournamentFilter') && !currentTournament) {
     const msg = `<div class="row-warning">請先選擇要報名的賽事</div>`;
     if (desktopRoot) desktopRoot.innerHTML = msg;
     root.innerHTML = msg;
     return;
   }
+
   if (desktopRoot) desktopRoot.innerHTML = '';
   root.innerHTML = '';
+
   if (!games || !games.length) {
     const emptyMsg = '<div>沒有資料</div>';
     if (desktopRoot) desktopRoot.innerHTML = emptyMsg;
@@ -446,71 +517,81 @@ function render(){
     return;
   }
 
-  games = games.map(normalizeTournamentTypeField);
-
-  const filteredGames = [], dateMap = {};
+  const filteredGames = [];
+  const dateMap = {};
   const today = new Date(); today.setHours(0,0,0,0);
+  const monday = new Date(today);
+  const day = today.getDay();
+  monday.setDate(today.getDate() - (day === 0 ? 6 : day - 1));
+  monday.setHours(0,0,0,0);
+
   games.forEach(g => {
     if (currentTournament && String(g.tournament || '').trim() !== currentTournament) return;
     if (Number(g.status || 0) === 3) return;
-    const d = new Date(g.date.replace(/\//g,'-')); d.setHours(0,0,0,0);
-    if (window.currentMonth !== null) { if (d.getMonth() + 1 !== window.currentMonth) return; }
-    else if (!window.isFullYear) {
-      const monday = new Date(today);
-      monday.setDate(today.getDate() - (today.getDay() === 0 ? 6 : today.getDay() - 1));
-      if (d < monday) return;
+    const d = new Date(String(g.date || '').replace(/\//g, '-')); d.setHours(0,0,0,0);
+
+    if (window.currentMonth !== null) {
+      if (d.getMonth() + 1 !== window.currentMonth) return;
+    } else if (!window.isFullYear && d < monday) {
+      return;
     }
+
     filteredGames.push(g);
-    (dateMap[g.date] = dateMap[g.date] || []).push(g);
+    (dateMap[g.date] ||= []).push(g);
   });
-  const dates = Object.keys(dateMap);
-  if (!dates.length) {
+
+  if (!Object.keys(dateMap).length) {
     const noMatchMsg = `<div class="row-warning">📅 ${window.currentMonth ? `${window.currentMonth}月無賽事` : '目前沒有符合條件的賽事'}</div>`;
     if (desktopRoot) desktopRoot.innerHTML = noMatchMsg;
     root.innerHTML = noMatchMsg;
     return;
   }
+
   if (desktopRoot) {
     const leagueMap = {};
     filteredGames.forEach(g => {
-      const tName = String(g.tournament || formatTournamentTypeZh(resolveRawTournamentType(g)) || '未分類賽事').trim();
-      (leagueMap[tName] = leagueMap[tName] || []).push(g);
+      const tName = String(g.tournament || g.tournament_type || '未分類賽事').trim();
+      (leagueMap[tName] ||= []).push(g);
     });
     desktopRoot.innerHTML = Object.keys(leagueMap).map(tName => renderDesktopLeagueBlock(tName, leagueMap[tName])).join('');
   }
-  Object.keys(dateMap).sort((a,b) => new Date(a) - new Date(b)).forEach(date => {
+
+  Object.keys(dateMap).sort((a, b) => new Date(a) - new Date(b)).forEach(date => {
     const list = sortGamesByCategoryThenTime(dateMap[date]);
-    root.innerHTML += `<div class="date-header"><div class="date-title">📅 ${formatDateTW(date)}</div><div class="date-sub">共 ${list.length} 場賽事</div></div>`;
+    const dateLabel = typeof formatDateTW === 'function' ? formatDateTW(date) : date;
+    root.innerHTML += `<div class="date-header"><div class="date-title">📅 ${dateLabel}</div><div class="date-sub">共 ${list.length} 場賽事</div></div>`;
+
     const fieldMap = {};
-    list.forEach(g => (fieldMap[g.field || '未分類場地'] = fieldMap[g.field || '未分類場地'] || []).push(g));
+    list.forEach(g => (fieldMap[g.field || '未分類場地'] ||= []).push(g));
+
     Object.keys(fieldMap).forEach(field => {
       const gamesInField = fieldMap[field];
-      if (new Set(gamesInField.map(x=>x.category)).size > 1) {
-        root.innerHTML += `<div class="category-title">${field}</div><div class="card-grid">${sortGamesByCategoryThenTime(gamesInField).filter(g => Number(g.status || 0) !== 3).map(g => renderGameCard(g, { session, type:'record' })).join('')}</div>`;
-      } else {
-        const categoryMap = {};
-        gamesInField.forEach(g => (categoryMap[g.category || '未分類'] = categoryMap[g.category || '未分類'] || []).push(g));
-        Object.keys(categoryMap).forEach(cat => {
-          root.innerHTML += `<div class="category-title">${cat}</div><div class="card-grid">${sortGamesByCategoryThenTime(categoryMap[cat]).filter(g => Number(g.status || 0) !== 3).map(g => renderGameCard(g, { session, type:'record' })).join('')}</div>`;
-        });
-      }
+      const sorted = sortGamesByCategoryThenTime(gamesInField);
+      root.innerHTML += `
+        <div class="category-title">${field}</div>
+        <div class="card-grid">${sorted.map(g => renderGameCard(g, { session, type: 'record' })).join('')}</div>
+      `;
     });
   });
+
   relocateMobileGameStatus();
 }
 
-function logout(){ localStorage.clear(); location.replace('login.html'); }
-window.currentMonth = null; window.isFullYear = false;
-initMonthTabsCommon({ games: allGames });
-function setActiveTab(el) { document.querySelectorAll('.month-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); }
-function safeMerge(g){
-  normalizeTournamentTypeField(g);
+function setActiveTab(el) {
+  document.querySelectorAll('.month-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function safeMerge(g) {
+  g.tournament_type = g.tournament_type ?? g.tournamentType ?? '';
   const hasJudges = g.judges && Object.keys(g.judges).some(k => g.judges[k]);
   const hasRecords = g.records && Object.keys(g.records).some(k => g.records[k]);
-  if (hasJudges || hasRecords) return g;
-  g.judges = g.judges || {}; g.records = g.records || {};
-  ['PU','U1','U2','U3'].forEach(r => g.judges[r] = g.assignment_judges?.[r] || g.signup_judges?.[r] || '');
-  ['REC_MAIN','REC_TRAINEE','REC_VIDEO'].forEach(r => g.records[r] = g.assignment_records?.[r] || g.signup_records?.[r] || '');
+  if (!hasJudges && !hasRecords) {
+    g.judges = g.judges || {};
+    g.records = g.records || {};
+    ['PU','U1','U2','U3'].forEach(r => { g.judges[r] = g.assignment_judges?.[r] || g.signup_judges?.[r] || ''; });
+    ['REC_MAIN','REC_TRAINEE','REC_VIDEO'].forEach(r => { g.records[r] = g.assignment_records?.[r] || g.signup_records?.[r] || ''; });
+  }
   g.status = Number(g.status || 0);
   return g;
 }
