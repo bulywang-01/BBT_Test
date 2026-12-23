@@ -52,6 +52,66 @@
     .mobile-duty{ display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
     .duty-ok{ background:#16a34a; color:#fff; border-radius:999px; padding:2px 8px; font-size:11px; font-weight:700; }
     .duty-miss{ background:#dc2626; color:#facc15; border-radius:999px; padding:2px 8px; font-size:11px; font-weight:700; }
+
+    /* tournament_type 放大與辨識（主頁 / 缺額清單 / 本週班表 / 班表預覽） */
+    .tournament-type-badge,
+    .tournament-type,
+    [data-tournament-type],
+    [class*="tournament-type"] {
+      font-size: 14px !important;
+      font-weight: 800 !important;
+      line-height: 1.25 !important;
+      letter-spacing: 0.02em;
+    }
+
+    #weeklyDutyBoard table th,
+    #weeklyDutyBoard table td,
+    #rosterPrintArea table th,
+    #rosterPrintArea table td {
+      font-size: 14px;
+    }
+
+    #weeklyDutyBoard .tournament-type-badge,
+    #weeklyDutyBoard .tournament-type,
+    #weeklyDutyBoard [data-field="tournament_type"],
+    #weeklyDutyBoard [data-tournament-type],
+    #rosterPrintArea .tournament-type-badge,
+    #rosterPrintArea .tournament-type,
+    #rosterPrintArea [data-field="tournament_type"],
+    #rosterPrintArea [data-tournament-type] {
+      font-size: 15px !important;
+      font-weight: 800 !important;
+      padding: 2px 8px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    #vacancy-table-body .tournament-type-badge,
+    #vacancy-table-body .tournament-type,
+    #vacancy-table-body [data-field="tournament_type"],
+    #vacancy-table-body [data-tournament-type],
+    #vacancy-card-container .tournament-type-badge,
+    #vacancy-card-container .tournament-type,
+    #vacancy-card-container [data-field="tournament_type"],
+    #vacancy-card-container [data-tournament-type] {
+      font-size: 14.5px !important;
+      font-weight: 800 !important;
+    }
+
+    @media (max-width: 640px) {
+      .tournament-type-badge,
+      .tournament-type,
+      [data-tournament-type],
+      [class*="tournament-type"] {
+        font-size: 13.5px !important;
+      }
+      #weeklyDutyBoard .tournament-type-badge,
+      #weeklyDutyBoard .tournament-type,
+      #weeklyDutyBoard [data-field="tournament_type"],
+      #weeklyDutyBoard [data-tournament-type] {
+        font-size: 14px !important;
+      }
+    }
   </style>
 </head>
 <body class="h-full antialiased text-slate-800 flex overflow-hidden">
@@ -484,6 +544,113 @@
       toast.classList.add('translate-y-20', 'opacity-0');
     }, 3000);
   }
+
+  // 非侵入式強化：保留所有既有功能與 DOM 結構，僅在渲染更新後為 tournament_type 加上放大樣式與標記
+  (function enhanceTournamentTypeTypography() {
+    const TYPE_LABELS = {
+      regular: '例行賽',
+      league: '例行賽',
+      playoff: '季後賽',
+      playoffs: '季後賽',
+      postseason: '季後賽',
+      knockout: '淘汰賽',
+      quarterfinal: '八強賽',
+      semifinal: '準決賽',
+      final: '冠軍賽',
+      finals: '冠軍賽',
+      third_place: '季軍賽',
+      cup: '盃賽',
+      tournament: '盃賽',
+      friendly: '友誼賽',
+      warmup: '熱身賽',
+      exhibition: '表演賽'
+    };
+
+    const TYPE_KEYS = Object.keys(TYPE_LABELS).sort((a, b) => b.length - a.length);
+    const TYPE_PATTERN = new RegExp(`^\\[?(?:${TYPE_KEYS.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\]?$`, 'i');
+
+    function decorateContainer(root) {
+      if (!root) return;
+
+      // 1. 針對明確帶 tournament_type 屬性的元素加類別
+      root.querySelectorAll('[data-tournament-type], [data-field="tournament_type"]').forEach(el => {
+        el.classList.add('tournament-type-badge');
+      });
+
+      // 2. 針對文字節點符合賽事類型的短標籤（主頁缺額清單、本週班表、班表預覽）加包覆樣式
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          if (!node.nodeValue) return NodeFilter.FILTER_REJECT;
+          const parent = node.parentElement;
+          if (!parent) return NodeFilter.FILTER_REJECT;
+          if (parent.closest('script, style, .tournament-type-badge')) return NodeFilter.FILTER_REJECT;
+          const text = node.nodeValue.trim();
+          if (!text || text.length > 16) return NodeFilter.FILTER_REJECT;
+          return TYPE_PATTERN.test(text) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+        }
+      });
+
+      const targets = [];
+      let current;
+      while ((current = walker.nextNode())) {
+        targets.push(current);
+      }
+
+      targets.forEach(textNode => {
+        const parent = textNode.parentElement;
+        if (!parent) return;
+        const text = textNode.nodeValue.trim();
+        const key = text.replace(/^\[|\]$/g, '').toLowerCase();
+        const isStandaloneLabel = parent.childNodes.length === 1 && parent.children.length === 0;
+
+        if (isStandaloneLabel && parent.tagName !== 'TD' && parent.tagName !== 'TH') {
+          parent.classList.add('tournament-type-badge');
+          parent.setAttribute('data-tournament-type', key);
+          return;
+        }
+
+        const span = document.createElement('span');
+        span.className = 'tournament-type-badge';
+        span.setAttribute('data-tournament-type', key);
+        span.textContent = textNode.nodeValue;
+        parent.replaceChild(span, textNode);
+      });
+    }
+
+    function applyAll() {
+      decorateContainer(document.getElementById('weeklyDutyBoard'));
+      decorateContainer(document.getElementById('missing-games-section'));
+      decorateContainer(document.getElementById('rosterPrintArea'));
+    }
+
+    const targets = [
+      document.getElementById('weeklyDutyBoard'),
+      document.getElementById('missing-games-section'),
+      document.getElementById('rosterPrintArea')
+    ].filter(Boolean);
+
+    const observer = new MutationObserver(mutations => {
+      observer.disconnect();
+      try {
+        mutations.forEach(m => {
+          if (m.target && m.target.nodeType === 1) {
+            decorateContainer(m.target);
+          }
+        });
+      } finally {
+        targets.forEach(t => observer.observe(t, { childList: true, subtree: true }));
+      }
+    });
+
+    targets.forEach(t => observer.observe(t, { childList: true, subtree: true }));
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', applyAll);
+    } else {
+      applyAll();
+    }
+    window.addEventListener('load', () => setTimeout(applyAll, 300));
+  })();
 </script>
 </body>
 </html>
