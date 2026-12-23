@@ -1,6 +1,6 @@
 // ===== Apps Script Web App URL =====
 const API_BASE =
-  'https://script.google.com/macros/s/AKfycbw3O2o6O3Qc29K6vrwC0YTeqcxbgs7RFGVaI6j1QikcxUQM6NcuL9FOt8_PtdxVLoKyzA/exec';
+  'https://script.google.com/macros/s/AKfycbyxOMEWwAZs8KKlNK-Oildc9AXFWtAAz2YUvoOLXDdR19PkeI2-oD5Huseq1pOdbZc3Ew/exec';
 
 // ===== JSONP helper（封版唯一安全版）=====
 function callApi(params, callback) {
