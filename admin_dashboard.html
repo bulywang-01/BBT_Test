@@ -75,6 +75,33 @@
       font-weight: 700 !important;
     }
 
+    /* 場次內容置中（班表 / 預覽 / 缺額清單） */
+    #weeklyDutyBoard table th:nth-child(2),
+    #weeklyDutyBoard table td:nth-child(2),
+    #rosterPrintArea table th:nth-child(2),
+    #rosterPrintArea table td:nth-child(2),
+    #weeklyDutyBoard [data-col="game"],
+    #weeklyDutyBoard [data-field="game"],
+    #rosterPrintArea [data-col="game"],
+    #rosterPrintArea [data-field="game"] {
+      text-align: center !important;
+    }
+
+    #weeklyDutyBoard td:nth-child(2) > div,
+    #weeklyDutyBoard td:nth-child(2) > span,
+    #rosterPrintArea td:nth-child(2) > div,
+    #rosterPrintArea td:nth-child(2) > span,
+    #weeklyDutyBoard .tournament-type-name,
+    #rosterPrintArea .tournament-type-name {
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    #missing-games-section th:first-child,
+    #missing-games-section td:first-child {
+      text-align: center;
+    }
+
     @media (max-width: 640px) {
       .tournament-type-name,
       #weeklyDutyBoard .tournament-type-name,
