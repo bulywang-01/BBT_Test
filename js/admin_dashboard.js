@@ -19,6 +19,33 @@
 /* 全域變數定義 */
 let quickAssignContext = null;
 
+/* 賽事類型顯示標籤 */
+function formatTournamentTypeBadge(type, isDark = false){
+  const map = {
+    warmup:       { label: '熱身賽', light: 'bg-slate-100 text-slate-600 border-slate-200', dark: 'bg-slate-700/80 text-slate-200' },
+    friendly:     { label: '友誼賽', light: 'bg-sky-50 text-sky-700 border-sky-200', dark: 'bg-sky-900/70 text-sky-200' },
+    regular:      { label: '例行賽', light: 'bg-blue-50 text-blue-700 border-blue-200', dark: 'bg-blue-900/70 text-blue-200' },
+    knockout:     { label: '淘汰賽', light: 'bg-amber-50 text-amber-700 border-amber-200', dark: 'bg-amber-500/20 text-amber-200' },
+    quarterfinal: { label: '八強賽', light: 'bg-orange-50 text-orange-700 border-orange-200', dark: 'bg-orange-500/20 text-orange-200' },
+    semifinal:    { label: '四強賽', light: 'bg-rose-50 text-rose-700 border-rose-200', dark: 'bg-rose-500/20 text-rose-200' },
+    final:        { label: '決賽',   light: 'bg-purple-50 text-purple-700 border-purple-200', dark: 'bg-purple-500/30 text-purple-100' },
+    third_place:  { label: '季軍賽', light: 'bg-emerald-50 text-emerald-700 border-emerald-200', dark: 'bg-emerald-500/20 text-emerald-200' },
+    exhibition:   { label: '表演賽', light: 'bg-pink-50 text-pink-700 border-pink-200', dark: 'bg-pink-500/20 text-pink-200' }
+  };
+
+  const key = String(type || 'regular').toLowerCase().trim();
+  const cfg = map[key] || {
+    label: type || '例行賽',
+    light: 'bg-slate-100 text-slate-600 border-slate-200',
+    dark: 'bg-slate-700 text-slate-200'
+  };
+
+  if (isDark) {
+    return `<span class="inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold leading-none ${cfg.dark}">${cfg.label}</span>`;
+  }
+  return `<span class="inline-flex items-center px-1.5 py-0.5 rounded border text-[10px] font-bold leading-none ${cfg.light}">${cfg.label}</span>`;
+}
+
 /* 格式化時間 */
 function formatGameTime(time){
 
@@ -502,7 +529,7 @@ function renderVacancyGames(data){
 }
 
 /*********************************************************
- * 缺額賽事表格　—　桌機版
+ * 缺額賽事表格 — 桌機版
  *********************************************************/
 function renderVacancyTable(games){
 
@@ -641,8 +668,9 @@ function renderVacancyTable(games){
             ${g.tournament || ''}
           </div>
 
-          <div class="text-xs text-slate-500">
-            ${g.game_code || ''}
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <span class="text-xs text-slate-500">${g.game_code || ''}</span>
+            ${formatTournamentTypeBadge(g.tournament_type, false)}
           </div>
 
         </td>
@@ -838,6 +866,10 @@ function renderVacancyCards(games){
         
             <div class="text-xs text-slate-400">
               ${g.game_code || ''}
+            </div>
+
+            <div class="mt-1">
+              ${formatTournamentTypeBadge(g.tournament_type, false)}
             </div>
         
           </div>
@@ -1670,14 +1702,16 @@ function renderWeeklyDutyBoard(data){
 
           <div
             class="
+              flex
+              items-center
+              justify-between
               text-white
               font-bold
               text-xs
             "
           >
-            ${g.time || ''}
-           　
-            ${g.field || ''}
+            <span>${g.time || ''} ${g.field || ''}</span>
+            ${formatTournamentTypeBadge(g.tournament_type, true)}
           </div>
 
           ${renderMobileDuty(g)}
@@ -1758,8 +1792,10 @@ function renderWeeklyDutyBoard(data){
                 text-amber-300
                 font-bold
                 whitespace-nowrap
+                leading-tight
               ">
-                ${g.game_code || ''}
+                <div>${g.game_code || ''}</div>
+                ${formatTournamentTypeBadge(g.tournament_type, true)}
               </td>
 
               <td class="text-center px-2">
@@ -2233,8 +2269,12 @@ function buildRosterHtml(isPreview = true){
                       padding:4px;
                       font-weight:700;
                       color:#2563eb;
+                      line-height:1.3;
                     ">
-                      ${game.game_code || ''}
+                      <div>${game.game_code || ''}</div>
+                      <div style="margin-top:2px;">
+                        ${formatTournamentTypeBadge(game.tournament_type, false)}
+                      </div>
                     </td>
   
                     <td style="text-align:center;padding:4px;">
