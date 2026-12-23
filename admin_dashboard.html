@@ -53,32 +53,33 @@
     .duty-ok{ background:#16a34a; color:#fff; border-radius:999px; padding:2px 8px; font-size:11px; font-weight:700; }
     .duty-miss{ background:#dc2626; color:#facc15; border-radius:999px; padding:2px 8px; font-size:11px; font-weight:700; }
 
-    /* 僅放大 tournament-type 名稱字體（主頁缺額清單、本週班表、班表預覽） */
+    /* 與場次字級一致（主頁缺額清單、本週班表、班表預覽） */
     .tournament-type-name {
-      font-size: 16px !important;
-      font-weight: 800 !important;
+      font-size: 1em !important;
+      font-weight: 700 !important;
       line-height: 1.25 !important;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.01em;
     }
 
     #weeklyDutyBoard .tournament-type-name,
     #rosterPrintArea .tournament-type-name {
-      font-size: 17px !important;
-      font-weight: 900 !important;
+      font-size: 12px !important;
+      font-weight: 700 !important;
+      padding: 1px 6px;
+      border-radius: 4px;
+      display: inline-block;
     }
 
     #missing-games-section .tournament-type-name {
-      font-size: 16px !important;
-      font-weight: 800 !important;
+      font-size: 12px !important;
+      font-weight: 700 !important;
     }
 
     @media (max-width: 640px) {
-      .tournament-type-name {
-        font-size: 15px !important;
-      }
+      .tournament-type-name,
       #weeklyDutyBoard .tournament-type-name,
       #rosterPrintArea .tournament-type-name {
-        font-size: 15.5px !important;
+        font-size: 11.5px !important;
       }
     }
   </style>
@@ -514,8 +515,8 @@
     }, 3000);
   }
 
-  // 只針對 tournament-type 名稱字體放大（主頁缺額清單、本週班表、班表預覽）
-  (function amplifyTournamentTypeNameOnly() {
+  // 只針對 tournament-type 名稱套用與場次一致的字級（主頁缺額清單、本週班表、班表預覽）
+  (function syncTournamentTypeNameSize() {
     const TYPE_TOKENS = [
       '例行賽', '例行', '季後賽', '淘汰賽', '複賽', '八強賽', '八強', '半準決賽',
       '準決賽', '四強', '冠軍賽', '決賽', '季軍賽', '盃賽', '錦標賽',
@@ -572,7 +573,6 @@
           const prevChar = start > 0 ? text[start - 1] : '';
           const nextChar = end < text.length ? text[end] : '';
 
-          // 避免誤切一般詞彙中間的英文字母
           if (/[a-zA-Z0-9_]/.test(prevChar) || /[a-zA-Z0-9_]/.test(nextChar)) {
             continue;
           }
