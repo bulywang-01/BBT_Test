@@ -41,9 +41,9 @@ function formatTournamentTypeBadge(type, isDark = false){
   };
 
   if (isDark) {
-    return `<span class="tournament-type-badge inline-block mt-1 px-2 py-0.5 rounded text-[11px] font-bold leading-snug whitespace-nowrap ${cfg.dark}">${cfg.label}</span>`;
+    return `<span class="tournament-type-badge inline-block mt-1 px-2 py-0.5 rounded text-[11px] font-bold leading-[1.2] whitespace-nowrap ${cfg.dark}">${cfg.label}</span>`;
   }
-  return `<span class="tournament-type-badge inline-flex items-center justify-center px-2 py-0.5 rounded border text-[11px] font-bold leading-snug whitespace-nowrap ${cfg.light}">${cfg.label}</span>`;
+  return `<span class="tournament-type-badge inline-block px-2 py-0.5 rounded border text-[11px] font-bold leading-[1.2] align-middle whitespace-nowrap ${cfg.light}">${cfg.label}</span>`;
 }
 
 /* 格式化時間 */
@@ -2361,17 +2361,37 @@ function buildRosterHtml(isPreview = true){
                     font-weight:800;
                   ">
   
+                    // 班表列內「場次」欄（替換 buildRosterHtml 對應的 <th> 與 <td>）
                     <th style="width:72px;padding:8px 6px;text-align:center;">時間</th>
-                    <th style="width:136px;padding:8px 6px;text-align:center;">場次</th>
+                    <th style="width:140px;padding:8px 6px;text-align:center;">場次</th>
                     <th style="width:96px;padding:8px 6px;text-align:center;">組別</th>
-                    <th style="width:216px;padding:8px 6px;text-align:center;">對戰</th>
-                    <th style="width:84px;padding:8px 6px;text-align:center;">主審</th>
-                    <th style="width:84px;padding:8px 6px;text-align:center;">一壘</th>
-                    <th style="width:84px;padding:8px 6px;text-align:center;">二壘</th>
-                    <th style="width:84px;padding:8px 6px;text-align:center;">三壘</th>
-                    <th style="width:84px;padding:8px 6px;text-align:center;">紀錄</th>
-                    <th style="width:80px;padding:8px 6px;text-align:center;">實習</th>
-                    <th style="width:82px;padding:8px 6px;text-align:center;">影像</th>
+                    <th style="width:204px;padding:8px 6px;text-align:center;">對戰</th>
+                    <th style="width:86px;padding:8px 6px;text-align:center;">主審</th>
+                    <th style="width:86px;padding:8px 6px;text-align:center;">一壘</th>
+                    <th style="width:86px;padding:8px 6px;text-align:center;">二壘</th>
+                    <th style="width:86px;padding:8px 6px;text-align:center;">三壘</th>
+                    <th style="width:86px;padding:8px 6px;text-align:center;">紀錄</th>
+                    <th style="width:82px;padding:8px 6px;text-align:center;">實習</th>
+                    <th style="width:84px;padding:8px 6px;text-align:center;">影像</th>
+                    
+                    <td style="
+                      text-align:center;
+                      padding:8px 6px;
+                      font-weight:700;
+                      color:#2563eb;
+                      vertical-align:middle;
+                    ">
+                      <div style="
+                        display:flex;
+                        flex-direction:column;
+                        align-items:center;
+                        justify-content:center;
+                        gap:4px;
+                      ">
+                        <span style="white-space:nowrap;line-height:1.25;">${game.game_code || ''}</span>
+                        ${formatTournamentTypeBadge(game.tournament_type, false)}
+                      </div>
+                    </td>
   
                   </tr>
   
