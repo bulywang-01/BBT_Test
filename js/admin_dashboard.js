@@ -1,5 +1,5 @@
 /*********************************************************
- * Admin Dashboard V2
+ * Admin Dashboard
  *
  * 負責：
  * 1. Dashboard 初始化
@@ -18,7 +18,6 @@
 
 /* 全域變數定義 */
 let quickAssignContext = null;
-let autoAssignOpened = false;
 
 /* 賽事類型顯示標籤 */
 function formatTournamentTypeBadge(type, isDark = false){
@@ -534,7 +533,7 @@ function renderVacancyTable(games){
 
     tbody.innerHTML = `
       <tr>
-        <td colspan="6"
+        <td colspan="5"
             class="text-center py-10 text-slate-400">
           ✅ 本週無缺額賽事
         </td>
@@ -1202,7 +1201,7 @@ window.addEventListener('resize', () => {
  *********************************************************/
 function focusGameFromUrl(){
 
-  if(autoAssignOpened){
+  if(window.autoAssignOpened){
     return;
   }
 
@@ -1221,7 +1220,7 @@ function focusGameFromUrl(){
     return;
   }
 
-  autoAssignOpened = true;
+  window.autoAssignOpened = true;
 
   setTimeout(()=>{
 
@@ -2351,7 +2350,7 @@ function buildRosterHtml(isPreview = true){
                   width:100%;
                   border-collapse:collapse;
                   table-layout:fixed;
-                  font-size:13px;
+                  font-size:11px;
                 "
               >
   
@@ -2591,11 +2590,16 @@ function printRoster(){
     );
 
   win.document.write(`
-    <html>
+    <!DOCTYPE html>
+    <html lang="zh-TW">
       <head>
-        <title>
-          BBT聯盟裁判／紀錄班表
-        </title>
+        <meta charset="UTF-8">
+        <title>BBT聯盟裁判／紀錄班表</title>
+        <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+        <style>
+          body { font-family: 'Noto Sans TC', sans-serif; margin: 0; padding: 16px; }
+          table { border-collapse: collapse; width: 100%; }
+        </style>
       </head>
       <body>
         ${content}
