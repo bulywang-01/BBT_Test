@@ -2239,12 +2239,16 @@ function buildRosterHtml(isPreview = true){
                       padding:8px 6px;
                       font-weight:700;
                       color:#2563eb;
-                      line-height:1.35;
                       vertical-align:middle;
-                      overflow:visible;
                     ">
-                      <div style="white-space:nowrap;">${game.game_code || ''}</div>
-                      <div style="margin-top:4px;overflow:visible;">
+                      <div style="
+                        display:flex;
+                        flex-direction:column;
+                        align-items:center;
+                        justify-content:center;
+                        gap:4px;
+                      ">
+                        <span style="white-space:nowrap;line-height:1.25;">${game.game_code || ''}</span>
                         ${formatTournamentTypeBadge(game.tournament_type, false)}
                       </div>
                     </td>
@@ -2361,7 +2365,6 @@ function buildRosterHtml(isPreview = true){
                     font-weight:800;
                   ">
   
-                    // 班表列內「場次」欄（替換 buildRosterHtml 對應的 <th> 與 <td>）
                     <th style="width:72px;padding:8px 6px;text-align:center;">時間</th>
                     <th style="width:140px;padding:8px 6px;text-align:center;">場次</th>
                     <th style="width:96px;padding:8px 6px;text-align:center;">組別</th>
@@ -2373,25 +2376,6 @@ function buildRosterHtml(isPreview = true){
                     <th style="width:86px;padding:8px 6px;text-align:center;">紀錄</th>
                     <th style="width:82px;padding:8px 6px;text-align:center;">實習</th>
                     <th style="width:84px;padding:8px 6px;text-align:center;">影像</th>
-                    
-                    <td style="
-                      text-align:center;
-                      padding:8px 6px;
-                      font-weight:700;
-                      color:#2563eb;
-                      vertical-align:middle;
-                    ">
-                      <div style="
-                        display:flex;
-                        flex-direction:column;
-                        align-items:center;
-                        justify-content:center;
-                        gap:4px;
-                      ">
-                        <span style="white-space:nowrap;line-height:1.25;">${game.game_code || ''}</span>
-                        ${formatTournamentTypeBadge(game.tournament_type, false)}
-                      </div>
-                    </td>
   
                   </tr>
   
