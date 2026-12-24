@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BBT 出勤系統 - 後端管理員控制台</title>
+  <link rel="icon" href="img/bbtlogo.png">
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -60,18 +61,22 @@
       line-height: 1.3 !important;
     }
 
-    /* 桌機版班表：除「場次」欄外，title 與內容文字字級對齊 tournament_type 中文字 */
+    /* 桌機版班表與預覽：除「場次」欄外，title 與內容文字字級對齊 tournament_type 中文字 */
     @media (min-width: 768px) {
       #weeklyDutyBoard table th:not(:nth-child(2)),
-      #weeklyDutyBoard table td:not(:nth-child(2)) {
+      #weeklyDutyBoard table td:not(:nth-child(2)),
+      #rosterPrintArea table th:not(:nth-child(2)),
+      #rosterPrintArea table td:not(:nth-child(2)) {
         font-size: 11px !important;
         line-height: 1.35 !important;
       }
-      #weeklyDutyBoard table td:not(:nth-child(2)) *:not(.tournament-type-badge) {
+      #weeklyDutyBoard table td:not(:nth-child(2)) *:not(.tournament-type-badge),
+      #rosterPrintArea table td:not(:nth-child(2)) *:not(.tournament-type-badge) {
         font-size: 11px !important;
         line-height: 1.35 !important;
       }
-      #weeklyDutyBoard table th:nth-child(2) {
+      #weeklyDutyBoard table th:nth-child(2),
+      #rosterPrintArea table th:nth-child(2) {
         font-size: 11px !important;
       }
     }
@@ -444,7 +449,7 @@
             </tr>
           </thead>
           <tbody id="vacancy-table-body" class="divide-y divide-slate-100 text-xs font-medium text-slate-700">
-            <tr><td colspan="6" class="text-center py-10 text-slate-400">載入中...</td></tr>
+            <tr><td colspan="5" class="text-center py-10 text-slate-400">載入中...</td></tr>
           </tbody>
         </table>
       </div>
