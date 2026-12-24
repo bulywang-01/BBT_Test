@@ -43,7 +43,32 @@ function formatTournamentTypeBadge(type, isDark = false){
   if (isDark) {
     return `<span class="tournament-type-badge inline-block mt-1 px-2 py-0.5 rounded text-[11px] font-bold leading-[1.2] whitespace-nowrap ${cfg.dark}">${cfg.label}</span>`;
   }
-  return `<span class="tournament-type-badge inline-block px-2 py-0.5 rounded border text-[11px] font-bold leading-[1.2] align-middle whitespace-nowrap ${cfg.light}">${cfg.label}</span>`;
+  return `<span class="tournament-type-badge inline-block px-2 py-0.5 rounded border text-[11px] font-bold leading-[1.25] align-top whitespace-nowrap ${cfg.light}">${cfg.label}</span>`;
+}
+
+/* 班表預覽 / PNG 匯出專用徽章（純內聯樣式，避免 html2canvas 背景框偏移） */
+function formatRosterTypeBadge(type){
+  const map = {
+    warmup:       { label: '熱身賽', bg: '#f1f5f9', fg: '#475569', bd: '#cbd5e1' },
+    friendly:     { label: '友誼賽', bg: '#f0f9ff', fg: '#0369a1', bd: '#bae6fd' },
+    regular:      { label: '例行賽', bg: '#eff6ff', fg: '#1d4ed8', bd: '#bfdbfe' },
+    knockout:     { label: '淘汰賽', bg: '#fffbeb', fg: '#b45309', bd: '#fde68a' },
+    quarterfinal: { label: '八強賽', bg: '#fff7ed', fg: '#c2410c', bd: '#fed7aa' },
+    semifinal:    { label: '四強賽', bg: '#fff1f2', fg: '#be123c', bd: '#fecdd3' },
+    final:        { label: '決賽',   bg: '#faf5ff', fg: '#7e22ce', bd: '#e9d5ff' },
+    third_place:  { label: '季軍賽', bg: '#ecfdf5', fg: '#047857', bd: '#a7f3d0' },
+    exhibition:   { label: '表演賽', bg: '#fdf2f8', fg: '#be185d', bd: '#fbcfe8' }
+  };
+
+  const key = String(type || 'regular').toLowerCase().trim();
+  const cfg = map[key] || {
+    label: type || '例行賽',
+    bg: '#f1f5f9',
+    fg: '#475569',
+    bd: '#cbd5e1'
+  };
+
+  return `<span style="display:inline-block;padding:3px 10px;border-radius:6px;border:1px solid ${cfg.bd};background:${cfg.bg};color:${cfg.fg};font-size:12px;font-weight:700;line-height:1.25;white-space:nowrap;">${cfg.label}</span>`;
 }
 
 /* 格式化時間 */
@@ -2161,6 +2186,7 @@ function buildRosterHtml(isPreview = true){
         <span style="
           color:#dc2626;
           font-weight:800;
+          font-size:13px;
         ">
           -
         </span>
@@ -2171,6 +2197,8 @@ function buildRosterHtml(isPreview = true){
     return `
       <span style="
         font-weight:600;
+        font-size:13px;
+        color:#0f172a;
       ">
         ${value}
       </span>
@@ -2230,48 +2258,48 @@ function buildRosterHtml(isPreview = true){
   
                   <tr>
   
-                    <td style="text-align:center;padding:8px 6px;vertical-align:middle;white-space:nowrap;">
+                    <td style="text-align:center;padding:9px 6px;vertical-align:middle;white-space:nowrap;font-size:13px;">
                       ${game.time || ''}
                     </td>
   
                     <td style="
                       text-align:center;
-                      padding:8px 6px;
+                      padding:9px 6px;
                       font-weight:700;
                       color:#2563eb;
                       vertical-align:middle;
                     ">
                       <div style="
-                        display:flex;
+                        display:inline-flex;
                         flex-direction:column;
                         align-items:center;
                         justify-content:center;
                         gap:4px;
                       ">
-                        <span style="white-space:nowrap;line-height:1.25;">${game.game_code || ''}</span>
-                        ${formatTournamentTypeBadge(game.tournament_type, false)}
+                        <span style="white-space:nowrap;line-height:1.25;font-size:13px;">${game.game_code || ''}</span>
+                        ${formatRosterTypeBadge(game.tournament_type)}
                       </div>
                     </td>
   
-                    <td style="text-align:center;padding:8px 6px;vertical-align:middle;white-space:nowrap;">
+                    <td style="text-align:center;padding:9px 6px;vertical-align:middle;white-space:nowrap;font-size:13px;">
                       ${game.category || ''}
                     </td>
   
-                    <td style="text-align:center;padding:8px 6px;vertical-align:middle;">
+                    <td style="text-align:center;padding:9px 6px;vertical-align:middle;font-size:13px;">
                       ${game.away_team || ''}
                       vs
                       ${game.home_team || ''}
                     </td>
   
-                    <td style="text-align:center;padding:8px 6px;vertical-align:middle;white-space:nowrap;">
+                    <td style="text-align:center;padding:9px 6px;vertical-align:middle;white-space:nowrap;">
                       ${renderName(getJudgeName(game,'PU'))}
                     </td>
   
-                    <td style="text-align:center;padding:8px 6px;vertical-align:middle;white-space:nowrap;">
+                    <td style="text-align:center;padding:9px 6px;vertical-align:middle;white-space:nowrap;">
                       ${renderName(getJudgeName(game,'U1'))}
                     </td>
   
-                    <td style="text-align:center;padding:8px 6px;vertical-align:middle;white-space:nowrap;">
+                    <td style="text-align:center;padding:9px 6px;vertical-align:middle;white-space:nowrap;">
                       ${
                         Number(game.umpire_count) >= 4
                           ? renderName(
@@ -2281,7 +2309,7 @@ function buildRosterHtml(isPreview = true){
                       }
                     </td>
   
-                    <td style="text-align:center;padding:8px 6px;vertical-align:middle;white-space:nowrap;">
+                    <td style="text-align:center;padding:9px 6px;vertical-align:middle;white-space:nowrap;">
                       ${
                         Number(game.umpire_count) >= 3
                           ? renderName(
@@ -2291,7 +2319,7 @@ function buildRosterHtml(isPreview = true){
                       }
                     </td>
   
-                    <td style="text-align:center;padding:8px 6px;vertical-align:middle;white-space:nowrap;">
+                    <td style="text-align:center;padding:9px 6px;vertical-align:middle;white-space:nowrap;">
                       ${
                         renderName(
                           getRecordName(
@@ -2302,7 +2330,7 @@ function buildRosterHtml(isPreview = true){
                       }
                     </td>
   
-                    <td style="text-align:center;padding:8px 6px;vertical-align:middle;white-space:nowrap;">
+                    <td style="text-align:center;padding:9px 6px;vertical-align:middle;white-space:nowrap;">
                       ${
                         renderName(
                           getRecordName(
@@ -2313,7 +2341,7 @@ function buildRosterHtml(isPreview = true){
                       }
                     </td>
   
-                    <td style="text-align:center;padding:8px 6px;vertical-align:middle;white-space:nowrap;">
+                    <td style="text-align:center;padding:9px 6px;vertical-align:middle;white-space:nowrap;">
                       ${
                         renderName(
                           getRecordName(
@@ -2341,7 +2369,7 @@ function buildRosterHtml(isPreview = true){
                 background:#f8fafc;
                 border-left:5px solid #f59e0b;
                 padding:10px 14px;
-                font-size:16px;
+                font-size:17px;
                 font-weight:800;
                 color:#0f172a;
                 margin-bottom:6px;
@@ -2354,7 +2382,7 @@ function buildRosterHtml(isPreview = true){
                   width:100%;
                   border-collapse:collapse;
                   table-layout:fixed;
-                  font-size:11px;
+                  font-size:13px;
                 "
               >
   
@@ -2365,17 +2393,17 @@ function buildRosterHtml(isPreview = true){
                     font-weight:800;
                   ">
   
-                    <th style="width:72px;padding:8px 6px;text-align:center;">時間</th>
-                    <th style="width:140px;padding:8px 6px;text-align:center;">場次</th>
-                    <th style="width:96px;padding:8px 6px;text-align:center;">組別</th>
-                    <th style="width:204px;padding:8px 6px;text-align:center;">對戰</th>
-                    <th style="width:86px;padding:8px 6px;text-align:center;">主審</th>
-                    <th style="width:86px;padding:8px 6px;text-align:center;">一壘</th>
-                    <th style="width:86px;padding:8px 6px;text-align:center;">二壘</th>
-                    <th style="width:86px;padding:8px 6px;text-align:center;">三壘</th>
-                    <th style="width:86px;padding:8px 6px;text-align:center;">紀錄</th>
-                    <th style="width:82px;padding:8px 6px;text-align:center;">實習</th>
-                    <th style="width:84px;padding:8px 6px;text-align:center;">影像</th>
+                    <th style="width:72px;padding:9px 6px;text-align:center;">時間</th>
+                    <th style="width:140px;padding:9px 6px;text-align:center;">場次</th>
+                    <th style="width:96px;padding:9px 6px;text-align:center;">組別</th>
+                    <th style="width:204px;padding:9px 6px;text-align:center;">對戰</th>
+                    <th style="width:86px;padding:9px 6px;text-align:center;">主審</th>
+                    <th style="width:86px;padding:9px 6px;text-align:center;">一壘</th>
+                    <th style="width:86px;padding:9px 6px;text-align:center;">二壘</th>
+                    <th style="width:86px;padding:9px 6px;text-align:center;">三壘</th>
+                    <th style="width:86px;padding:9px 6px;text-align:center;">紀錄</th>
+                    <th style="width:82px;padding:9px 6px;text-align:center;">實習</th>
+                    <th style="width:84px;padding:9px 6px;text-align:center;">影像</th>
   
                   </tr>
   
@@ -2404,7 +2432,7 @@ function buildRosterHtml(isPreview = true){
           <div style="
             background:#1e293b;
             color:#fff;
-            font-size:18px;
+            font-size:19px;
             font-weight:800;
             padding:10px 14px;
             border-radius:8px;
@@ -2467,7 +2495,7 @@ function buildRosterHtml(isPreview = true){
 
         <div
           style="
-            font-size:34px;
+            font-size:35px;
             font-weight:900;
             line-height:1.2;
           "
@@ -2484,7 +2512,7 @@ function buildRosterHtml(isPreview = true){
           margin-top:24px;
           color:#475569;
           line-height:2;
-          font-size:14px;
+          font-size:15px;
         "
       >
 
