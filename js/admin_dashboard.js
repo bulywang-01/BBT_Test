@@ -2133,15 +2133,66 @@ function buildRosterData(){
 }
 
 
-// 產生班表資料 - 預覽
+// 產生班表資料 - 預覽（僅放大 Modal 內檢視，不影響離屏 PNG 匯出與表格對齊）
 function showRosterPreview(){
 
   const html =
     buildRosterHtml(true);
 
-  document.getElementById(
-    'rosterPrintArea'
-  ).innerHTML = html;
+  const area =
+    document.getElementById(
+      'rosterPrintArea'
+    );
+
+  area.innerHTML = html;
+
+  const block =
+    area.querySelector('#rosterExportBlock');
+
+  if(block){
+    block.style.width = '100%';
+    block.style.minWidth = '1120px';
+    block.style.padding = '24px 28px';
+
+    const titleEl = block.querySelector('div[style*="font-size:34px"]');
+    if(titleEl){
+      titleEl.style.fontSize = '42px';
+    }
+
+    block.querySelectorAll('div[style*="font-size:18px"]').forEach(el => {
+      el.style.fontSize = '22px';
+    });
+
+    block.querySelectorAll('div[style*="font-size:22px"]').forEach(el => {
+      el.style.fontSize = '26px';
+    });
+
+    block.querySelectorAll('div[style*="font-size:16px"]').forEach(el => {
+      el.style.fontSize = '20px';
+    });
+
+    block.querySelectorAll('div[style*="font-size:14px"]').forEach(el => {
+      el.style.fontSize = '17px';
+    });
+
+    block.querySelectorAll('table').forEach(tbl => {
+      tbl.style.fontSize = '15px';
+    });
+
+    block.querySelectorAll('th').forEach(th => {
+      th.style.padding = '11px 6px';
+      th.style.fontSize = '15px';
+    });
+
+    block.querySelectorAll('td').forEach(td => {
+      td.style.padding = '11px 6px';
+      td.style.fontSize = '15px';
+    });
+
+    block.querySelectorAll('td div[style*="font-size:12px"]').forEach(el => {
+      el.style.fontSize = '14px';
+    });
+  }
 
   document
     .getElementById(
@@ -2601,7 +2652,7 @@ async function exportRosterImage(){
 
 }
 
-// 產生班表資料 - 列印功能
+// 產出班表資料 - 列印功能
 function printRoster(){
 
   const exportEl = document.getElementById('rosterExportBlock');
