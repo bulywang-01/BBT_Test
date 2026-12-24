@@ -19,7 +19,7 @@
   <script src="js/judge_dashboard_admin.js"></script>
 
   <link rel="stylesheet" href="css/admin_dashboard.css">
-  
+
   <script>
     tailwind.config = {
       theme: {
@@ -53,9 +53,23 @@
     .duty-ok{ background:#16a34a; color:#fff; border-radius:999px; padding:2px 8px; font-size:11px; font-weight:700; }
     .duty-miss{ background:#dc2626; color:#facc15; border-radius:999px; padding:2px 8px; font-size:11px; font-weight:700; }
 
-    /* 8 欄高密度 KPI（相容 Tailwind CDN） */
-    @media (min-width: 1280px) {
-      .kpi-row-8 { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+    /* 8 格 KPI 單列：桌機強制 1 列，中/小螢幕自動折行或橫向捲動 */
+    .kpi-strip-8 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .kpi-strip-8 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+    @media (min-width: 1024px) {
+      .kpi-strip-8 {
+        grid-template-columns: repeat(8, minmax(118px, 1fr));
+        overflow-x: auto;
+        padding-bottom: 2px;
+      }
     }
 
     /* 與場次字級一致（主頁缺額清單、本週班表、班表預覽） */
@@ -102,9 +116,18 @@
       margin-right: auto;
     }
 
-    #missing-games-section th:first-child,
-    #missing-games-section td:first-child {
-      text-align: center;
+    /* 缺額清單第一欄「聯賽 / 場次」表頭與內容統一置中對齊 */
+    #missing-games-section table th:first-child,
+    #missing-games-section table td:first-child {
+      text-align: center !important;
+      vertical-align: middle !important;
+    }
+    #missing-games-section table td:first-child > div {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
     }
 
     @media (max-width: 640px) {
@@ -278,7 +301,7 @@
             </tfoot>
           </table>
         </div>
-      
+
         <!-- 紀錄人力 -->
         <div class="bg-white border border-emerald-200 rounded-2xl p-4 shadow-sm">
           <div class="flex items-center justify-between mb-3">
@@ -311,7 +334,7 @@
           </table>
         </div>
       </div>
-    
+
       <!-- 本週派遣班表 -->
       <div class="lg:col-span-9 bg-gradient-to-r from-slate-900 to-slate-800 rounded-2xl p-4 shadow-xl text-white h-full flex flex-col">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-3 mb-3 border-b border-white/10">
@@ -335,7 +358,7 @@
       </div>
     </section>
 
-    <!-- 整合 KPI 區塊：8 個數據單列高密度（賽事營運 + 人員帳號） -->
+    <!-- 整合 KPI：8 個數據單列呈現 -->
     <section class="space-y-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center space-x-2">
@@ -348,107 +371,99 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-2 sm:grid-cols-4 kpi-row-8 gap-2.5">
-        <!-- 1. 全年賽程總數 -->
-        <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm min-w-0">
+      <div class="kpi-strip-8">
+        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm min-w-0">
           <div class="flex items-center justify-between text-slate-500">
             <span class="text-[11px] font-bold truncate">全年賽程</span>
             <i data-lucide="trophy" class="w-3.5 h-3.5 text-brand-600 shrink-0"></i>
           </div>
-          <div class="mt-1.5 flex items-baseline justify-between gap-1">
-            <span id="totalGames" class="text-xl font-black text-slate-900 tracking-tight tabular-nums">--</span>
-            <span class="text-[10px] font-bold text-slate-400 shrink-0">場</span>
+          <div class="mt-1 flex items-baseline justify-between gap-1">
+            <span id="totalGames" class="text-xl font-black text-slate-900 tabular-nums">--</span>
+            <span class="text-[10px] text-slate-400">場</span>
           </div>
-          <div class="w-full bg-slate-100 rounded-full h-1 mt-2"><div class="bg-brand-600 h-1 rounded-full w-full"></div></div>
+          <div class="w-full bg-slate-100 rounded-full h-1 mt-1.5"><div class="bg-brand-600 h-1 rounded-full w-full"></div></div>
         </div>
 
-        <!-- 2. 已完賽 -->
-        <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm min-w-0">
+        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm min-w-0">
           <div class="flex items-center justify-between text-slate-500">
             <span class="text-[11px] font-bold truncate">已完賽</span>
             <i data-lucide="check-circle" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
           </div>
-          <div class="mt-1.5 flex items-baseline justify-between gap-1">
-            <span id="completedGames" class="text-xl font-black text-emerald-600 tracking-tight tabular-nums">--</span>
-            <span class="text-[10px] font-bold text-slate-400 shrink-0">場</span>
+          <div class="mt-1 flex items-baseline justify-between gap-1">
+            <span id="completedGames" class="text-xl font-black text-emerald-600 tabular-nums">--</span>
+            <span class="text-[10px] text-slate-400">場</span>
           </div>
-          <div class="w-full bg-slate-100 rounded-full h-1 mt-2"><div id="completedBar" class="bg-emerald-500 h-1 rounded-full" style="width:0%"></div></div>
+          <div class="w-full bg-slate-100 rounded-full h-1 mt-1.5"><div id="completedBar" class="bg-emerald-500 h-1 rounded-full" style="width:0%"></div></div>
         </div>
 
-        <!-- 3. 未完賽 -->
-        <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm min-w-0">
+        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm min-w-0">
           <div class="flex items-center justify-between text-slate-500">
             <span class="text-[11px] font-bold truncate">未完賽</span>
             <i data-lucide="hourglass" class="w-3.5 h-3.5 text-brand-500 shrink-0"></i>
           </div>
-          <div class="mt-1.5 flex items-baseline justify-between gap-1">
-            <span id="pendingGames" class="text-xl font-black text-brand-600 tracking-tight tabular-nums">--</span>
-            <span class="text-[10px] font-bold text-slate-400 shrink-0">待執行</span>
+          <div class="mt-1 flex items-baseline justify-between gap-1">
+            <span id="pendingGames" class="text-xl font-black text-brand-600 tabular-nums">--</span>
+            <span class="text-[10px] text-slate-400">待執行</span>
           </div>
-          <div class="w-full bg-slate-100 rounded-full h-1 mt-2"><div id="pendingBar" class="bg-brand-500 h-1 rounded-full" style="width:0%"></div></div>
+          <div class="w-full bg-slate-100 rounded-full h-1 mt-1.5"><div id="pendingBar" class="bg-brand-500 h-1 rounded-full" style="width:0%"></div></div>
         </div>
 
-        <!-- 4. 本週賽事 -->
-        <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm min-w-0">
+        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm min-w-0">
           <div class="flex items-center justify-between text-slate-500">
             <span class="text-[11px] font-bold truncate">本週賽事</span>
             <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-500 shrink-0"></i>
           </div>
-          <div class="mt-1.5 flex items-baseline justify-between gap-1">
-            <span id="weekGames" class="text-xl font-black text-amber-500 tracking-tight tabular-nums">--</span>
-            <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 shrink-0">焦點</span>
+          <div class="mt-1 flex items-baseline justify-between gap-1">
+            <span id="weekGames" class="text-xl font-black text-amber-500 tabular-nums">--</span>
+            <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">焦點</span>
           </div>
-          <div class="w-full bg-slate-100 rounded-full h-1 mt-2"><div id="weekBar" class="bg-amber-500 h-1 rounded-full" style="width:0%"></div></div>
+          <div class="w-full bg-slate-100 rounded-full h-1 mt-1.5"><div id="weekBar" class="bg-amber-500 h-1 rounded-full" style="width:0%"></div></div>
         </div>
 
-        <!-- 5. 帳號總數 -->
-        <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm min-w-0 flex flex-col justify-between">
+        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm min-w-0 flex flex-col justify-between">
           <div class="flex items-center justify-between text-slate-500">
             <span class="text-[11px] font-bold truncate">帳號總數</span>
-            <span class="p-1 bg-indigo-50 text-indigo-600 rounded-lg shrink-0"><i data-lucide="users" class="w-3.5 h-3.5"></i></span>
+            <i data-lucide="users" class="w-3.5 h-3.5 text-indigo-600 shrink-0"></i>
           </div>
-          <div class="mt-1.5 flex items-baseline justify-between gap-1">
+          <div class="mt-1 flex items-baseline justify-between gap-1">
             <span id="totalUsers" class="text-xl font-black text-slate-900 tabular-nums">-</span>
-            <span class="text-[10px] text-slate-400 shrink-0">人</span>
+            <span class="text-[10px] text-slate-400">人</span>
           </div>
           <div class="text-[10px] text-slate-400 mt-1.5 truncate">系統帳號</div>
         </div>
 
-        <!-- 6. 裁判總人數 -->
-        <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm min-w-0 flex flex-col justify-between">
+        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm min-w-0 flex flex-col justify-between">
           <div class="flex items-center justify-between text-slate-500">
             <span class="text-[11px] font-bold truncate">裁判人數</span>
-            <span class="p-1 bg-blue-50 text-blue-600 rounded-lg shrink-0"><i data-lucide="flag" class="w-3.5 h-3.5"></i></span>
+            <i data-lucide="flag" class="w-3.5 h-3.5 text-blue-600 shrink-0"></i>
           </div>
-          <div class="mt-1.5 flex items-baseline justify-between gap-1">
+          <div class="mt-1 flex items-baseline justify-between gap-1">
             <span id="totalJudges" class="text-xl font-black text-slate-900 tabular-nums">-</span>
-            <span class="text-[10px] text-slate-400 shrink-0">人</span>
+            <span class="text-[10px] text-slate-400">人</span>
           </div>
           <div class="text-[10px] text-slate-400 mt-1.5 truncate">執法資格</div>
         </div>
 
-        <!-- 7. 紀錄員總人數 -->
-        <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm min-w-0 flex flex-col justify-between">
+        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm min-w-0 flex flex-col justify-between">
           <div class="flex items-center justify-between text-slate-500">
             <span class="text-[11px] font-bold truncate">紀錄人數</span>
-            <span class="p-1 bg-emerald-50 text-emerald-600 rounded-lg shrink-0"><i data-lucide="notebook-pen" class="w-3.5 h-3.5"></i></span>
+            <i data-lucide="notebook-pen" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
           </div>
-          <div class="mt-1.5 flex items-baseline justify-between gap-1">
+          <div class="mt-1 flex items-baseline justify-between gap-1">
             <span id="totalRecords" class="text-xl font-black text-slate-900 tabular-nums">-</span>
-            <span class="text-[10px] text-slate-400 shrink-0">人</span>
+            <span class="text-[10px] text-slate-400">人</span>
           </div>
-          <div class="text-[10px] text-slate-400 mt-1.5 truncate">紀錄／見習／影</div>
+          <div class="text-[10px] text-slate-400 mt-1.5 truncate">紀錄/見習/影</div>
         </div>
 
-        <!-- 8. 系統管理員 -->
-        <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm min-w-0 flex flex-col justify-between">
+        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm min-w-0 flex flex-col justify-between">
           <div class="flex items-center justify-between text-slate-500">
             <span class="text-[11px] font-bold truncate">管理員</span>
-            <span class="p-1 bg-purple-50 text-purple-600 rounded-lg shrink-0"><i data-lucide="shield-alert" class="w-3.5 h-3.5"></i></span>
+            <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-purple-600 shrink-0"></i>
           </div>
-          <div class="mt-1.5 flex items-baseline justify-between gap-1">
+          <div class="mt-1 flex items-baseline justify-between gap-1">
             <span id="totalAdmins" class="text-xl font-black text-slate-900 tabular-nums">-</span>
-            <span class="text-[10px] text-slate-400 shrink-0">人</span>
+            <span class="text-[10px] text-slate-400">人</span>
           </div>
           <div class="text-[10px] text-slate-400 mt-1.5 truncate">後台權限</div>
         </div>
@@ -474,7 +489,7 @@
         <table class="w-full text-left border-collapse">
           <thead>
             <tr class="bg-slate-50 text-slate-500 text-[11px] font-black uppercase tracking-wider border-b border-slate-200">
-              <th class="py-3 px-4 whitespace-nowrap">聯賽 / 場次</th>
+              <th class="py-3 px-4 whitespace-nowrap text-center">聯賽 / 場次</th>
               <th class="py-3 px-4 whitespace-nowrap">賽事時間</th>
               <th class="py-3 px-4 whitespace-nowrap">對戰隊伍</th>
               <th class="py-3 px-4 whitespace-nowrap">球場地點</th>
