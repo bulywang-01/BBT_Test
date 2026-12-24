@@ -41,9 +41,9 @@ function formatTournamentTypeBadge(type, isDark = false){
   };
 
   if (isDark) {
-    return `<span class="tournament-type-badge inline-block mt-1 px-1.5 py-0.5 rounded text-[11px] font-bold leading-snug whitespace-nowrap ${cfg.dark}">${cfg.label}</span>`;
+    return `<span class="tournament-type-badge inline-block mt-1 px-2 py-0.5 rounded text-[11px] font-bold leading-snug whitespace-nowrap ${cfg.dark}">${cfg.label}</span>`;
   }
-  return `<span class="tournament-type-badge inline-flex items-center justify-center px-1.5 py-0.5 rounded border text-[11px] font-bold leading-snug whitespace-nowrap ${cfg.light}">${cfg.label}</span>`;
+  return `<span class="tournament-type-badge inline-flex items-center justify-center px-2 py-0.5 rounded border text-[11px] font-bold leading-snug whitespace-nowrap ${cfg.light}">${cfg.label}</span>`;
 }
 
 /* 格式化時間 */
@@ -2244,7 +2244,7 @@ function buildRosterHtml(isPreview = true){
                       overflow:visible;
                     ">
                       <div style="white-space:nowrap;">${game.game_code || ''}</div>
-                      <div style="margin-top:3px;overflow:visible;">
+                      <div style="margin-top:4px;overflow:visible;">
                         ${formatTournamentTypeBadge(game.tournament_type, false)}
                       </div>
                     </td>
@@ -2362,16 +2362,16 @@ function buildRosterHtml(isPreview = true){
                   ">
   
                     <th style="width:72px;padding:8px 6px;text-align:center;">時間</th>
-                    <th style="width:112px;padding:8px 6px;text-align:center;">場次</th>
+                    <th style="width:136px;padding:8px 6px;text-align:center;">場次</th>
                     <th style="width:96px;padding:8px 6px;text-align:center;">組別</th>
-                    <th style="width:240px;padding:8px 6px;text-align:center;">對戰</th>
-                    <th style="width:86px;padding:8px 6px;text-align:center;">主審</th>
-                    <th style="width:86px;padding:8px 6px;text-align:center;">一壘</th>
-                    <th style="width:86px;padding:8px 6px;text-align:center;">二壘</th>
-                    <th style="width:86px;padding:8px 6px;text-align:center;">三壘</th>
-                    <th style="width:86px;padding:8px 6px;text-align:center;">紀錄</th>
-                    <th style="width:82px;padding:8px 6px;text-align:center;">實習</th>
-                    <th style="width:86px;padding:8px 6px;text-align:center;">影像</th>
+                    <th style="width:216px;padding:8px 6px;text-align:center;">對戰</th>
+                    <th style="width:84px;padding:8px 6px;text-align:center;">主審</th>
+                    <th style="width:84px;padding:8px 6px;text-align:center;">一壘</th>
+                    <th style="width:84px;padding:8px 6px;text-align:center;">二壘</th>
+                    <th style="width:84px;padding:8px 6px;text-align:center;">三壘</th>
+                    <th style="width:84px;padding:8px 6px;text-align:center;">紀錄</th>
+                    <th style="width:80px;padding:8px 6px;text-align:center;">實習</th>
+                    <th style="width:82px;padding:8px 6px;text-align:center;">影像</th>
   
                   </tr>
   
@@ -2548,15 +2548,23 @@ async function exportRosterImage(){
       });
     }));
 
+    const exportWidth = target.offsetWidth || target.scrollWidth;
+    const exportHeight = target.offsetHeight || target.scrollHeight;
+
     const canvas = await html2canvas(
       target,
       {
-        scale: 2.5,
+        scale: 2,
         useCORS: true,
         backgroundColor: '#ffffff',
-        width: target.scrollWidth,
-        height: target.scrollHeight,
-        windowWidth: target.scrollWidth + 80
+        x: 0,
+        y: 0,
+        scrollX: 0,
+        scrollY: 0,
+        width: exportWidth,
+        height: exportHeight,
+        windowWidth: exportWidth,
+        windowHeight: exportHeight
       }
     );
 
