@@ -109,24 +109,24 @@ function persistSessionPhotoAndProfile_(userObj) {
   if (!userObj || !session) return;
   const latestPhoto = extractPhotoFromAny_(userObj);
 
-  if (userObj.name) session.name = userObj.name;
-  if (userObj.phone !== undefined) session.phone = userObj.phone;
-  if (userObj.level) session.level = userObj.level;
-  if (userObj.email !== undefined) session.email = userObj.email;
-  if (userObj.note !== undefined) session.note = userObj.note;
-  if (userObj.team !== undefined) session.team = userObj.team;
+  if (typeof userObj.name === 'string' && userObj.name.trim()) session.name = userObj.name.trim();
+  if (userObj.phone !== undefined && userObj.phone !== null) session.phone = userObj.phone;
+  if (typeof userObj.level === 'string' && userObj.level.trim()) session.level = userObj.level.trim();
+  if (userObj.email !== undefined && userObj.email !== null) session.email = userObj.email;
+  if (userObj.note !== undefined && userObj.note !== null) session.note = userObj.note;
+  if (userObj.team !== undefined && userObj.team !== null) session.team = userObj.team;
   if (latestPhoto) {
     session.photo_url = latestPhoto;
     session.photo = latestPhoto;
   }
 
   const patch = {
-    ...(userObj.name ? { name: userObj.name } : {}),
-    ...(userObj.phone !== undefined ? { phone: userObj.phone } : {}),
-    ...(userObj.level ? { level: userObj.level } : {}),
-    ...(userObj.email !== undefined ? { email: userObj.email } : {}),
-    ...(userObj.note !== undefined ? { note: userObj.note } : {}),
-    ...(userObj.team !== undefined ? { team: userObj.team } : {}),
+    ...(typeof userObj.name === 'string' && userObj.name.trim() ? { name: userObj.name.trim() } : {}),
+    ...(userObj.phone !== undefined && userObj.phone !== null ? { phone: userObj.phone } : {}),
+    ...(typeof userObj.level === 'string' && userObj.level.trim() ? { level: userObj.level.trim() } : {}),
+    ...(userObj.email !== undefined && userObj.email !== null ? { email: userObj.email } : {}),
+    ...(userObj.note !== undefined && userObj.note !== null ? { note: userObj.note } : {}),
+    ...(userObj.team !== undefined && userObj.team !== null ? { team: userObj.team } : {}),
     ...(latestPhoto ? { photo_url: latestPhoto, photo: latestPhoto } : {})
   };
 
@@ -270,7 +270,6 @@ function handleProfilePhotoChange(event) {
   reader.readAsDataURL(file);
 }
 
-// 開啟個人資料設定彈窗並載入最新資料
 function openProfileModal() {
   const overlay = document.getElementById('profile-overlay');
   const loadingEl = document.getElementById('profile-loading');
@@ -330,7 +329,6 @@ function openProfileModal() {
   });
 }
 
-// 透過隱藏 iframe + form 提交 POST，避免跨網域 CORS 預檢攔截與 URL 過長
 function postProfileViaHiddenForm_(payload, onDone) {
   const iframeName = 'pf_post_iframe_' + Date.now();
   const callbackName = 'pfPostCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
@@ -384,7 +382,8 @@ function postProfileViaHiddenForm_(payload, onDone) {
     }, latest => {
       const u = extractUserPayloadFromResponse_(latest);
       const photo = extractPhotoFromAny_(latest) || extractPhotoFromAny_(u);
-      if (u || photo) {
+      const matchedName = u && String(u.name || '').trim() === String(payload.name || '').trim();
+      if (u && matchedName && (photo || !payload.photo_base64)) {
         onDone({ result: 'ok', user: u, photo_url: photo });
       } else {
         onDone({ result: 'error', message: '上傳逾時或網路異常，請重新整理確認' });
@@ -393,7 +392,6 @@ function postProfileViaHiddenForm_(payload, onDone) {
   }, 15000);
 }
 
-// 送出個人資料更新（含照片上傳至 Drive BBT_img）
 function submitProfileForm(event) {
   event.preventDefault();
   if (!session) return;
@@ -526,7 +524,7 @@ function loadHomeCourses() {
 
     const cleanDate = (raw) => {
       if (!raw) return '';
-      let str = String(raw).trim();
+      const str = String(raw).trim();
       if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
       if (str.includes('T')) return str.split('T')[0];
       const d = new Date(str);
@@ -861,9 +859,13 @@ function loadDashboard() {
  *********************************************************/
 function parseDate(str) {
   if (!str) return null;
-  const s = String(str).replace(/-/g, '/');
-  const d = new Date(s);
-  return isNaN(d) ? null : d;
+  const raw = String(str).trim();
+  const m = raw.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  if (m) {
+    return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  }
+  const d = new Date(raw.replace(/-/g, '/'));
+  return isNaN(d.getTime()) ? null : d;
 }
 
 function getTime(g) {
@@ -879,8 +881,8 @@ function getTime(g) {
 
 function formatDateTW(dateStr) {
   if (!dateStr) return '';
-  const d = new Date(String(dateStr).replace(/\//g, '-'));
-  if (isNaN(d.getTime())) return String(dateStr);
+  const d = parseDate(dateStr);
+  if (!d) return String(dateStr);
   const m = d.getMonth() + 1;
   const day = d.getDate();
   const w = ['日', '一', '二', '三', '四', '五', '六'][d.getDay()];
@@ -922,7 +924,7 @@ function openMySchedule() {
     }
 
     const games = (res.games || []).map(safeMerge);
-    const s = getSession ? getSession() : session;
+    const s = typeof getSession === 'function' ? getSession() : session;
 
     games.forEach(g => {
       g.my_position = '';
@@ -953,8 +955,8 @@ function openMySchedule() {
     }
 
     myGames.sort((a, b) => {
-      const da = new Date(`${a.date} ${getTime(a)}`);
-      const db = new Date(`${b.date} ${getTime(b)}`);
+      const da = new Date(`${String(a.date).replace(/-/g, '/')} ${getTime(a)}`);
+      const db = new Date(`${String(b.date).replace(/-/g, '/')} ${getTime(b)}`);
       return da - db;
     });
 
@@ -1050,7 +1052,7 @@ function openWeeklySchedule() {
 
     let html = '';
     Object.keys(dateGroups)
-      .sort((a, b) => new Date(a) - new Date(b))
+      .sort((a, b) => parseDate(a) - parseDate(b))
       .forEach(date => {
         html += `<div style="font-size:18px; font-weight:800; margin:12px 0 6px; color:#1a237e;">${date}</div>`;
         const fieldGroups = dateGroups[date];
@@ -1059,7 +1061,7 @@ function openWeeklySchedule() {
           .sort()
           .forEach(field => {
             const list = fieldGroups[field];
-            list.sort((a, b) => new Date(a.date + ' ' + a.time) - new Date(b.date + ' ' + b.time));
+            list.sort((a, b) => new Date(`${String(a.date).replace(/-/g, '/')} ${a.time || ''}`) - new Date(`${String(b.date).replace(/-/g, '/')} ${b.time || ''}`));
 
             html += `<div class="league-field-header">📍 ${field}（${list.length}場）</div>`;
             html += renderWeeklyTable(list);
@@ -1262,7 +1264,6 @@ function normalizeDutyStatus_(raw) {
   }
   return s;
 }
-
 
 /*********************************************************
  * 🎓 個人課程統計模組（同步 course.html 完訓判定，供首頁 KPI 與個人數據分析共用）
@@ -1851,7 +1852,7 @@ function loadHomeAnnouncements() {
           <div class="notice-item">
             ${headerRow}
             <div style="color: #334155; font-size: 13px; line-height: 1.6; word-break: break-word;">
-              ${item.content_html}
+              ${item.content_html || ''}
             </div>
           </div>
         `;
@@ -1910,7 +1911,7 @@ function loadAdminAnnouncementList() {
               <span style="font-size:11px; color:#64748b;">${dateRange}</span>
             </div>
             <div style="font-size:13px; color:#0f172a; line-height:1.4; word-break:break-word;">
-              ${item.title ? `<strong>[${item.title}]</strong> ` : ''}${item.content_html}
+              ${item.title ? `<strong>[${item.title}]</strong> ` : ''}${item.content_html || ''}
             </div>
           </div>
           <div style="display:flex; flex-direction:column; gap:4px; flex-shrink:0;">
