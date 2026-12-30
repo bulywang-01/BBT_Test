@@ -106,35 +106,85 @@
       display: block;
     }
 
-    .stats-grid-4 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      align-content: stretch;
-      min-width: 0;
-      width: 100%;
-    }
-
-    .stat-card {
+    .kpi-matrix {
       background: #ffffff;
       border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 9px 12px;
-      text-align: left;
+      border-radius: 10px;
+      padding: 8px 10px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 4px;
-      transition: transform 0.2s, border-color 0.2s;
+      gap: 5px;
       min-width: 0;
-      font-family: inherit;
+      width: 100%;
     }
-    .stat-card:hover { border-color: #94a3b8; }
-
-    .stat-title { font-size: 11px; font-weight: 700; color: #475569; white-space: nowrap; font-family: inherit; }
-    .stat-val-row { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; flex-wrap: wrap; }
-    .stat-value { font-size: 20px; font-weight: 900; color: #1e3a8a; line-height: 1.1; font-family: inherit; }
-    .stat-sub { font-size: 10px; color: #64748b; font-weight: 700; white-space: nowrap; font-family: inherit; }
+    .kpi-matrix-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #64748b;
+      text-align: center;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .kpi-matrix-head .kpi-col-label { text-align: left; }
+    .kpi-matrix-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
+      gap: 4px;
+      align-items: center;
+      padding: 4px 0;
+      border-bottom: 1px dashed #f1f5f9;
+    }
+    .kpi-matrix-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .kpi-row-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #334155;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kpi-cell {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 4px 4px;
+      text-align: center;
+      line-height: 1.15;
+      min-width: 0;
+    }
+    .kpi-cell-year {
+      background: #eff6ff;
+      border-color: #dbeafe;
+    }
+    .kpi-cell-career {
+      background: #f8fafc;
+      border-color: #e2e8f0;
+    }
+    .kpi-num {
+      font-size: 16px;
+      font-weight: 900;
+      color: #1e3a8a;
+      display: inline-block;
+    }
+    .kpi-cell-career .kpi-num { color: #0f172a; }
+    .kpi-unit {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #64748b;
+      margin-left: 1px;
+    }
+    .kpi-sub {
+      display: block;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #059669;
+      margin-top: 1px;
+      white-space: nowrap;
+    }
 
     .kpi-progress-track {
       background: #e2e8f0;
@@ -696,13 +746,11 @@
       .home-photo-card {
         min-height: 126px;
       }
-      .stats-grid-4 {
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        gap: 6px;
-      }
-      .stat-card { padding: 7px 8px; }
-      .stat-title { font-size: 10.5px; }
-      .stat-value { font-size: 18px; }
+      .kpi-matrix { padding: 6px 8px; gap: 3px; }
+      .kpi-row-label { font-size: 11px; }
+      .kpi-num { font-size: 14px; }
+      .kpi-unit { font-size: 9px; }
+      .kpi-sub { font-size: 9px; }
       .download-grid { grid-template-columns: 1fr; }
       .system-center {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1062,26 +1110,32 @@
           />
         </div>
 
-        <div class="stats-grid-4">
-          <div class="stat-card">
-            <div class="stat-title">🧑‍⚖️ 裁判場次</div>
-            <div class="stat-val-row"><span class="stat-value" id="stat-judge">--</span></div>
-            <div class="kpi-progress-track"><div class="kpi-progress-fill-blue" id="fill-judge"></div></div>
+        <div class="kpi-matrix">
+          <div class="kpi-matrix-head">
+            <span class="kpi-col-label">項目</span>
+            <span>年度</span>
+            <span>生涯</span>
           </div>
-          <div class="stat-card">
-            <div class="stat-title">📝 紀錄場次</div>
-            <div class="stat-val-row"><span class="stat-value" id="stat-record">--</span></div>
-            <div class="kpi-progress-track"><div class="kpi-progress-fill-green" id="fill-record"></div></div>
+          <div class="kpi-matrix-row">
+            <span class="kpi-row-label">🧑‍⚖️ 裁判</span>
+            <div class="kpi-cell kpi-cell-year"><span class="kpi-num" id="stat-judge">--</span><span class="kpi-unit">場</span></div>
+            <div class="kpi-cell kpi-cell-career"><span class="kpi-num" id="stat-judge-career">--</span><span class="kpi-unit">場</span></div>
           </div>
-          <div class="stat-card">
-            <div class="stat-title">📊 年度總計</div>
-            <div class="stat-val-row"><span class="stat-value" id="stat-total">--</span></div>
-            <div class="kpi-progress-track"><div class="kpi-progress-fill-amber" id="fill-total"></div></div>
+          <div class="kpi-matrix-row">
+            <span class="kpi-row-label">📝 紀錄</span>
+            <div class="kpi-cell kpi-cell-year"><span class="kpi-num" id="stat-record">--</span><span class="kpi-unit">場</span></div>
+            <div class="kpi-cell kpi-cell-career"><span class="kpi-num" id="stat-record-career">--</span><span class="kpi-unit">場</span></div>
           </div>
-          <div class="stat-card">
-            <div class="stat-title">📈 出勤率</div>
-            <div class="stat-val-row"><span class="stat-value" id="stat-rate">--</span></div>
-            <div class="kpi-progress-track"><div class="kpi-progress-fill-purple" id="fill-rate" style="width: 0%;"></div></div>
+          <div class="kpi-matrix-row">
+            <span class="kpi-row-label">🎓 課程</span>
+            <div class="kpi-cell kpi-cell-year">
+              <span class="kpi-num" id="stat-course">--</span><span class="kpi-unit">門</span>
+              <span class="kpi-sub" id="stat-course-hr">-- hr</span>
+            </div>
+            <div class="kpi-cell kpi-cell-career">
+              <span class="kpi-num" id="stat-course-career">--</span><span class="kpi-unit">門</span>
+              <span class="kpi-sub" id="stat-course-career-hr">-- hr</span>
+            </div>
           </div>
         </div>
       </div>
