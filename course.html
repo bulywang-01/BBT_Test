@@ -324,6 +324,15 @@
       return byDate || byText;
     }
 
+    function isCourseCompleted(item) {
+      if (!item || item.status === 'cancelled' || item.status === 'waitlist') return false;
+      const rawIn = String(item.checkin_time || item.checkinTime || item.check_in || '').trim();
+      const rawOut = String(item.checkout_time || item.checkoutTime || item.check_out || '').trim();
+      const hasIn = rawIn !== '' && rawIn !== '-' && rawIn !== 'undefined' && rawIn !== 'null';
+      const hasOut = rawOut !== '' && rawOut !== '-' && rawOut !== 'undefined' && rawOut !== 'null';
+      return hasIn && hasOut;
+    }
+
     function setTypeFilter(type) {
       currentFilter = type;
       document.querySelectorAll('.filter-btn').forEach(btn => {
@@ -816,10 +825,7 @@
         }
         groupedByYear[year].items.push(mergedItem);
 
-        const rawIn = String(mergedItem.checkin_time || mergedItem.checkinTime || '').trim();
-        const rawOut = String(mergedItem.checkout_time || mergedItem.checkoutTime || '').trim();
-        const isDone = (rawIn && rawIn !== '-' && rawIn !== 'null') && (rawOut && rawOut !== '-' && rawOut !== 'null');
-        if (isDone && mergedItem.status !== 'cancelled') {
+        if (isCourseCompleted(mergedItem)) {
           groupedByYear[year].totalEarnedHours += (Number(mergedItem.training_hours) || 0);
         }
       });
@@ -879,6 +885,7 @@
       const isWaitlist = item.status === 'waitlist';
       const isPaid = item.payment_status === 'paid';
       const courseHours = Number(item.training_hours) || 0;
+      const isCompleted = isCourseCompleted(item);
 
       const rawAtm = String(item.payment_account || '').trim();
       const hasAtm = rawAtm && rawAtm !== '未填寫' && rawAtm !== '-';
@@ -903,6 +910,12 @@
       const scoreVal = item.score !== undefined && item.score !== '' && item.score !== null ? String(item.score).trim() : '';
       const scoreNum = scoreVal !== '' && !isNaN(Number(scoreVal)) ? Number(scoreVal) : null;
       const isFailed = scoreNum !== null && scoreNum < 60;
+      const scoreText = scoreNum !== null
+        ? `${scoreNum} 分`
+        : (isCompleted ? '已登錄' : '未登錄');
+      const scoreClass = isFailed
+        ? 'text-rose-600 font-black'
+        : (scoreNum !== null || isCompleted ? 'text-emerald-600 font-bold' : 'text-blue-600');
       const isVerified = String(item.certificate_verified || '').toLowerCase() === 'verified';
 
       let rawCertType = String(item.certificate_type || '').trim();
@@ -975,7 +988,7 @@
           </td>
           <td class="p-3 whitespace-nowrap">
             <div class="font-bold text-slate-700">${courseHours} hr</div>
-            <div class="text-[11px] ${isFailed ? 'text-rose-600 font-black' : 'text-blue-600'}">${scoreNum !== null ? scoreNum + ' 分' : '未登錄'}</div>
+            <div class="text-[11px] ${scoreClass}">${scoreText}</div>
           </td>
           <td class="p-3">
             <div class="text-[11px]">${certHtml}</div>
