@@ -109,12 +109,13 @@
     .kpi-table-wrap {
       background: #ffffff;
       border: 1px solid #cbd5e1;
-      border-radius: 10px;
+      border-radius: 12px;
       overflow: hidden;
       min-width: 0;
       width: 100%;
       display: flex;
       align-items: stretch;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
     .kpi-table {
       width: 100%;
@@ -124,7 +125,7 @@
     }
     .kpi-table th,
     .kpi-table td {
-      padding: 9px 14px;
+      padding: 8px 14px;
       text-align: center;
       vertical-align: middle;
       border-bottom: 1px solid #e2e8f0;
@@ -140,7 +141,7 @@
       font-size: 12px;
       font-weight: 800;
       padding: 8px 14px;
-      letter-spacing: 1px;
+      letter-spacing: 0.8px;
     }
     .kpi-table thead th.col-item {
       text-align: left;
@@ -149,12 +150,12 @@
       color: #334155;
     }
     .kpi-table thead th.col-year {
-      background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+      background: #eff6ff;
       color: #1e3a8a;
       width: 36%;
     }
     .kpi-table thead th.col-career {
-      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+      background: #f8fafc;
       color: #0f172a;
       width: 36%;
     }
@@ -171,14 +172,14 @@
     }
     .kpi-table tbody td.cell-item {
       text-align: left;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 800;
       color: #1e293b;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       background: #ffffff;
-      padding-left: 16px;
+      padding-left: 14px;
     }
     .kpi-table tbody td.cell-year {
       background: #fbfdff;
@@ -186,8 +187,16 @@
     .kpi-table tbody td.cell-career {
       background: #ffffff;
     }
+    .kpi-table tbody tr.row-league td {
+      background: #f8fafc;
+      padding: 7px 14px;
+    }
+    .kpi-table tbody tr.row-league td.cell-item {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
     .kpi-num {
-      font-size: 22px;
+      font-size: 20px;
       font-weight: 900;
       color: #1d4ed8;
       display: inline-block;
@@ -209,6 +218,38 @@
       color: #047857;
       vertical-align: middle;
       white-space: nowrap;
+    }
+    .league-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .league-badge.lv-A {
+      background: linear-gradient(135deg, #fef9c3 0%, #fde047 100%);
+      color: #854d0e;
+      border-color: #eab308;
+    }
+    .league-badge.lv-B {
+      background: linear-gradient(135deg, #f1f5f9 0%, #cbd5e1 100%);
+      color: #1e293b;
+      border-color: #94a3b8;
+    }
+    .league-badge.lv-C {
+      background: linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%);
+      color: #9a3412;
+      border-color: #fb923c;
+    }
+    .league-badge.lv-N {
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #6ee7b7;
     }
 
     .kpi-progress-track {
@@ -1145,6 +1186,13 @@
               </tr>
             </thead>
             <tbody>
+              <tr class="row-league">
+                <td class="cell-item">🏅 聯盟等級</td>
+                <td colspan="2" style="text-align:left; padding-left:16px;">
+                  <span id="stat-league-badge" class="league-badge lv-N" data-league-level="N">育成組 · N</span>
+                  <span id="stat-league-hint" style="font-size:11px; color:#64748b; margin-left:8px; font-weight:700;">金(A) ＞ 銀(B) ＞ 銅(C) ＞ 育成(N)</span>
+                </td>
+              </tr>
               <tr>
                 <td class="cell-item">🧑‍⚖️ 裁判</td>
                 <td class="cell-year"><span class="kpi-num" id="stat-judge">--</span></td>
@@ -1853,5 +1901,29 @@
       <button class="close-btn full" onclick="hideOverlay('cms-announcement-overlay')">關閉</button>
     </div>
   </div>
+  <script>
+    const LEAGUE_LEVEL_MAP = {
+      A: { label: '金組', code: 'A', cls: 'lv-A', icon: '🥇' },
+      B: { label: '銀組', code: 'B', cls: 'lv-B', icon: '🥈' },
+      C: { label: '銅組', code: 'C', cls: 'lv-C', icon: '🥉' },
+      N: { label: '育成組', code: 'N', cls: 'lv-N', icon: '🌱' }
+    };
+
+    function applyLeagueLevelKpi(rawLevel) {
+      const code = String(rawLevel || 'N').trim().toUpperCase();
+      const info = LEAGUE_LEVEL_MAP[code] || LEAGUE_LEVEL_MAP.N;
+      const badge = document.getElementById('stat-league-badge');
+      if (!badge) return;
+      badge.className = 'league-badge ' + info.cls;
+      badge.dataset.leagueLevel = info.code;
+      badge.textContent = `${info.icon} ${info.label} · ${info.code}`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const session = (typeof getSession === 'function') ? getSession() : null;
+      const levelFromSession = session && (session.league_level || session.leagueLevel);
+      applyLeagueLevelKpi(levelFromSession || 'N');
+    });
+  </script>
 </body>
 </html>
