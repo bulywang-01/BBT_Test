@@ -17,11 +17,58 @@ const DEFAULT_PROFILE_PHOTO_SVG =
     '</svg>'
   );
 
+const LEAGUE_LEVEL_META_ = {
+  A: { code: 'A', label: '金', icon: '🥇', cls: 'lv-A', color: '#854d0e' },
+  B: { code: 'B', label: '銀', icon: '🥈', cls: 'lv-B', color: '#1e293b' },
+  C: { code: 'C', label: '銅', icon: '🥉', cls: 'lv-C', color: '#9a3412' },
+  N: { code: 'N', label: '育成', icon: '🌱', cls: 'lv-N', color: '#065f46' }
+};
+
+function normalizeLeagueLevel_(raw) {
+  const v = String(raw ?? 'N').trim().toUpperCase();
+  if (v === 'S' || v === 'GOLD' || v === '金') return 'A';
+  if (v === 'SILVER' || v === '銀') return 'B';
+  if (v === 'BRONZE' || v === '銅') return 'C';
+  if (v === '育成') return 'N';
+  return LEAGUE_LEVEL_META_[v] ? v : 'N';
+}
+
+function extractLeagueLevelFromAny_(obj) {
+  if (!obj || typeof obj !== 'object') return '';
+  const candidates = [
+    obj.league_level,
+    obj.leagueLevel,
+    obj.user?.league_level,
+    obj.user?.leagueLevel,
+    obj.data?.league_level,
+    obj.data?.leagueLevel,
+    obj.profile?.league_level,
+    obj.profile?.leagueLevel
+  ];
+  for (const val of candidates) {
+    if (val !== undefined && val !== null && String(val).trim() !== '') {
+      return String(val).trim();
+    }
+  }
+  return '';
+}
+
+function applyLeagueLevelKpi(rawLevel) {
+  const code = normalizeLeagueLevel_(rawLevel);
+  const info = LEAGUE_LEVEL_META_[code] || LEAGUE_LEVEL_META_.N;
+  const badge = document.getElementById('stat-league-badge');
+  if (!badge) return;
+  badge.className = 'league-badge ' + info.cls;
+  badge.dataset.leagueLevel = info.code;
+  badge.textContent = `${info.icon} ${info.label} · ${info.code}`;
+}
+
 function cleanLeagueLevelBadge_() {
   const noticeSelector = '.league-level-hint, .league-level-desc, .level-guide, [data-league-hint]';
   document.querySelectorAll(noticeSelector).forEach(el => el.remove());
 
   document.querySelectorAll('span, small, div, p').forEach(el => {
+    if (el.id === 'stat-league-hint') return;
     if (el.children.length === 0) {
       const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
       if (txt.includes('金 A') && txt.includes('育成 N')) {
@@ -30,21 +77,8 @@ function cleanLeagueLevelBadge_() {
     }
   });
 
-  const badge =
-    document.getElementById('home-league-badge') ||
-    document.getElementById('stat-league-level') ||
-    document.querySelector('.league-badge, .league-level-badge');
-
-  if (badge) {
-    const walker = document.createTreeWalker(badge, NodeFilter.SHOW_TEXT);
-    let node;
-    while ((node = walker.nextNode())) {
-      node.nodeValue = node.nodeValue
-        .replace(/\s*[·・\/|-]?\s*\b[ABCN]\b\s*/g, '')
-        .replace(/\s+/g, ' ')
-        .trim();
-    }
-  }
+  const currentLevel = extractLeagueLevelFromAny_(session) || 'N';
+  applyLeagueLevelKpi(currentLevel);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -61,6 +95,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   renderWelcome();
+  applyLeagueLevelKpi(extractLeagueLevelFromAny_(session) || 'N');
   renderHomeProfilePhoto_(extractPhotoFromAny_(session));
   syncHomeProfileOnLoad_();
   bindButtons();
@@ -139,6 +174,8 @@ function updateStoredSessionKeys_(patchObj) {
 function persistSessionPhotoAndProfile_(userObj) {
   if (!userObj || !session) return;
   const latestPhoto = extractPhotoFromAny_(userObj);
+  const rawLeagueLevel = extractLeagueLevelFromAny_(userObj);
+  const normalizedLeagueLevel = rawLeagueLevel ? normalizeLeagueLevel_(rawLeagueLevel) : '';
 
   if (userObj.name) session.name = userObj.name;
   if (userObj.phone !== undefined) session.phone = userObj.phone;
@@ -146,6 +183,10 @@ function persistSessionPhotoAndProfile_(userObj) {
   if (userObj.email !== undefined) session.email = userObj.email;
   if (userObj.note !== undefined) session.note = userObj.note;
   if (userObj.team !== undefined) session.team = userObj.team;
+  if (normalizedLeagueLevel) {
+    session.league_level = normalizedLeagueLevel;
+    session.leagueLevel = normalizedLeagueLevel;
+  }
   if (latestPhoto) {
     session.photo_url = latestPhoto;
     session.photo = latestPhoto;
@@ -158,11 +199,15 @@ function persistSessionPhotoAndProfile_(userObj) {
     ...(userObj.email !== undefined ? { email: userObj.email } : {}),
     ...(userObj.note !== undefined ? { note: userObj.note } : {}),
     ...(userObj.team !== undefined ? { team: userObj.team } : {}),
+    ...(normalizedLeagueLevel ? { league_level: normalizedLeagueLevel, leagueLevel: normalizedLeagueLevel } : {}),
     ...(latestPhoto ? { photo_url: latestPhoto, photo: latestPhoto } : {})
   };
 
   updateStoredSessionKeys_(patch);
   renderWelcome();
+  if (normalizedLeagueLevel) {
+    applyLeagueLevelKpi(normalizedLeagueLevel);
+  }
   renderHomeProfilePhoto_(latestPhoto || extractPhotoFromAny_(session));
 }
 
@@ -175,8 +220,16 @@ function syncHomeProfileOnLoad_() {
     if (!res) return;
     const u = extractUserPayloadFromResponse_(res);
     const photo = extractPhotoFromAny_(res) || extractPhotoFromAny_(u);
-    if (u || photo) {
-      persistSessionPhotoAndProfile_(Object.assign({}, u || {}, photo ? { photo_url: photo } : {}));
+    const leagueLevel = extractLeagueLevelFromAny_(res) || extractLeagueLevelFromAny_(u);
+    if (u || photo || leagueLevel) {
+      persistSessionPhotoAndProfile_(
+        Object.assign(
+          {},
+          u || {},
+          photo ? { photo_url: photo } : {},
+          leagueLevel ? { league_level: leagueLevel } : {}
+        )
+      );
     }
   });
 }
@@ -331,6 +384,7 @@ function openProfileModal() {
     const extracted = extractUserPayloadFromResponse_(res);
     const u = (res && res.result === 'ok' && extracted) ? extracted : (extracted || session);
     const activePhoto = extractPhotoFromAny_(res) || extractPhotoFromAny_(u) || extractPhotoFromAny_(session);
+    const activeLeagueLevel = extractLeagueLevelFromAny_(res) || extractLeagueLevelFromAny_(u) || extractLeagueLevelFromAny_(session);
 
     document.getElementById('pf-username-display').textContent = u.username || session.username || session.user_id || '-';
     document.getElementById('pf-role-display').textContent = formatRoleDisplayText_(u.role || session.role);
@@ -347,7 +401,14 @@ function openProfileModal() {
     document.getElementById('pf-judge-level').value = certs.judge;
     document.getElementById('pf-record-level').value = certs.record;
 
-    persistSessionPhotoAndProfile_(Object.assign({}, u, activePhoto ? { photo_url: activePhoto } : {}));
+    persistSessionPhotoAndProfile_(
+      Object.assign(
+        {},
+        u,
+        activePhoto ? { photo_url: activePhoto } : {},
+        activeLeagueLevel ? { league_level: activeLeagueLevel } : {}
+      )
+    );
     setProfilePhotoPreview_(activePhoto);
 
     const teamListEl = document.getElementById('pf-team-options');
@@ -413,8 +474,9 @@ function postProfileViaHiddenForm_(payload, onDone) {
     }, latest => {
       const u = extractUserPayloadFromResponse_(latest);
       const photo = extractPhotoFromAny_(latest) || extractPhotoFromAny_(u);
-      if (u || photo) {
-        onDone({ result: 'ok', user: u, photo_url: photo });
+      const leagueLevel = extractLeagueLevelFromAny_(latest) || extractLeagueLevelFromAny_(u);
+      if (u || photo || leagueLevel) {
+        onDone({ result: 'ok', user: u, photo_url: photo, league_level: leagueLevel });
       } else {
         onDone({ result: 'error', message: '上傳逾時或網路異常，請重新整理確認' });
       }
@@ -498,16 +560,18 @@ function submitProfileForm(event) {
       extractPhotoFromAny_(res) ||
       extractPhotoFromAny_(session) ||
       '';
+    const updatedLeagueLevel =
+      extractLeagueLevelFromAny_(res) ||
+      extractLeagueLevelFromAny_(session) ||
+      '';
 
-    persistSessionPhotoAndProfile_({
-      name,
-      phone,
-      level: combinedLevel,
-      email,
-      note,
-      team,
-      ...(updatedPhotoUrl ? { photo_url: updatedPhotoUrl } : {})
-    });
+    persistSessionPhotoAndProfile_(
+      Object.assign(
+        { name, phone, level: combinedLevel, email, note, team },
+        updatedPhotoUrl ? { photo_url: updatedPhotoUrl } : {},
+        updatedLeagueLevel ? { league_level: updatedLeagueLevel } : {}
+      )
+    );
 
     const headerNameEl = document.getElementById('header-username');
     if (headerNameEl) headerNameEl.textContent = name;
@@ -519,6 +583,7 @@ function submitProfileForm(event) {
         target.name = name;
         target.level = combinedLevel;
         if (updatedPhotoUrl) target.photo_url = updatedPhotoUrl;
+        if (updatedLeagueLevel) target.league_level = updatedLeagueLevel;
       }
     }
 
@@ -1229,8 +1294,15 @@ function loadHomeUserAnalysis() {
     }
 
     const photoFromStats = extractPhotoFromAny_(me) || extractPhotoFromAny_(res?.debugUser) || extractPhotoFromAny_(session);
-    if (photoFromStats) {
-      persistSessionPhotoAndProfile_({ photo_url: photoFromStats });
+    const leagueFromStats = extractLeagueLevelFromAny_(me) || extractLeagueLevelFromAny_(res?.debugUser) || extractLeagueLevelFromAny_(session);
+    if (photoFromStats || leagueFromStats) {
+      persistSessionPhotoAndProfile_(
+        Object.assign(
+          {},
+          photoFromStats ? { photo_url: photoFromStats } : {},
+          leagueFromStats ? { league_level: leagueFromStats } : {}
+        )
+      );
     }
 
     window._yearData = all.length ? all : [me];
@@ -1697,15 +1769,9 @@ function cardMini(label, value, subText = '') {
 }
 
 function renderLevel(lv) {
-  const map = {
-    S: { c: '#9333ea', t: 'S' },
-    A: { c: '#2563eb', t: 'A' },
-    B: { c: '#16a34a', t: 'B' },
-    C: { c: '#d97706', t: 'C' },
-    N: { c: '#6b7280', t: 'N' }
-  };
-  const m = map[lv] || map.N;
-  return `<span style="color:${m.c};font-weight:700">${m.t}</span>`;
+  const code = normalizeLeagueLevel_(lv);
+  const info = LEAGUE_LEVEL_META_[code] || LEAGUE_LEVEL_META_.N;
+  return `<span class="league-badge ${info.cls}" style="color:${info.color};font-weight:800">${info.icon} ${info.label} · ${info.code}</span>`;
 }
 
 function closeUserModal() {
