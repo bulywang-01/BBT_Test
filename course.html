@@ -330,7 +330,23 @@
       const rawOut = String(item.checkout_time || item.checkoutTime || item.check_out || '').trim();
       const hasIn = rawIn !== '' && rawIn !== '-' && rawIn !== 'undefined' && rawIn !== 'null';
       const hasOut = rawOut !== '' && rawOut !== '-' && rawOut !== 'undefined' && rawOut !== 'null';
-      return hasIn && hasOut;
+      if (hasIn && hasOut) return true;
+
+      const certVerified = String(
+        item.certificate_verified || item.verify_status || item.verification_status || item.completion_status || ''
+      ).trim().toLowerCase();
+      if (
+        certVerified === 'verified' ||
+        certVerified === 'completed' ||
+        certVerified === 'passed' ||
+        certVerified.includes('已完成') ||
+        certVerified.includes('已完訓')
+      ) {
+        return true;
+      }
+
+      const statusText = String(item.status || item.attendance_status || '').trim().toLowerCase();
+      return statusText === 'completed' || statusText === 'done' || statusText.includes('完訓') || statusText.includes('完成');
     }
 
     function setTypeFilter(type) {
@@ -900,7 +916,7 @@
         attendanceBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-slate-100 text-slate-500">已取消</span>`;
       } else if (isWaitlist) {
         attendanceBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-amber-100 text-amber-800">候補中</span>`;
-      } else if (hasCheckin && hasCheckout) {
+      } else if (isCompleted) {
         attendanceBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-emerald-100 text-emerald-800">已完訓</span>`;
       } else if (hasCheckin && !hasCheckout) {
         attendanceBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-amber-100 text-amber-800">未簽退</span>`;
