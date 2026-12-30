@@ -17,6 +17,36 @@ const DEFAULT_PROFILE_PHOTO_SVG =
     '</svg>'
   );
 
+function cleanLeagueLevelBadge_() {
+  const noticeSelector = '.league-level-hint, .league-level-desc, .level-guide, [data-league-hint]';
+  document.querySelectorAll(noticeSelector).forEach(el => el.remove());
+
+  document.querySelectorAll('span, small, div, p').forEach(el => {
+    if (el.children.length === 0) {
+      const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (txt.includes('金 A') && txt.includes('育成 N')) {
+        el.remove();
+      }
+    }
+  });
+
+  const badge =
+    document.getElementById('home-league-badge') ||
+    document.getElementById('stat-league-level') ||
+    document.querySelector('.league-badge, .league-level-badge');
+
+  if (badge) {
+    const walker = document.createTreeWalker(badge, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      node.nodeValue = node.nodeValue
+        .replace(/\s*[·・\/|-]?\s*\b[ABCN]\b\s*/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   if (typeof API_BASE === 'undefined') {
     alert('系統錯誤：API設定未載入');
@@ -40,6 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
   loadPersonalCourseStats_();
   loadHomeCourses();
   loadHomeAnnouncements();
+  cleanLeagueLevelBadge_();
 });
 
 /*********************************************************
@@ -109,24 +140,24 @@ function persistSessionPhotoAndProfile_(userObj) {
   if (!userObj || !session) return;
   const latestPhoto = extractPhotoFromAny_(userObj);
 
-  if (typeof userObj.name === 'string' && userObj.name.trim()) session.name = userObj.name.trim();
-  if (userObj.phone !== undefined && userObj.phone !== null) session.phone = userObj.phone;
-  if (typeof userObj.level === 'string' && userObj.level.trim()) session.level = userObj.level.trim();
-  if (userObj.email !== undefined && userObj.email !== null) session.email = userObj.email;
-  if (userObj.note !== undefined && userObj.note !== null) session.note = userObj.note;
-  if (userObj.team !== undefined && userObj.team !== null) session.team = userObj.team;
+  if (userObj.name) session.name = userObj.name;
+  if (userObj.phone !== undefined) session.phone = userObj.phone;
+  if (userObj.level) session.level = userObj.level;
+  if (userObj.email !== undefined) session.email = userObj.email;
+  if (userObj.note !== undefined) session.note = userObj.note;
+  if (userObj.team !== undefined) session.team = userObj.team;
   if (latestPhoto) {
     session.photo_url = latestPhoto;
     session.photo = latestPhoto;
   }
 
   const patch = {
-    ...(typeof userObj.name === 'string' && userObj.name.trim() ? { name: userObj.name.trim() } : {}),
-    ...(userObj.phone !== undefined && userObj.phone !== null ? { phone: userObj.phone } : {}),
-    ...(typeof userObj.level === 'string' && userObj.level.trim() ? { level: userObj.level.trim() } : {}),
-    ...(userObj.email !== undefined && userObj.email !== null ? { email: userObj.email } : {}),
-    ...(userObj.note !== undefined && userObj.note !== null ? { note: userObj.note } : {}),
-    ...(userObj.team !== undefined && userObj.team !== null ? { team: userObj.team } : {}),
+    ...(userObj.name ? { name: userObj.name } : {}),
+    ...(userObj.phone !== undefined ? { phone: userObj.phone } : {}),
+    ...(userObj.level ? { level: userObj.level } : {}),
+    ...(userObj.email !== undefined ? { email: userObj.email } : {}),
+    ...(userObj.note !== undefined ? { note: userObj.note } : {}),
+    ...(userObj.team !== undefined ? { team: userObj.team } : {}),
     ...(latestPhoto ? { photo_url: latestPhoto, photo: latestPhoto } : {})
   };
 
@@ -382,8 +413,7 @@ function postProfileViaHiddenForm_(payload, onDone) {
     }, latest => {
       const u = extractUserPayloadFromResponse_(latest);
       const photo = extractPhotoFromAny_(latest) || extractPhotoFromAny_(u);
-      const matchedName = u && String(u.name || '').trim() === String(payload.name || '').trim();
-      if (u && matchedName && (photo || !payload.photo_base64)) {
+      if (u || photo) {
         onDone({ result: 'ok', user: u, photo_url: photo });
       } else {
         onDone({ result: 'error', message: '上傳逾時或網路異常，請重新整理確認' });
@@ -524,7 +554,7 @@ function loadHomeCourses() {
 
     const cleanDate = (raw) => {
       if (!raw) return '';
-      const str = String(raw).trim();
+      let str = String(raw).trim();
       if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
       if (str.includes('T')) return str.split('T')[0];
       const d = new Date(str);
@@ -859,13 +889,9 @@ function loadDashboard() {
  *********************************************************/
 function parseDate(str) {
   if (!str) return null;
-  const raw = String(str).trim();
-  const m = raw.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-  if (m) {
-    return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-  }
-  const d = new Date(raw.replace(/-/g, '/'));
-  return isNaN(d.getTime()) ? null : d;
+  const s = String(str).replace(/-/g, '/');
+  const d = new Date(s);
+  return isNaN(d) ? null : d;
 }
 
 function getTime(g) {
@@ -881,8 +907,8 @@ function getTime(g) {
 
 function formatDateTW(dateStr) {
   if (!dateStr) return '';
-  const d = parseDate(dateStr);
-  if (!d) return String(dateStr);
+  const d = new Date(String(dateStr).replace(/\//g, '-'));
+  if (isNaN(d.getTime())) return String(dateStr);
   const m = d.getMonth() + 1;
   const day = d.getDate();
   const w = ['日', '一', '二', '三', '四', '五', '六'][d.getDay()];
@@ -924,7 +950,7 @@ function openMySchedule() {
     }
 
     const games = (res.games || []).map(safeMerge);
-    const s = typeof getSession === 'function' ? getSession() : session;
+    const s = getSession ? getSession() : session;
 
     games.forEach(g => {
       g.my_position = '';
@@ -955,8 +981,8 @@ function openMySchedule() {
     }
 
     myGames.sort((a, b) => {
-      const da = new Date(`${String(a.date).replace(/-/g, '/')} ${getTime(a)}`);
-      const db = new Date(`${String(b.date).replace(/-/g, '/')} ${getTime(b)}`);
+      const da = new Date(`${a.date} ${getTime(a)}`);
+      const db = new Date(`${b.date} ${getTime(b)}`);
       return da - db;
     });
 
@@ -1052,7 +1078,7 @@ function openWeeklySchedule() {
 
     let html = '';
     Object.keys(dateGroups)
-      .sort((a, b) => parseDate(a) - parseDate(b))
+      .sort((a, b) => new Date(a) - new Date(b))
       .forEach(date => {
         html += `<div style="font-size:18px; font-weight:800; margin:12px 0 6px; color:#1a237e;">${date}</div>`;
         const fieldGroups = dateGroups[date];
@@ -1061,7 +1087,7 @@ function openWeeklySchedule() {
           .sort()
           .forEach(field => {
             const list = fieldGroups[field];
-            list.sort((a, b) => new Date(`${String(a.date).replace(/-/g, '/')} ${a.time || ''}`) - new Date(`${String(b.date).replace(/-/g, '/')} ${b.time || ''}`));
+            list.sort((a, b) => new Date(a.date + ' ' + a.time) - new Date(b.date + ' ' + b.time));
 
             html += `<div class="league-field-header">📍 ${field}（${list.length}場）</div>`;
             html += renderWeeklyTable(list);
@@ -1852,7 +1878,7 @@ function loadHomeAnnouncements() {
           <div class="notice-item">
             ${headerRow}
             <div style="color: #334155; font-size: 13px; line-height: 1.6; word-break: break-word;">
-              ${item.content_html || ''}
+              ${item.content_html}
             </div>
           </div>
         `;
@@ -1911,7 +1937,7 @@ function loadAdminAnnouncementList() {
               <span style="font-size:11px; color:#64748b;">${dateRange}</span>
             </div>
             <div style="font-size:13px; color:#0f172a; line-height:1.4; word-break:break-word;">
-              ${item.title ? `<strong>[${item.title}]</strong> ` : ''}${item.content_html || ''}
+              ${item.title ? `<strong>[${item.title}]</strong> ` : ''}${item.content_html}
             </div>
           </div>
           <div style="display:flex; flex-direction:column; gap:4px; flex-shrink:0;">
