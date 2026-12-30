@@ -825,6 +825,7 @@
         }
         groupedByYear[year].items.push(mergedItem);
 
+        // 僅在已完訓（有簽到與簽退）時加總時數
         if (isCourseCompleted(mergedItem)) {
           groupedByYear[year].totalEarnedHours += (Number(mergedItem.training_hours) || 0);
         }
@@ -909,13 +910,21 @@
 
       const scoreVal = item.score !== undefined && item.score !== '' && item.score !== null ? String(item.score).trim() : '';
       const scoreNum = scoreVal !== '' && !isNaN(Number(scoreVal)) ? Number(scoreVal) : null;
-      const isFailed = scoreNum !== null && scoreNum < 60;
-      const scoreText = scoreNum !== null
-        ? `${scoreNum} 分`
-        : (isCompleted ? '已登錄' : '未登錄');
-      const scoreClass = isFailed
-        ? 'text-rose-600 font-black'
-        : (scoreNum !== null || isCompleted ? 'text-emerald-600 font-bold' : 'text-blue-600');
+      const isFailed = isCompleted && scoreNum !== null && scoreNum < 60;
+
+      // 統一以「是否已完訓」為主：未完訓一律顯示「未登錄」，避免出現已報名卻顯示分數的矛盾
+      let scoreText = '未登錄';
+      let scoreClass = 'text-blue-600';
+      if (isCompleted) {
+        if (scoreNum !== null) {
+          scoreText = `${scoreNum} 分`;
+          scoreClass = isFailed ? 'text-rose-600 font-black' : 'text-emerald-600 font-bold';
+        } else {
+          scoreText = '已登錄';
+          scoreClass = 'text-emerald-600 font-bold';
+        }
+      }
+
       const isVerified = String(item.certificate_verified || '').toLowerCase() === 'verified';
 
       let rawCertType = String(item.certificate_type || '').trim();
