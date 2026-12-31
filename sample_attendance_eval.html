@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BBT 出勤管理 - 裁判／紀錄考核及評鑑（v2.5.1 連三年年資防呆＋總覽微調版）</title>
+  <title>BBT 出勤管理 - 裁判／紀錄考核及評鑑（v2.6.0 緊湊高密度儀表板＋修正版）</title>
   <style>
     :root {
       --bg: #eef2f7;
@@ -944,7 +944,7 @@
       .batch-person-grid, .batch-person-grid-3 { grid-template-columns: 1fr; }
       .station-line { white-space: normal; }
     }
-
+  
     .z-dim { color: #cbd5e1; font-weight: 400; }
     .pos-chip.zero { opacity: 0.48; }
     .pos-chip.zero b { color: #94a3b8; font-weight: 400; }
@@ -960,6 +960,7 @@
       padding: 7px 9px; font-size: 12.5px; font-family: inherit; background: #fff; color: #0f172a;
     }
 
+  
     .view-tabs {
       display: inline-flex;
       gap: 6px;
@@ -1076,6 +1077,56 @@
     @media (max-width: 900px) {
       .summary-grid-3 { grid-template-columns: 1fr; }
     }
+
+  
+    /* v2.6.0 緊湊高密度儀表板外觀覆蓋（保留全部原有結構與功能） */
+    :root {
+      --bg: #eef2f6;
+      --line: #dbe3ee;
+      --primary: #1d4ed8;
+      --primary-soft: #eff6ff;
+    }
+    .layout { grid-template-columns: 204px 1fr; }
+    .sidebar { padding: 14px 12px; gap: 10px; }
+    .main { padding: 12px 16px; max-width: 1520px; }
+    .topbar { padding: 10px 14px; border-radius: 12px; margin-bottom: 8px; gap: 8px; }
+    .topbar h1 { font-size: 17.5px; letter-spacing: 0.2px; }
+    .topbar p { font-size: 11.5px; }
+    .toolbar-actions { gap: 6px; }
+    .btn { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+    .view-tab-btn { padding: 5px 10px; font-size: 12px; }
+    .role-lock-tag { padding: 4px 8px; font-size: 11.5px; }
+
+    .kpi-wrap { padding: 9px 12px; gap: 7px; margin-bottom: 8px; border-radius: 12px; }
+    .kpi-summary-bar { padding-bottom: 6px; font-size: 12px; }
+    .kpi-summary-bar b { font-size: 13.5px; }
+    .kpi-split-grid { gap: 8px; }
+    .kpi-panel { padding: 7px 10px; gap: 5px; border-radius: 10px; }
+    .kpi-row-4 { gap: 6px; }
+    .kpi-card { min-height: 50px; padding: 6px 8px; border-radius: 8px; gap: 2px; }
+    .kpi-char { font-size: 11px; }
+    .kpi-num { font-size: 18px; }
+
+    .filter-card { padding: 8px 10px; gap: 6px; margin-bottom: 8px; border-radius: 10px; }
+    .filter-card input, .filter-card select, .clear-filter-btn { height: 32px; font-size: 12.5px; }
+
+    .table-card { border-radius: 12px; }
+    th, td { padding: 7px 9px; font-size: 12.5px; }
+    th { font-size: 12px; }
+    .grade-stack { gap: 3px; min-width: 78px; }
+    .grade-stack .badge { height: 21px; font-size: 11.5px; padding: 0 7px; border-radius: 6px; }
+    .ac-list { gap: 2px; }
+    .ac-line { font-size: 12px; line-height: 1.3; grid-template-columns: 32px minmax(0, 1fr); }
+    .station-list { gap: 1px; font-size: 11px; line-height: 1.3; max-width: 245px; }
+    .station-line { grid-template-columns: 42px auto; gap: 4px; }
+    .station-pos-row { margin-top: 2px; padding-top: 2px; gap: 4px; font-size: 10.5px; }
+    .score-pill { font-size: 11px; padding: 1px 6px; margin-top: 2px; }
+    .ref-badge { font-size: 10.5px; padding: 1px 6px; margin-top: 2px; }
+    .streak-row { gap: 3px; margin-top: 2px; font-size: 10.5px; }
+    .eval-note { font-size: 11.5px; margin-top: 2px; line-height: 1.35; max-width: 300px; }
+    .action-group { width: 88px; gap: 4px; }
+    .action-group .btn, .action-group .btn.sm { height: 26px; font-size: 11.5px; }
+
   </style>
 </head>
 <body>
@@ -1413,47 +1464,6 @@
     </div>
   </div>
 
-  <!-- 新增人員抽屜 -->
-  <div id="addMemberBackdrop" class="drawer-backdrop" onclick="if(event.target===this) closeAddMemberModal()">
-    <div class="drawer">
-      <h2>+ 新增考核人員</h2>
-      <div class="form-group"><label for="nmName">姓名</label><input id="nmName" type="text" placeholder="例如：王大明" /></div>
-      <div class="form-group"><label for="nmNumber">背號／編號</label><input id="nmNumber" type="text" placeholder="例如：#42 或 R15" /></div>
-      <div class="form-group">
-        <label for="nmRole">角色</label>
-        <select id="nmRole">
-          <option value="UMPIRE">裁判員</option>
-          <option value="SCORER">紀錄員</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label for="nmSysGrade">聯盟級別</label>
-        <select id="nmSysGrade">
-          <option value="育成">育成</option>
-          <option value="銅">銅</option>
-          <option value="銀">銀</option>
-          <option value="金">金</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label for="nmCtba">中華民國棒球協會證照</label>
-        <select id="nmCtba">
-          <option value="">無</option>
-          <option value="C">C</option>
-          <option value="B">B</option>
-          <option value="A">A</option>
-        </select>
-      </div>
-      <div class="form-group"><label for="nmChief">初始主管自評分數（0～20）</label><input id="nmChief" type="number" min="0" max="20" step="0.5" value="12" /></div>
-      <div class="form-group"><label for="nmTenure">考核年資（年，未滿3年不套用連3年升降）</label><input id="nmTenure" type="number" min="0" max="30" step="1" value="1" /></div>
-      <div class="drawer-footer">
-        <button class="btn" onclick="closeAddMemberModal()">取消</button>
-        <button class="btn primary" onclick="saveNewMember()">新增並儲存</button>
-      </div>
-    </div>
-  </div>
-  <div id="toastMsg" class="toast-msg"></div>
-
   <script>
     const GRADE_RANK = { '金': 3, '銀': 2, '銅': 1, '育成': 0 };
     const REF_PROMOTE_THRESHOLD = 80; // >= 80 分可參考晉級
@@ -1475,6 +1485,7 @@
       `;
     }
 
+    // 第 1 點：出勤／上課只顯示完成數，有遲到／缺席才用括號呈現
     function formatAttCourseHtml(member) {
       const attDone = member.attendanceDone ?? member.attendanceTotal ?? 0;
       const attLate = member.attendanceLate ?? 0;
@@ -1508,12 +1519,14 @@
       `;
     }
 
+    // 第 2 點：站場經歷（緊湊排版、不擴寬，含各組與各站位數據）
     function formatStationExpHtml(member) {
       const m = member.cupExp?.major || { regular: 0, post: 0, season: 0, total: 0 };
       const n = member.cupExp?.minor || { regular: 0, post: 0, season: 0, total: 0 };
       const dev = member.cupExp?.dev ?? 0;
       const pos = member.posExp || {};
 
+      const dim = v => (v ?? 0) === 0 ? `<span class="z-dim">0</span>` : `<b>${v}</b>`;
       const chip = (l, v) => `<span class="pos-chip ${(v ?? 0) === 0 ? 'zero' : ''}">${l} <b>${v ?? 0}</b></span>`;
       const posChips = member.role === 'SCORER'
         ? `${chip('主紀錄', pos.MAIN)}${chip('影像', pos.VIDEO)}${chip('見習', pos.TRAINEE)}`
@@ -1538,6 +1551,7 @@
       `;
     }
 
+    // 證照等級分數（10%：聯盟 6 分 + 棒協 4 分）
     function calcCertScore(member) {
       const leagueMap = { '金': 6, '銀': 4.5, '銅': 3, '育成': 1.5 };
       const ctbaMap = { 'A': 4, 'B': 3, 'C': 2, '': 0 };
@@ -1546,6 +1560,7 @@
       return Number(Math.min(10, lScore + cScore).toFixed(1));
     }
 
+    // 100 分制評分計算（上課 10% + 證照 10% + 出勤與站場 60% + 裁判長／紀錄長 20%，遲到／缺席扣分）
     function calcMemberScore(member, chiefScoreOverride = null) {
       const attDone = Number(member.attendanceDone ?? 0);
       const attLate = Number(member.attendanceLate ?? 0);
@@ -1558,14 +1573,19 @@
       const attPenalty = attLate * 1.5 + attAbsent * 4.0;
       const totalPenalty = Number((coursePenalty + attPenalty).toFixed(1));
 
+      // 上課完成度（10%）
       const courseRaw = Math.min(10, courseDone * 2.0 - coursePenalty);
       const courseScore = Math.max(0, Number(courseRaw.toFixed(1)));
+
+      // 證照等級（10%）
       const certScore = calcCertScore(member);
 
+      // 出勤與站場經歷（60%）
       const major = member.cupExp?.major || { regular: 0, post: 0, season: 0, total: 0 };
       const minor = member.cupExp?.minor || { regular: 0, post: 0, season: 0, total: 0 };
       const dev = Number(member.cupExp?.dev ?? 0);
       const pos = member.posExp || {};
+      // 紀錄員獨立站位加權（主紀錄 1.45、影像 1.25、見習 1.0）；裁判員維持原加權
       const scorerWeight = member.role === 'SCORER' ? 1.18 : 1.0;
       const posWeighted = member.role === 'SCORER'
         ? (Number(pos.MAIN ?? 0) * 1.45 + Number(pos.VIDEO ?? 0) * 1.25 + Number(pos.TRAINEE ?? 0) * 1.0)
@@ -1580,6 +1600,7 @@
         attPenalty;
       const attScore = Math.min(60, Math.max(0, Number(attRaw.toFixed(1))));
 
+      // 裁判長／紀錄長評分（20%）
       const defaultChief = member.chiefScore !== undefined ? member.chiefScore : 16;
       const rawChief = chiefScoreOverride !== null && chiefScoreOverride !== undefined && chiefScoreOverride !== ''
         ? Number(chiefScoreOverride)
@@ -1603,7 +1624,6 @@
     }
 
     function formatKeepLabel(grade) { return grade === '育成' ? '維持育成' : `維持現有${grade}級`; }
-    function isKeepAction(adj) { return !adj || adj.startsWith('維持'); }
     function parseTargetGrade(adj) {
       if (!adj || isKeepAction(adj)) return null;
       const target = adj.replace(/^(升級為|降級為)\s*/, '').trim();
@@ -1616,51 +1636,144 @@
 
     const sampleMembers = [
       {
-        id: 1, role: 'UMPIRE', roleLabel: '裁判員', name: '林志豪', number: '#18', ctbaGrade: 'B', sysGrade: '銀',
-        attendanceTotal: 28, attendanceDone: 27, attendanceLate: 1, attendanceAbsent: 0, courseCount: 4, courseLate: 0, courseAbsent: 0,
-        chiefScore: 11.5, tenureYears: 4,
-        cupExp: { major: { regular: 1, post: 0, season: 1, total: 2 }, minor: { regular: 11, post: 1, season: 12, total: 24 }, dev: 14 },
+        id: 1,
+        role: 'UMPIRE',
+        roleLabel: '裁判員',
+        name: '林志豪',
+        number: '#18',
+        ctbaGrade: 'B',
+        sysGrade: '銀',
+        attendanceTotal: 28,
+        attendanceDone: 27,
+        attendanceLate: 1,
+        attendanceAbsent: 0,
+        courseCount: 4,
+        courseLate: 0,
+        courseAbsent: 0,
+        chiefScore: 11.5,
+        cupExp: {
+          major: { regular: 1, post: 0, season: 1, total: 2 },
+          minor: { regular: 11, post: 1, season: 12, total: 24 },
+          dev: 14
+        },
         posExp: { PU: 7, B1: 8, B2: 6, B3: 6 },
-        suitability: '累積經驗中', adj: '維持現有銀級', assessor: '裁判長',
+        suitability: '累積經驗中',
+        adj: '維持現有銀級',
+        assessor: '裁判長',
         note: '場數夠但大聯盟與季後經驗少，建議先安排小聯盟與育成組場次練場。'
       },
       {
-        id: 2, role: 'UMPIRE', roleLabel: '裁判員', name: '陳冠宇', number: '#07', ctbaGrade: 'A', sysGrade: '銀',
-        attendanceTotal: 46, attendanceDone: 46, attendanceLate: 0, attendanceAbsent: 0, courseCount: 6, courseLate: 0, courseAbsent: 0,
-        chiefScore: 14, tenureYears: 5,
-        cupExp: { major: { regular: 14, post: 5, season: 19, total: 38 }, minor: { regular: 18, post: 3, season: 21, total: 42 }, dev: 6 },
+        id: 2,
+        role: 'UMPIRE',
+        roleLabel: '裁判員',
+        name: '陳冠宇',
+        number: '#07',
+        ctbaGrade: 'A',
+        sysGrade: '銀',
+        attendanceTotal: 46,
+        attendanceDone: 46,
+        attendanceLate: 0,
+        attendanceAbsent: 0,
+        courseCount: 6,
+        courseLate: 0,
+        courseAbsent: 0,
+        chiefScore: 14,
+        cupExp: {
+          major: { regular: 14, post: 5, season: 19, total: 38 },
+          minor: { regular: 18, post: 3, season: 21, total: 42 },
+          dev: 6
+        },
         posExp: { PU: 18, B1: 10, B2: 9, B3: 9 },
-        suitability: '可排高強度賽事', adj: '升級為 金', assessor: '裁判長',
+        suitability: '可排高強度賽事',
+        adj: '升級為 金',
+        assessor: '裁判長',
         note: '大聯盟季後與例行賽事抗壓穩定，手動核定升級為金。'
       },
       {
-        id: 3, role: 'SCORER', roleLabel: '紀錄員', name: '張雅婷', number: 'R03', ctbaGrade: 'B', sysGrade: '銀',
-        attendanceTotal: 31, attendanceDone: 30, attendanceLate: 1, attendanceAbsent: 0, courseCount: 5, courseLate: 0, courseAbsent: 0,
-        chiefScore: 13.5, tenureYears: 4,
-        cupExp: { major: { regular: 8, post: 2, season: 10, total: 20 }, minor: { regular: 14, post: 2, season: 16, total: 32 }, dev: 5 },
+        id: 3,
+        role: 'SCORER',
+        roleLabel: '紀錄員',
+        name: '張雅婷',
+        number: 'R03',
+        ctbaGrade: 'B',
+        sysGrade: '銀',
+        attendanceTotal: 31,
+        attendanceDone: 30,
+        attendanceLate: 1,
+        attendanceAbsent: 0,
+        courseCount: 5,
+        courseLate: 0,
+        courseAbsent: 0,
+        chiefScore: 13.5,
+        cupExp: {
+          major: { regular: 8, post: 2, season: 10, total: 20 },
+          minor: { regular: 14, post: 2, season: 16, total: 32 },
+          dev: 5
+        },
         posExp: { MAIN: 19, VIDEO: 7, TRAINEE: 4 },
-        suitability: '可排高強度賽事', adj: '升級為 金', assessor: '紀錄長',
+        suitability: '可排高強度賽事',
+        adj: '升級為 金',
+        assessor: '紀錄長',
         note: '守備失誤與投手自責分認定精準，可扛大聯盟盃賽，手動核定升級為金。'
       },
       {
-        id: 4, role: 'SCORER', roleLabel: '紀錄員', name: '黃柏翰', number: 'R11', ctbaGrade: '', sysGrade: '銅',
-        attendanceTotal: 12, attendanceDone: 10, attendanceLate: 2, attendanceAbsent: 1, courseCount: 2, courseLate: 0, courseAbsent: 1,
-        chiefScore: 8, tenureYears: 3,
-        cupExp: { major: { regular: 0, post: 0, season: 0, total: 0 }, minor: { regular: 4, post: 0, season: 4, total: 8 }, dev: 8 },
+        id: 4,
+        role: 'SCORER',
+        roleLabel: '紀錄員',
+        name: '黃柏翰',
+        number: 'R11',
+        ctbaGrade: '',
+        sysGrade: '銅',
+        attendanceTotal: 12,
+        attendanceDone: 10,
+        attendanceLate: 2,
+        attendanceAbsent: 1,
+        courseCount: 2,
+        courseLate: 0,
+        courseAbsent: 1,
+        chiefScore: 8,
+        cupExp: {
+          major: { regular: 0, post: 0, season: 0, total: 0 },
+          minor: { regular: 4, post: 0, season: 4, total: 8 },
+          dev: 8
+        },
         posExp: { MAIN: 4, VIDEO: 3, TRAINEE: 3 },
-        suitability: '適合一般賽事', adj: '降級為 育成', assessor: '紀錄長',
+        suitability: '適合一般賽事',
+        adj: '降級為 育成',
+        assessor: '紀錄長',
         note: '近期出勤異動較多且缺一堂紀錄課程，手動調整為育成。'
       },
       {
-        id: 5, role: 'UMPIRE', roleLabel: '裁判員', name: '周宇軒', number: '#29', ctbaGrade: 'C', sysGrade: '育成',
-        attendanceTotal: 6, attendanceDone: 6, attendanceLate: 0, attendanceAbsent: 0, courseCount: 2, courseLate: 0, courseAbsent: 0,
-        chiefScore: 11, tenureYears: 1,
-        cupExp: { major: { regular: 0, post: 0, season: 0, total: 0 }, minor: { regular: 0, post: 0, season: 0, total: 0 }, dev: 6 },
+        id: 5,
+        role: 'UMPIRE',
+        roleLabel: '裁判員',
+        name: '周宇軒',
+        number: '#29',
+        ctbaGrade: 'C',
+        sysGrade: '育成',
+        attendanceTotal: 6,
+        attendanceDone: 6,
+        attendanceLate: 0,
+        attendanceAbsent: 0,
+        courseCount: 2,
+        courseLate: 0,
+        courseAbsent: 0,
+        chiefScore: 11,
+        cupExp: {
+          major: { regular: 0, post: 0, season: 0, total: 0 },
+          minor: { regular: 0, post: 0, season: 0, total: 0 },
+          dev: 6
+        },
         posExp: { PU: 2, B1: 2, B2: 1, B3: 1 },
-        suitability: '累積經驗中', adj: '升級為 銅', assessor: '裁判長',
+        suitability: '累積經驗中',
+        adj: '升級為 銅',
+        assessor: '裁判長',
         note: '育成組場次與講習皆達標，核定升級為銅級。'
       }
     ];
+    sampleMembers.forEach((m, idx) => {
+      if (m.tenureYears === undefined) m.tenureYears = [4, 5, 4, 3, 1][idx] ?? 3;
+    });
 
     const historyRecords = [
       { id: 'h1', year: '2026', date: '2026-10-18', memberId: 1, fromGrade: '銀', toGrade: '銀', adj: '維持現有銀級', suitability: '累積經驗中', assessor: '裁判長', score: 66.8, note: '場數夠但大聯盟與季後經驗少，建議先安排小聯盟與育成組場次練場。' },
@@ -1674,48 +1787,12 @@
       { id: 'h9', year: '2026', date: '2026-10-29', memberId: 5, fromGrade: '育成', toGrade: '銅', adj: '升級為 銅', suitability: '累積經驗中', assessor: '裁判長', score: 24.7, note: '育成組場次與講習皆達標，核定升級為銅級。' }
     ];
 
-    const STORAGE_KEY_V23 = 'BBT_ATT_EVAL_V2_5_1_FULL_STATE';
-    const DEFAULT_MEMBERS_V23 = structuredClone(sampleMembers);
-    const DEFAULT_HISTORY_V23 = structuredClone(historyRecords);
-
     let editingId = null;
     let historyMemberId = null;
     let userEditedNote = false;
     let currentFilteredList = [];
     let batchDraftMap = {};
     let activeKpiFilter = { group: null, val: null };
-
-    function showToast(msg) {
-      const el = document.getElementById('toastMsg');
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
-    }
-
-    function persistV23() {
-      try {
-        localStorage.setItem(STORAGE_KEY_V23, JSON.stringify({
-          members: sampleMembers,
-          history: historyRecords
-        }));
-      } catch (e) {}
-    }
-
-    function restoreV23() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_V23);
-        if (!raw) return;
-        const data = JSON.parse(raw);
-        if (Array.isArray(data.members) && data.members.length) {
-          sampleMembers.splice(0, sampleMembers.length, ...data.members);
-        }
-        if (Array.isArray(data.history)) {
-          historyRecords.splice(0, historyRecords.length, ...data.history);
-        }
-      } catch (e) {}
-    }
 
     function toggleKpiFilter(group, val) {
       if (activeKpiFilter.group === group && activeKpiFilter.val === val) {
@@ -1815,7 +1892,7 @@
           <div class="history-sub">
             <span>等級變動：<b>${formatGradeLabel(rec.fromGrade)} → ${formatGradeLabel(rec.toGrade)}</b></span>
             <span>適性：${badgeSuit(rec.suitability)}</span>
-            ${rec.score !== undefined ? `<span>總分：<b>${rec.score}</b> 分${rec.score >= PROMOTE_THRESHOLD ? '（★推薦晉級）' : ''}</span>` : ''}
+            ${rec.score !== undefined ? `<span>總分：<b>${rec.score}</b> 分${rec.score > PROMOTE_THRESHOLD ? '（★推薦晉級）' : ''}</span>` : ''}
           </div>
           <div class="history-note">${rec.note || '（無評語）'}</div>
         </div>
@@ -1824,6 +1901,10 @@
 
     function getCurrentMember() {
       return sampleMembers.find(x => Number(x.id) === Number(editingId)) || null;
+    }
+
+    function isKeepAction(adj) {
+      return !adj || adj.startsWith('維持');
     }
 
     function getAdjOptionsHtmlForGrade(grade, selectedAdj) {
@@ -2002,12 +2083,13 @@
         .forEach(c => { document.getElementById(c.countId).textContent = baseList.filter(x => (x.ctbaGrade || '') === c.key).length; });
     }
 
+
     const DEFAULT_STREAKS_V25 = {
-      1: [81.6, 86.2, 82.5],
-      2: [92.5, 87.5, 86.0],
-      3: [91.0, 88.0, 85.5],
-      4: [25.8, 52.0, 58.0],
-      5: [26.1, 68.0, 72.0]
+      1: [81.6, 86.2, 82.5], // 連3年 >=80 可參考晉級
+      2: [92.5, 87.5, 86.0], // 連3年 >=85 推薦晉級
+      3: [91.0, 88.0, 85.5], // 連3年 >=85 推薦晉級
+      4: [25.8, 52.0, 58.0], // 連3年 <=59 參考降級或維持現有等級
+      5: [26.1, 68.0, 72.0]  // 其餘分數 -> 維持現有等級
     };
 
     function getTenureYears(member) {
@@ -2073,12 +2155,9 @@
       document.getElementById('tabListView').classList.toggle('active', !isSummary);
       document.getElementById('tabSummaryView').classList.toggle('active', isSummary);
       document.querySelector('.table-card').style.display = isSummary ? 'none' : '';
-      document.getElementById('mobileCardList').style.display = isSummary ? (window.innerWidth <= 900 ? 'flex' : 'none') : '';
+      document.getElementById('mobileCardList').style.display = isSummary ? 'none' : '';
       document.getElementById('summaryBoard').classList.toggle('active', isSummary);
-      if (isSummary) {
-        const list = currentFilteredList.length ? currentFilteredList : getScopedMembers();
-        renderSummaryBoard(list);
-      }
+      if (document.getElementById('summaryBoard').classList.contains('active')) renderSummaryBoard(list);
     }
 
     function renderSummaryBoard(list) {
@@ -2147,9 +2226,11 @@
           else if (adj === 'STREAK_DOWN') { if (st.code !== 'DOWN') return false; }
           else if (adj === 'YEAR_85_FAST') { if (!st.fastTrack85) return false; }
           else if (adj === 'REF_PROMOTE') { if (!s.canRefPromote) return false; }
-          else if (adj === 'RECOMMEND_PROMOTE') { if (!s.canRecommendPromote) return false; }
-          else if (adj === '維持現有級別') { if (!isKeepAction(m.adj)) return false; }
-          else if (m.adj !== adj) return false;
+          else if (adj === 'RECOMMEND_PROMOTE') { if (!s.canRecommendPromote) return false; } else if (adj === '維持現有級別') {
+            if (!isKeepAction(m.adj)) return false;
+          } else if (m.adj !== adj) {
+            return false;
+          }
         }
         return true;
       });
@@ -2157,12 +2238,11 @@
 
       document.getElementById('evalTbody').innerHTML = list.map(m => {
         const s = calcMemberScore(m);
-        const st = evalStreakRecommendation(m);
         return `
         <tr>
           <td class="nowrap">
             <b>${m.name}</b> <span style="color:#64748b; font-size:12px;">${m.number}</span>
-            <span class="sub-stat">${m.roleLabel}・${st.tenureYears}年</span>
+            <span class="sub-stat">${m.roleLabel}</span>
           </td>
           <td class="nowrap">${formatDesktopGradeStack(m)}</td>
           <td class="nowrap">${formatAttCourseHtml(m)}</td>
@@ -2172,7 +2252,7 @@
             <div class="score-pill ${s.canRecommendPromote ? 'promote' : ''}">
               總分 ${s.total}${s.canRecommendPromote ? ' ★可推薦晉級' : (s.canRefPromote ? ' ◆可參考晉級' : '')}
             </div>
-            <div><span class="ref-badge ${st.cls}">${st.label}</span></div>
+            <div><span class="ref-badge ${evalStreakRecommendation(m).cls}">${evalStreakRecommendation(m).label}</span></div>
             ${formatStreakChipsHtml(m)}
           </td>
           <td>
@@ -2190,13 +2270,12 @@
 
       document.getElementById('mobileCardList').innerHTML = list.map(m => {
         const s = calcMemberScore(m);
-        const st = evalStreakRecommendation(m);
         return `
         <div class="m-card">
           <div class="m-card-head">
             <div>
               <span class="m-card-title">${m.name}</span>
-              <span class="m-card-sub">${m.number}・${m.roleLabel}・${st.tenureYears}年</span>
+              <span class="m-card-sub">${m.number}・${m.roleLabel}</span>
             </div>
             <div class="m-card-actions">
               <button class="btn sm" onclick="openHistoryModal(${m.id})">歷年紀錄</button>
@@ -2221,10 +2300,6 @@
           </div>
         </div>`;
       }).join('');
-
-      if (document.getElementById('summaryBoard').classList.contains('active')) {
-        renderSummaryBoard(list);
-      }
     }
 
     function openEvalModal(id) {
@@ -2269,9 +2344,9 @@
         m.note = nextNote;
 
         const scoreObj = calcMemberScore(m, nextChief);
+        const prevThree = getThreeYearScores(m);
+        m.threeYearScores = [scoreObj.total, prevThree[1], prevThree[2]];
         appendHistoryRecord(m, prevGrade, nextGrade, nextAdj, nextSuit, nextAssessor, nextNote, scoreObj.total);
-        persistV23();
-        showToast('已儲存考核判定並寫入歷年紀錄');
       }
       closeEvalModal();
       applyFilters();
@@ -2373,7 +2448,7 @@
                 <select id="bAdj_${m.id}" onchange="onBatchPersonChange(${m.id})">${adjBuilt.html}</select>
               </div>
               <div class="form-group">
-                <label for="bChief_${m.id}">主管(0~20)</label>
+                <label for="bChief_${m.id}">主管(0~15)</label>
                 <input id="bChief_${m.id}" type="number" min="0" max="20" step="0.5" value="${draft.chiefScore}" oninput="onBatchPersonChange(${m.id})" />
               </div>
             </div>
@@ -2465,27 +2540,71 @@
         m.note = nextNote;
 
         const scoreObj = calcMemberScore(m, nextChief);
+        const prevThree = getThreeYearScores(m);
+        m.threeYearScores = [scoreObj.total, prevThree[1], prevThree[2]];
         appendHistoryRecord(m, prevGrade, nextGrade, nextAdj, nextSuit, nextAssessor, nextNote, scoreObj.total);
       });
 
-      persistV23();
-      showToast('批次審核已更新並儲存');
       closeBatchModal();
       applyFilters();
+    }
+
+    applyFilters();
+  
+    const STORAGE_KEY_V23 = 'BBT_ATT_EVAL_V2_6_0_FULL_STATE';
+    const DEFAULT_MEMBERS_V23 = structuredClone(sampleMembers);
+    const DEFAULT_HISTORY_V23 = structuredClone(historyRecords);
+
+    function showToast(msg) {
+      const el = document.getElementById('toastMsg');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function persistV23() {
+      try {
+        localStorage.setItem(STORAGE_KEY_V23, JSON.stringify({
+          members: sampleMembers,
+          history: historyRecords
+        }));
+      } catch (e) {}
+    }
+
+    function restoreV23() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_V23);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (Array.isArray(data.members) && data.members.length) {
+          sampleMembers.splice(0, sampleMembers.length, ...data.members);
+        }
+        if (Array.isArray(data.history)) {
+          historyRecords.splice(0, historyRecords.length, ...data.history);
+        }
+      } catch (e) {}
+    }
+
+    if (typeof saveEval === 'function') {
+      const __origSaveEval = saveEval;
+      saveEval = function() { __origSaveEval(); persistV23(); showToast('已儲存考核判定並寫入歷年紀錄'); };
+    }
+    if (typeof saveBatchEval === 'function') {
+      const __origSaveBatchEval = saveBatchEval;
+      saveBatchEval = function() { __origSaveBatchEval(); persistV23(); showToast('批次審核已更新並儲存'); };
     }
 
     function openAddMemberModal() {
       document.getElementById('nmName').value = '';
       document.getElementById('nmNumber').value = '';
       document.getElementById('nmChief').value = '12';
-      document.getElementById('nmTenure').value = '1';
       document.getElementById('addMemberBackdrop').classList.add('open');
     }
-
     function closeAddMemberModal() {
       document.getElementById('addMemberBackdrop').classList.remove('open');
     }
-
     function saveNewMember() {
       const name = document.getElementById('nmName').value.trim();
       if (!name) { alert('請輸入姓名'); return; }
@@ -2531,16 +2650,16 @@
     }
 
     function exportCsv() {
-      const headers = ['姓名','背號','角色','年資','聯盟級別','棒協證照','出勤','上課','主管自評','總分','盃賽適性','升/降級判定'];
+      const headers = ['姓名','背號','角色','聯盟級別','棒協證照','出勤','上課','主管自評','總分','盃賽適性','升/降級判定'];
       const lines = [headers.join(',')];
       (currentFilteredList.length ? currentFilteredList : getScopedMembers()).forEach(m => {
         const s = calcMemberScore(m);
-        lines.push([m.name, m.number, m.roleLabel, getTenureYears(m), m.sysGrade, m.ctbaGrade || '無', m.attendanceDone ?? 0, m.courseCount ?? 0, m.chiefScore ?? 0, s.total, m.suitability, m.adj].join(','));
+        lines.push([m.name, m.number, m.roleLabel, m.sysGrade, m.ctbaGrade || '無', m.attendanceDone ?? 0, m.courseCount ?? 0, m.chiefScore ?? 0, s.total, m.suitability, m.adj].join(','));
       });
       const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'bbt_eval_v2_5_1_full.csv';
+      a.download = 'bbt_eval_v2_3_full.csv';
       a.click();
       showToast('已匯出 CSV');
     }
@@ -2549,7 +2668,7 @@
       const blob = new Blob([JSON.stringify({ members: sampleMembers, history: historyRecords }, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'bbt_eval_v2_5_1_full_backup.json';
+      a.download = 'bbt_eval_v2_3_full_backup.json';
       a.click();
       showToast('已下載 JSON 備份');
     }
@@ -2569,10 +2688,11 @@
         } catch { alert('JSON 格式錯誤'); }
       };
       r.readAsText(f);
+      ev.target.value = '';
     }
 
     function resetDemoStorage() {
-      if (!confirm('確定要重設為原始預設資料嗎？')) return;
+      if (!confirm('確定要重設為原始 v2 預設資料嗎？')) return;
       localStorage.removeItem(STORAGE_KEY_V23);
       sampleMembers.splice(0, sampleMembers.length, ...structuredClone(DEFAULT_MEMBERS_V23));
       historyRecords.splice(0, historyRecords.length, ...structuredClone(DEFAULT_HISTORY_V23));
@@ -2582,6 +2702,49 @@
 
     restoreV23();
     applyFilters();
+
   </script>
+
+  <!-- 新增人員抽屜（v2.3） -->
+  <div id="addMemberBackdrop" class="drawer-backdrop" onclick="if(event.target===this) closeAddMemberModal()">
+    <div class="drawer">
+      <h2>+ 新增考核人員</h2>
+      <div class="form-group"><label for="nmName">姓名</label><input id="nmName" type="text" placeholder="例如：王大明" /></div>
+      <div class="form-group"><label for="nmNumber">背號／編號</label><input id="nmNumber" type="text" placeholder="例如：#42 或 R15" /></div>
+      <div class="form-group">
+        <label for="nmRole">角色</label>
+        <select id="nmRole">
+          <option value="UMPIRE">裁判員</option>
+          <option value="SCORER">紀錄員</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="nmSysGrade">聯盟級別</label>
+        <select id="nmSysGrade">
+          <option value="育成">育成</option>
+          <option value="銅">銅</option>
+          <option value="銀">銀</option>
+          <option value="金">金</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="nmCtba">中華民國棒球協會證照</label>
+        <select id="nmCtba">
+          <option value="">無</option>
+          <option value="C">C</option>
+          <option value="B">B</option>
+          <option value="A">A</option>
+        </select>
+      </div>
+      <div class="form-group"><label for="nmChief">初始主管自評分數（0～15）</label><input id="nmChief" type="number" min="0" max="20" step="0.5" value="12" /></div>
+      <div class="form-group"><label for="nmTenure">考核年資（年，未滿3年不套用連3年升降）</label><input id="nmTenure" type="number" min="0" max="30" step="1" value="1" /></div>
+      <div class="drawer-footer">
+        <button class="btn" onclick="closeAddMemberModal()">取消</button>
+        <button class="btn primary" onclick="saveNewMember()">新增並儲存</button>
+      </div>
+    </div>
+  </div>
+  <div id="toastMsg" class="toast-msg"></div>
+
 </body>
 </html>
