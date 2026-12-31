@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BBT 出勤管理 - 裁判／紀錄考核及評鑑</title>
+  <title>BBT 出勤管理 - 裁判／紀錄考核及評鑑（v2.3 完整保留版）</title>
   <style>
     :root {
       --bg: #eef2f7;
@@ -944,6 +944,22 @@
       .batch-person-grid, .batch-person-grid-3 { grid-template-columns: 1fr; }
       .station-line { white-space: normal; }
     }
+  
+    .z-dim { color: #cbd5e1; font-weight: 400; }
+    .pos-chip.zero { opacity: 0.48; }
+    .pos-chip.zero b { color: #94a3b8; font-weight: 400; }
+    .toast-msg {
+      position: fixed; right: 18px; bottom: 18px; z-index: 120;
+      background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 10px;
+      font-size: 12.5px; font-weight: 700; box-shadow: 0 8px 24px rgba(15,23,42,0.22);
+      opacity: 0; transform: translateY(8px); transition: 0.2s ease; pointer-events: none;
+    }
+    .toast-msg.show { opacity: 1; transform: translateY(0); }
+    .form-group input[type="text"] {
+      width: 100%; border: 1px solid #cbd5e1; border-radius: 8px;
+      padding: 7px 9px; font-size: 12.5px; font-family: inherit; background: #fff; color: #0f172a;
+    }
+
   </style>
 </head>
 <body>
@@ -989,6 +1005,11 @@
           </select>
           <span id="lockedScopeBadge" class="role-lock-tag">範圍：裁判＋紀錄</span>
           <button class="btn primary" onclick="openBatchModal()">☑️ 批次審核</button>
+          <button class="btn" onclick="openAddMemberModal()">+ 新增人員</button>
+          <button class="btn" onclick="exportCsv()">匯出 CSV</button>
+          <button class="btn" onclick="exportJson()">備份 JSON</button>
+          <label class="btn" style="cursor:pointer;">匯入 JSON<input type="file" accept=".json" style="display:none;" onchange="importJson(event)" /></label>
+          <button class="btn" onclick="resetDemoStorage()">重設預設</button>
         </div>
       </div>
 
@@ -1290,18 +1311,11 @@
       const dev = member.cupExp?.dev ?? 0;
       const pos = member.posExp || {};
 
+      const dim = v => (v ?? 0) === 0 ? `<span class="z-dim">0</span>` : `<b>${v}</b>`;
+      const chip = (l, v) => `<span class="pos-chip ${(v ?? 0) === 0 ? 'zero' : ''}">${l} <b>${v ?? 0}</b></span>`;
       const posChips = member.role === 'SCORER'
-        ? `
-          <span class="pos-chip">主紀錄 <b>${pos.MAIN ?? 0}</b></span>
-          <span class="pos-chip">影像 <b>${pos.VIDEO ?? 0}</b></span>
-          <span class="pos-chip">見習 <b>${pos.TRAINEE ?? 0}</b></span>
-        `
-        : `
-          <span class="pos-chip">PU <b>${pos.PU ?? 0}</b></span>
-          <span class="pos-chip">1B <b>${pos.B1 ?? 0}</b></span>
-          <span class="pos-chip">2B <b>${pos.B2 ?? 0}</b></span>
-          <span class="pos-chip">3B <b>${pos.B3 ?? 0}</b></span>
-        `;
+        ? `${chip('主紀錄', pos.MAIN)}${chip('影像', pos.VIDEO)}${chip('見習', pos.TRAINEE)}`
+        : `${chip('PU', pos.PU)}${chip('1B', pos.B1)}${chip('2B', pos.B2)}${chip('3B', pos.B3)}`;
 
       return `
         <div class="station-list">
@@ -2159,6 +2173,197 @@
     }
 
     applyFilters();
+  
+    const STORAGE_KEY_V23 = 'BBT_ATT_EVAL_V2_3_FULL_STATE';
+    const DEFAULT_MEMBERS_V23 = structuredClone(sampleMembers);
+    const DEFAULT_HISTORY_V23 = structuredClone(historyRecords);
+
+    function showToast(msg) {
+      const el = document.getElementById('toastMsg');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function persistV23() {
+      try {
+        localStorage.setItem(STORAGE_KEY_V23, JSON.stringify({
+          members: sampleMembers,
+          history: historyRecords
+        }));
+      } catch (e) {}
+    }
+
+    function restoreV23() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_V23);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (Array.isArray(data.members) && data.members.length) {
+          sampleMembers.splice(0, sampleMembers.length, ...data.members);
+        }
+        if (Array.isArray(data.history)) {
+          historyRecords.splice(0, historyRecords.length, ...data.history);
+        }
+      } catch (e) {}
+    }
+
+    if (typeof saveEval === 'function') {
+      const __origSaveEval = saveEval;
+      saveEval = function() { __origSaveEval(); persistV23(); showToast('已儲存考核判定並寫入歷年紀錄'); };
+    }
+    if (typeof saveBatchEval === 'function') {
+      const __origSaveBatchEval = saveBatchEval;
+      saveBatchEval = function() { __origSaveBatchEval(); persistV23(); showToast('批次審核已更新並儲存'); };
+    }
+
+    function openAddMemberModal() {
+      document.getElementById('nmName').value = '';
+      document.getElementById('nmNumber').value = '';
+      document.getElementById('nmChief').value = '12';
+      document.getElementById('addMemberBackdrop').classList.add('open');
+    }
+    function closeAddMemberModal() {
+      document.getElementById('addMemberBackdrop').classList.remove('open');
+    }
+    function saveNewMember() {
+      const name = document.getElementById('nmName').value.trim();
+      if (!name) { alert('請輸入姓名'); return; }
+      const role = document.getElementById('nmRole').value;
+      const sysGrade = document.getElementById('nmSysGrade').value;
+      const ctbaGrade = document.getElementById('nmCtba').value;
+      const chiefScore = Math.min(15, Math.max(0, Number(document.getElementById('nmChief').value) || 0));
+      const number = document.getElementById('nmNumber').value.trim() || `#${Math.floor(Math.random() * 89 + 10)}`;
+      const nextId = sampleMembers.reduce((max, x) => Math.max(max, Number(x.id) || 0), 0) + 1;
+      sampleMembers.push({
+        id: nextId,
+        role,
+        roleLabel: role === 'SCORER' ? '紀錄員' : '裁判員',
+        name,
+        number,
+        ctbaGrade,
+        sysGrade,
+        attendanceTotal: 0,
+        attendanceDone: 0,
+        attendanceLate: 0,
+        attendanceAbsent: 0,
+        courseCount: 0,
+        courseLate: 0,
+        courseAbsent: 0,
+        chiefScore,
+        cupExp: {
+          major: { regular: 0, post: 0, season: 0, total: 0 },
+          minor: { regular: 0, post: 0, season: 0, total: 0 },
+          dev: 0
+        },
+        posExp: role === 'SCORER' ? { MAIN: 0, VIDEO: 0, TRAINEE: 0 } : { PU: 0, B1: 0, B2: 0, B3: 0 },
+        suitability: '累積經驗中',
+        adj: formatKeepLabel(sysGrade),
+        assessor: role === 'SCORER' ? '紀錄長' : '裁判長',
+        note: '新加入人員，建議先安排一般或育成組場次累積經驗。'
+      });
+      persistV23();
+      closeAddMemberModal();
+      applyFilters();
+      showToast(`已新增 ${name}`);
+    }
+
+    function exportCsv() {
+      const headers = ['姓名','背號','角色','聯盟級別','棒協證照','出勤','上課','主管自評','總分','盃賽適性','升/降級判定'];
+      const lines = [headers.join(',')];
+      (currentFilteredList.length ? currentFilteredList : getScopedMembers()).forEach(m => {
+        const s = calcMemberScore(m);
+        lines.push([m.name, m.number, m.roleLabel, m.sysGrade, m.ctbaGrade || '無', m.attendanceDone ?? 0, m.courseCount ?? 0, m.chiefScore ?? 0, s.total, m.suitability, m.adj].join(','));
+      });
+      const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'bbt_eval_v2_3_full.csv';
+      a.click();
+      showToast('已匯出 CSV');
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify({ members: sampleMembers, history: historyRecords }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'bbt_eval_v2_3_full_backup.json';
+      a.click();
+      showToast('已下載 JSON 備份');
+    }
+
+    function importJson(ev) {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const data = JSON.parse(r.result);
+          if (Array.isArray(data.members)) sampleMembers.splice(0, sampleMembers.length, ...data.members);
+          if (Array.isArray(data.history)) historyRecords.splice(0, historyRecords.length, ...data.history);
+          persistV23();
+          applyFilters();
+          showToast('已匯入 JSON 備份');
+        } catch { alert('JSON 格式錯誤'); }
+      };
+      r.readAsText(f);
+    }
+
+    function resetDemoStorage() {
+      if (!confirm('確定要重設為原始 v2 預設資料嗎？')) return;
+      localStorage.removeItem(STORAGE_KEY_V23);
+      sampleMembers.splice(0, sampleMembers.length, ...structuredClone(DEFAULT_MEMBERS_V23));
+      historyRecords.splice(0, historyRecords.length, ...structuredClone(DEFAULT_HISTORY_V23));
+      applyFilters();
+      showToast('已重設為預設資料');
+    }
+
+    restoreV23();
+    applyFilters();
+
   </script>
+
+  <!-- 新增人員抽屜（v2.3） -->
+  <div id="addMemberBackdrop" class="drawer-backdrop" onclick="if(event.target===this) closeAddMemberModal()">
+    <div class="drawer">
+      <h2>+ 新增考核人員</h2>
+      <div class="form-group"><label for="nmName">姓名</label><input id="nmName" type="text" placeholder="例如：王大明" /></div>
+      <div class="form-group"><label for="nmNumber">背號／編號</label><input id="nmNumber" type="text" placeholder="例如：#42 或 R15" /></div>
+      <div class="form-group">
+        <label for="nmRole">角色</label>
+        <select id="nmRole">
+          <option value="UMPIRE">裁判員</option>
+          <option value="SCORER">紀錄員</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="nmSysGrade">聯盟級別</label>
+        <select id="nmSysGrade">
+          <option value="育成">育成</option>
+          <option value="銅">銅</option>
+          <option value="銀">銀</option>
+          <option value="金">金</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="nmCtba">中華民國棒球協會證照</label>
+        <select id="nmCtba">
+          <option value="">無</option>
+          <option value="C">C</option>
+          <option value="B">B</option>
+          <option value="A">A</option>
+        </select>
+      </div>
+      <div class="form-group"><label for="nmChief">初始主管自評分數（0～15）</label><input id="nmChief" type="number" min="0" max="15" step="0.5" value="12" /></div>
+      <div class="drawer-footer">
+        <button class="btn" onclick="closeAddMemberModal()">取消</button>
+        <button class="btn primary" onclick="saveNewMember()">新增並儲存</button>
+      </div>
+    </div>
+  </div>
+  <div id="toastMsg" class="toast-msg"></div>
+
 </body>
 </html>
