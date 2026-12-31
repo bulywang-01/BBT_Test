@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BBT 出勤管理 - 裁判／紀錄考核及評鑑（v2.6.7 桌機＋手機緊湊儀表板版）</title>
+  <title>BBT 出勤管理 - 裁判／紀錄考核及評鑑（v2.6.8 桌機＋手機緊湊儀表板版）</title>
   <style>
     :root {
       --bg: #eef2f7;
@@ -814,7 +814,7 @@
       padding: 7px 10px;
     }
 
-    /* v2.6.7 批次審核快速勾選列 */
+    /* v2.6.8 批次審核快速勾選列（自定分數以上預設收合，點下才展開數字輸入） */
     .batch-quick-bar {
       display: flex;
       flex-wrap: wrap;
@@ -830,6 +830,7 @@
       font-size: 11.5px;
       font-weight: 900;
       color: #334155;
+      white-space: nowrap;
     }
     .batch-chip {
       border: 1px solid #cbd5e1;
@@ -840,6 +841,8 @@
       font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .batch-chip.active {
       background: var(--primary);
@@ -849,12 +852,18 @@
     .batch-score-group {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
+      flex-shrink: 0;
     }
-    .batch-score-input {
+    .batch-score-input,
+    .batch-score-unit {
+      display: none;
+    }
+    .batch-score-group.open .batch-score-input {
+      display: inline-block;
       width: 68px;
       height: 27px;
-      border: 1px solid #cbd5e1;
+      border: 1px solid #93c5fd;
       border-radius: 7px;
       padding: 0 6px;
       font-size: 12px;
@@ -863,11 +872,19 @@
       background: #fff;
       color: #0f172a;
     }
+    .batch-score-group.open .batch-score-unit {
+      display: inline;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #334155;
+      white-space: nowrap;
+    }
     .batch-quick-hint {
       font-size: 11px;
       font-weight: 800;
       color: #1d4ed8;
       margin-left: auto;
+      white-space: nowrap;
     }
 
     .batch-check-list {
@@ -1841,9 +1858,10 @@
           <button type="button" class="batch-chip" data-batch-mode="all" onclick="applyBatchQuickSelect('all')">全部</button>
           <button type="button" class="batch-chip" data-batch-mode="recommend" onclick="applyBatchQuickSelect('recommend')">推薦 ★</button>
           <button type="button" class="batch-chip" data-batch-mode="suggest" onclick="applyBatchQuickSelect('suggest')">建議 ◆</button>
-          <span class="batch-score-group">
+          <span class="batch-score-group" id="batchScoreGroup">
             <button type="button" class="batch-chip" data-batch-mode="score" onclick="applyBatchQuickSelect('score')">自定分數以上</button>
             <input id="batchScoreThreshold" type="number" class="batch-score-input" min="0" max="100" step="0.5" value="85" aria-label="自定最低總分" oninput="if (currentBatchQuickMode === 'score') applyBatchQuickSelect('score')" />
+            <span class="batch-score-unit">分以上</span>
           </span>
           <span id="batchQuickHint" class="batch-quick-hint"></span>
         </div>
@@ -2811,13 +2829,19 @@
       document.querySelectorAll('#batchQuickBar .batch-chip').forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-batch-mode') === currentBatchQuickMode);
       });
+      const scoreGroup = document.getElementById('batchScoreGroup');
+      if (scoreGroup) {
+        scoreGroup.classList.toggle('open', currentBatchQuickMode === 'score');
+      }
     }
 
     function applyBatchQuickSelect(mode) {
+      const wasScoreOpen = currentBatchQuickMode === 'score';
       currentBatchQuickMode = mode;
       syncBatchQuickChipStates();
       const hintEl = document.getElementById('batchQuickHint');
-      const threshold = Number.parseFloat(document.getElementById('batchScoreThreshold')?.value ?? '0');
+      const inputEl = document.getElementById('batchScoreThreshold');
+      const threshold = Number.parseFloat(inputEl?.value ?? '0');
 
       const matchedIds = new Set(
         batchCandidateList.filter(m => {
@@ -2838,6 +2862,9 @@
       if (hintEl) {
         if (mode === 'score' && Number.isNaN(threshold)) hintEl.textContent = '請輸入有效分數';
         else hintEl.textContent = matchedIds.size ? `已勾選 ${matchedIds.size} 人` : '無符合條件人員';
+      }
+      if (mode === 'score' && !wasScoreOpen && inputEl) {
+        setTimeout(() => { inputEl.focus(); inputEl.select(); }, 0);
       }
       renderBatchIndividualCards();
     }
