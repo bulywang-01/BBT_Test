@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BBT 出勤管理 - 裁判／紀錄考核及評鑑（v2.4 權重扣分更新版）</title>
+  <title>BBT 出勤管理 - 裁判／紀錄考核及評鑑（v2.5.1 連三年年資防呆＋總覽微調版）</title>
   <style>
     :root {
       --bg: #eef2f7;
@@ -960,6 +960,124 @@
       padding: 7px 9px; font-size: 12.5px; font-family: inherit; background: #fff; color: #0f172a;
     }
 
+  
+    .view-tabs {
+      display: inline-flex;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+    }
+    .view-tab-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .view-tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(37,99,235,0.22);
+    }
+    .streak-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .streak-chip {
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 5px;
+      padding: 1px 5px;
+      color: #334155;
+    }
+    .streak-chip.hi { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+    .streak-chip.mid { background: #dbeafe; border-color: #60a5fa; color: #1d4ed8; }
+    .streak-chip.lo { background: #fee2e2; border-color: #f87171; color: #b91c1c; }
+    .ref-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 900;
+      border-radius: 999px;
+      padding: 1px 7px;
+      margin-top: 3px;
+      white-space: nowrap;
+    }
+    .ref-rec { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+    .ref-ref { background: #dbeafe; color: #1d4ed8; border: 1px solid #60a5fa; }
+    .ref-down { background: #fee2e2; color: #b91c1c; border: 1px solid #f87171; }
+    .ref-keep { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+
+    .summary-board-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .summary-board-wrap.active { display: flex; }
+    .summary-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .summary-col {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .summary-col-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #f1f5f9;
+      font-weight: 900;
+      font-size: 14px;
+    }
+    .summary-person-row {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 9px 11px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .summary-person-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-weight: 900;
+      font-size: 13px;
+    }
+    .summary-person-meta {
+      font-size: 11.5px;
+      color: #475569;
+      font-weight: 700;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    @media (max-width: 900px) {
+      .summary-grid-3 { grid-template-columns: 1fr; }
+    }
+
   </style>
 </head>
 <body>
@@ -981,7 +1099,12 @@
         • 出勤與站場經歷：<b>60%</b><br/>
         • 裁判長／紀錄長評分：<b>20%</b><br/>
         • 遲到／缺席皆列入扣分<br/>
-        • <b>&ge; 80 分</b>可參考晉級｜<b>&ge; 85 分</b>可推薦晉級
+        • 連3年 &ge;85：<b>推薦晉級</b><br/>
+        • 連3年 &ge;80：<b>可參考晉級</b><br/>
+        • 連3年 &le;59：<b>參考降級／維持</b><br/>
+        • 其餘：<b>維持現有等級</b><br/>
+        • 當年度 &ge;85 亦可供裁判長／紀錄長直接升級參考<br/>
+        • 紀錄員另有獨立站位加權
       </div>
       <div style="font-size:11.5px; color:#94a3b8; line-height:1.6; padding:10px; background:#1e293b; border-radius:10px;">
         <b>級別與判定原則：</b><br/>
@@ -999,6 +1122,10 @@
           <p id="roleScopeDesc">目前身分：管理員（顯示全部人員）</p>
         </div>
         <div class="toolbar-actions">
+          <div class="view-tabs" role="tablist">
+            <button id="tabListView" type="button" class="view-tab-btn active" onclick="switchViewMode('list')">考核清單</button>
+            <button id="tabSummaryView" type="button" class="view-tab-btn" onclick="switchViewMode('summary')">晉級數據總覽</button>
+          </div>
           <label style="font-size:12px; font-weight:800; color:#475569;">模擬身分：</label>
           <select id="demoRole" onchange="onDemoRoleChange()" style="height:32px; border:1px solid #cbd5e1; border-radius:8px; padding:0 8px; font-size:12px; font-weight:700;">
             <option value="ADMIN">管理員（全部）</option>
@@ -1084,8 +1211,12 @@
         </select>
         <select id="filterAdj" onchange="applyFilters()">
           <option value="">升／降級判定：全部</option>
-          <option value="REF_PROMOTE">◆ &ge;80 分可參考晉級</option>
-          <option value="RECOMMEND_PROMOTE">★ &ge;85 分可推薦晉級</option>
+          <option value="STREAK_REC">★ 連3年 &ge;85 推薦晉級</option>
+          <option value="STREAK_REF">◆ 連3年 &ge;80 可參考晉級</option>
+          <option value="STREAK_DOWN">▼ 連3年 &le;59 參考降級／維持</option>
+          <option value="YEAR_85_FAST">⚡ 當年度 &ge;85 可直接升級參考</option>
+          <option value="REF_PROMOTE">◆ 當年度 &ge;80 分</option>
+          <option value="RECOMMEND_PROMOTE">★ 當年度 &ge;85 分</option>
           <option value="升級為 金">升級為 金</option>
           <option value="升級為 銀">升級為 銀</option>
           <option value="升級為 銅">升級為 銅</option>
@@ -1117,6 +1248,29 @@
       </div>
 
       <div id="mobileCardList" class="mobile-card-list"></div>
+
+      <div id="summaryBoard" class="summary-board-wrap">
+        <div class="member-profile-card" style="background:#fff;">
+          <div class="member-profile-row"><b>晉級／降級數據集中總覽（供裁判長、紀錄長一眼判斷）</b></div>
+          <div class="member-profile-row" style="font-size:12px;color:#475569;">
+            規則：連3年 &ge;85 推薦晉級｜連3年 &ge;80 可參考晉級｜連3年 &le;59 參考降級或維持現有等級｜其餘維持現有等級。另標示「當年度 &ge;85 可直接升級參考」供主管裁量，紀錄員已套用獨立加權。
+          </div>
+        </div>
+        <div class="summary-grid-3">
+          <div class="summary-col">
+            <div class="summary-col-head"><span>★ 推薦晉級（連3年 &ge;85）</span><span id="sumRecMeta" style="font-size:11.5px;color:#64748b;">0人</span></div>
+            <div id="sumRecList" class="history-list"></div>
+          </div>
+          <div class="summary-col">
+            <div class="summary-col-head"><span>◆ 可參考晉級（連3年 &ge;80）</span><span id="sumRefMeta" style="font-size:11.5px;color:#64748b;">0人</span></div>
+            <div id="sumRefList" class="history-list"></div>
+          </div>
+          <div class="summary-col">
+            <div class="summary-col-head"><span>▼ 參考降級／維持／未滿3年</span><span id="sumKeepMeta" style="font-size:11.5px;color:#64748b;">0人</span></div>
+            <div id="sumKeepList" class="history-list"></div>
+          </div>
+        </div>
+      </div>
     </main>
   </div>
 
@@ -1382,17 +1536,18 @@
       const minor = member.cupExp?.minor || { regular: 0, post: 0, season: 0, total: 0 };
       const dev = Number(member.cupExp?.dev ?? 0);
       const pos = member.posExp || {};
-      const posWeighted =
-        Number(pos.PU ?? pos.MAIN ?? 0) * 1.2 +
-        Number(pos.B1 ?? pos.VIDEO ?? 0) * 1.0 +
-        Number(pos.B2 ?? pos.B3 ?? pos.TRAINEE ?? 0) * 0.9;
+      // 紀錄員獨立站位加權（主紀錄 1.45、影像 1.25、見習 1.0）；裁判員維持原加權
+      const scorerWeight = member.role === 'SCORER' ? 1.18 : 1.0;
+      const posWeighted = member.role === 'SCORER'
+        ? (Number(pos.MAIN ?? 0) * 1.45 + Number(pos.VIDEO ?? 0) * 1.25 + Number(pos.TRAINEE ?? 0) * 1.0)
+        : (Number(pos.PU ?? 0) * 1.2 + Number(pos.B1 ?? 0) * 1.0 + Number(pos.B2 ?? 0) * 0.9 + Number(pos.B3 ?? 0) * 0.9);
 
       const attRaw =
-        attDone * 0.7 +
+        (attDone * 0.7 +
         major.post * 1.2 + major.total * 1.6 +
         minor.post * 0.7 + minor.total * 0.9 +
         dev * 0.25 +
-        posWeighted * 0.3 -
+        posWeighted * 0.3) * scorerWeight -
         attPenalty;
       const attScore = Math.min(60, Math.max(0, Number(attRaw.toFixed(1))));
 
@@ -1567,6 +1722,9 @@
         note: '育成組場次與講習皆達標，核定升級為銅級。'
       }
     ];
+    sampleMembers.forEach((m, idx) => {
+      if (m.tenureYears === undefined) m.tenureYears = [4, 5, 4, 3, 1][idx] ?? 3;
+    });
 
     const historyRecords = [
       { id: 'h1', year: '2026', date: '2026-10-18', memberId: 1, fromGrade: '銀', toGrade: '銀', adj: '維持現有銀級', suitability: '累積經驗中', assessor: '裁判長', score: 66.8, note: '場數夠但大聯盟與季後經驗少，建議先安排小聯盟與育成組場次練場。' },
@@ -1876,6 +2034,126 @@
         .forEach(c => { document.getElementById(c.countId).textContent = baseList.filter(x => (x.ctbaGrade || '') === c.key).length; });
     }
 
+
+    const DEFAULT_STREAKS_V25 = {
+      1: [81.6, 86.2, 82.5], // 連3年 >=80 可參考晉級
+      2: [92.5, 87.5, 86.0], // 連3年 >=85 推薦晉級
+      3: [91.0, 88.0, 85.5], // 連3年 >=85 推薦晉級
+      4: [25.8, 52.0, 58.0], // 連3年 <=59 參考降級或維持現有等級
+      5: [26.1, 68.0, 72.0]  // 其餘分數 -> 維持現有等級
+    };
+
+    function getTenureYears(member) {
+      const t = Number(member.tenureYears);
+      if (!isNaN(t) && t >= 0) return t;
+      const cnt = historyRecords.filter(r => Number(r.memberId) === Number(member.id)).length;
+      return Math.max(1, cnt);
+    }
+
+    function getThreeYearScores(member) {
+      const cur = calcMemberScore(member).total;
+      const saved = Array.isArray(member.threeYearScores) && member.threeYearScores.length === 3
+        ? member.threeYearScores
+        : (DEFAULT_STREAKS_V25[member.id] || [cur, cur, cur]);
+      return [cur, Number(saved[1] ?? cur), Number(saved[2] ?? cur)];
+    }
+
+    function evalStreakRecommendation(member) {
+      const scores = getThreeYearScores(member);
+      const cur = scores[0];
+      const tenureYears = getTenureYears(member);
+      const insufficientTenure = tenureYears < 3;
+      const allRec = !insufficientTenure && scores.every(v => v >= 85);
+      const allRef = !insufficientTenure && scores.every(v => v >= 80);
+      const allLow = !insufficientTenure && scores.every(v => v <= 59);
+      const fastTrack85 = cur >= 85;
+
+      let code = 'KEEP', label = '維持現有等級', cls = 'ref-keep';
+      if (insufficientTenure) {
+        code = 'KEEP';
+        label = `年資未滿3年（${tenureYears}年）・維持現有等級`;
+        cls = 'ref-keep';
+      } else if (allRec) {
+        code = 'REC';
+        label = '★ 推薦晉級（連3年≥85）';
+        cls = 'ref-rec';
+      } else if (allRef) {
+        code = 'REF';
+        label = '◆ 可參考晉級（連3年≥80）';
+        cls = 'ref-ref';
+      } else if (allLow) {
+        code = 'DOWN';
+        label = '▼ 參考降級／維持（連3年≤59）';
+        cls = 'ref-down';
+      }
+
+      return { scores, tenureYears, insufficientTenure, code, label, cls, fastTrack85 };
+    }
+
+    function formatStreakChipsHtml(member) {
+      const st = evalStreakRecommendation(member);
+      const years = ['2026', '2025', '2024'];
+      const chips = st.scores.map((v, i) => {
+        const c = v >= 85 ? 'hi' : (v >= 80 ? 'mid' : (v <= 59 ? 'lo' : ''));
+        return `<span class="streak-chip ${c}">${years[i]}:${v}</span>`;
+      }).join('');
+      const fast = st.fastTrack85 ? `<span class="streak-chip hi">⚡本年≥85可直升參考</span>` : '';
+      return `<div class="streak-row">${chips}${fast}</div>`;
+    }
+
+    function switchViewMode(mode) {
+      const isSummary = mode === 'summary';
+      document.getElementById('tabListView').classList.toggle('active', !isSummary);
+      document.getElementById('tabSummaryView').classList.toggle('active', isSummary);
+      document.querySelector('.table-card').style.display = isSummary ? 'none' : '';
+      document.getElementById('mobileCardList').style.display = isSummary ? (window.innerWidth <= 900 ? 'flex' : 'none') : '';
+      document.getElementById('summaryBoard').classList.toggle('active', isSummary);
+      if (document.getElementById('summaryBoard').classList.contains('active')) renderSummaryBoard(list);
+    }
+
+    function renderSummaryBoard(list) {
+      const rec = [], ref = [], keep = [];
+      const stat = {
+        rec: { total: 0, u: 0, s: 0 },
+        ref: { total: 0, u: 0, s: 0 },
+        keep: { total: 0, u: 0, s: 0 }
+      };
+      list.forEach(m => {
+        const s = calcMemberScore(m);
+        const st = evalStreakRecommendation(m);
+        const card = `
+          <div class="summary-person-row">
+            <div class="summary-person-top">
+              <span>${m.name} <span style="color:#64748b;font-size:11.5px;">${m.number}・${m.roleLabel}・${st.tenureYears}年</span></span>
+              <span class="ref-badge ${st.cls}">${st.label}</span>
+            </div>
+            <div class="summary-person-meta">
+              <span>${formatCombinedGrade(m)}</span>
+              <span>本年 <b>${s.total}</b></span>
+              <span>連3年 [${st.scores.join(' / ')}]</span>
+              ${st.fastTrack85 ? '<span style="color:#b45309;">⚡當年度≥85可升級參考</span>' : ''}
+            </div>
+            <div style="display:flex;gap:6px;margin-top:4px;">
+              <button class="btn sm" onclick="openEvalModal(${m.id})">考核／判定</button>
+              <button class="btn sm" onclick="openHistoryModal(${m.id})">歷年紀錄</button>
+            </div>
+          </div>`;
+        const bucket = st.code === 'REC' ? 'rec' : (st.code === 'REF' ? 'ref' : 'keep');
+        stat[bucket].total++;
+        if (m.role === 'SCORER') stat[bucket].s++; else stat[bucket].u++;
+        if (bucket === 'rec') rec.push(card);
+        else if (bucket === 'ref') ref.push(card);
+        else keep.push(card);
+      });
+      const fmtMeta = b => `${b.total}人（裁${b.u}／記${b.s}）`;
+      document.getElementById('sumRecMeta').textContent = fmtMeta(stat.rec);
+      document.getElementById('sumRefMeta').textContent = fmtMeta(stat.ref);
+      document.getElementById('sumKeepMeta').textContent = fmtMeta(stat.keep);
+      document.getElementById('sumRecList').innerHTML = rec.join('') || '<div class="batch-empty-hint">無符合人員</div>';
+      document.getElementById('sumRefList').innerHTML = ref.join('') || '<div class="batch-empty-hint">無符合人員</div>';
+      document.getElementById('sumKeepList').innerHTML = keep.join('') || '<div class="batch-empty-hint">無符合人員</div>';
+    }
+
     function applyFilters() {
       const q = document.getElementById('searchName').value.trim().toLowerCase();
       const suit = document.getElementById('filterSuitability').value;
@@ -1893,11 +2171,13 @@
         if (q && !(`${m.name}${m.number}`.toLowerCase().includes(q))) return false;
         if (suit && m.suitability !== suit) return false;
         if (adj) {
-          if (adj === 'REF_PROMOTE') {
-            if (!s.canRefPromote) return false;
-          } else if (adj === 'RECOMMEND_PROMOTE') {
-            if (!s.canRecommendPromote) return false;
-          } else if (adj === '維持現有級別') {
+          const st = evalStreakRecommendation(m);
+          if (adj === 'STREAK_REC') { if (st.code !== 'REC') return false; }
+          else if (adj === 'STREAK_REF') { if (st.code !== 'REF') return false; }
+          else if (adj === 'STREAK_DOWN') { if (st.code !== 'DOWN') return false; }
+          else if (adj === 'YEAR_85_FAST') { if (!st.fastTrack85) return false; }
+          else if (adj === 'REF_PROMOTE') { if (!s.canRefPromote) return false; }
+          else if (adj === 'RECOMMEND_PROMOTE') { if (!s.canRecommendPromote) return false; } else if (adj === '維持現有級別') {
             if (!isKeepAction(m.adj)) return false;
           } else if (m.adj !== adj) {
             return false;
@@ -1923,6 +2203,8 @@
             <div class="score-pill ${s.canRecommendPromote ? 'promote' : ''}">
               總分 ${s.total}${s.canRecommendPromote ? ' ★可推薦晉級' : (s.canRefPromote ? ' ◆可參考晉級' : '')}
             </div>
+            <div><span class="ref-badge ${evalStreakRecommendation(m).cls}">${evalStreakRecommendation(m).label}</span></div>
+            ${formatStreakChipsHtml(m)}
           </td>
           <td>
             <div>${badgeAdj(m.adj)}</div>
@@ -2115,7 +2397,7 @@
                 <select id="bAdj_${m.id}" onchange="onBatchPersonChange(${m.id})">${adjBuilt.html}</select>
               </div>
               <div class="form-group">
-                <label for="bChief_${m.id}">主管(0~15)</label>
+                <label for="bChief_${m.id}">主管(0~20)</label>
                 <input id="bChief_${m.id}" type="number" min="0" max="20" step="0.5" value="${draft.chiefScore}" oninput="onBatchPersonChange(${m.id})" />
               </div>
             </div>
@@ -2216,7 +2498,7 @@
 
     applyFilters();
   
-    const STORAGE_KEY_V23 = 'BBT_ATT_EVAL_V2_4_FULL_STATE';
+    const STORAGE_KEY_V23 = 'BBT_ATT_EVAL_V2_5_1_FULL_STATE';
     const DEFAULT_MEMBERS_V23 = structuredClone(sampleMembers);
     const DEFAULT_HISTORY_V23 = structuredClone(historyRecords);
 
@@ -2265,6 +2547,7 @@
       document.getElementById('nmName').value = '';
       document.getElementById('nmNumber').value = '';
       document.getElementById('nmChief').value = '12';
+      document.getElementById('nmTenure').value = '1';
       document.getElementById('addMemberBackdrop').classList.add('open');
     }
     function closeAddMemberModal() {
@@ -2276,7 +2559,8 @@
       const role = document.getElementById('nmRole').value;
       const sysGrade = document.getElementById('nmSysGrade').value;
       const ctbaGrade = document.getElementById('nmCtba').value;
-      const chiefScore = Math.min(15, Math.max(0, Number(document.getElementById('nmChief').value) || 0));
+      const chiefScore = Math.min(20, Math.max(0, Number(document.getElementById('nmChief').value) || 0));
+      const tenureYears = Math.max(0, Number(document.getElementById('nmTenure')?.value) || 1);
       const number = document.getElementById('nmNumber').value.trim() || `#${Math.floor(Math.random() * 89 + 10)}`;
       const nextId = sampleMembers.reduce((max, x) => Math.max(max, Number(x.id) || 0), 0) + 1;
       sampleMembers.push({
@@ -2295,6 +2579,7 @@
         courseLate: 0,
         courseAbsent: 0,
         chiefScore,
+        tenureYears,
         cupExp: {
           major: { regular: 0, post: 0, season: 0, total: 0 },
           minor: { regular: 0, post: 0, season: 0, total: 0 },
@@ -2322,7 +2607,7 @@
       const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'bbt_eval_v2_3_full.csv';
+      a.download = 'bbt_eval_v2_5_1_full.csv';
       a.click();
       showToast('已匯出 CSV');
     }
@@ -2331,7 +2616,7 @@
       const blob = new Blob([JSON.stringify({ members: sampleMembers, history: historyRecords }, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'bbt_eval_v2_3_full_backup.json';
+      a.download = 'bbt_eval_v2_5_1_full_backup.json';
       a.click();
       showToast('已下載 JSON 備份');
     }
@@ -2354,7 +2639,7 @@
     }
 
     function resetDemoStorage() {
-      if (!confirm('確定要重設為原始 v2 預設資料嗎？')) return;
+      if (!confirm('確定要重設為原始預設資料嗎？')) return;
       localStorage.removeItem(STORAGE_KEY_V23);
       sampleMembers.splice(0, sampleMembers.length, ...structuredClone(DEFAULT_MEMBERS_V23));
       historyRecords.splice(0, historyRecords.length, ...structuredClone(DEFAULT_HISTORY_V23));
@@ -2367,7 +2652,7 @@
 
   </script>
 
-  <!-- 新增人員抽屜（v2.3） -->
+  <!-- 新增人員抽屜 -->
   <div id="addMemberBackdrop" class="drawer-backdrop" onclick="if(event.target===this) closeAddMemberModal()">
     <div class="drawer">
       <h2>+ 新增考核人員</h2>
@@ -2398,7 +2683,8 @@
           <option value="A">A</option>
         </select>
       </div>
-      <div class="form-group"><label for="nmChief">初始主管自評分數（0～15）</label><input id="nmChief" type="number" min="0" max="20" step="0.5" value="12" /></div>
+      <div class="form-group"><label for="nmChief">初始主管自評分數（0～20）</label><input id="nmChief" type="number" min="0" max="20" step="0.5" value="12" /></div>
+      <div class="form-group"><label for="nmTenure">考核年資（年，未滿3年不套用連3年升降）</label><input id="nmTenure" type="number" min="0" max="30" step="1" value="1" /></div>
       <div class="drawer-footer">
         <button class="btn" onclick="closeAddMemberModal()">取消</button>
         <button class="btn primary" onclick="saveNewMember()">新增並儲存</button>
