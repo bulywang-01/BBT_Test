@@ -1,2132 +1,2411 @@
-/*********************************************************
- * ✅ Index Page（最終完整整合版：含多欄位相容照片同步、個人資料與證照等級自助維護）
- * 用途：首頁主控制腳本，負責登入驗證、儀表板統計、
- *       本週班表與提醒、個人數據分析、個人資料與照片維護、
- *       課程與系統公告顯示／管理。
- *********************************************************/
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BBT 出勤管理 - 裁判／紀錄考核及評鑑（v2.4 權重扣分更新版）</title>
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --ok-bg: #dcfce7;
+      --ok-ink: #15803d;
+      --warn-bg: #fef9c3;
+      --warn-ink: #a16207;
+      --high-bg: #e0e7ff;
+      --high-ink: #3730a3;
+      --down-bg: #fee2e2;
+      --down-ink: #b91c1c;
 
-let session = null;
-let _pendingProfilePhoto = null; // { base64, mimeType, fileName }
+      /* 聯盟等級配色（金 > 銀 > 銅 > 育成） */
+      --lg-gold-bg: #fef3c7;
+      --lg-gold-ink: #92400e;
+      --lg-gold-bd: #f59e0b;
 
-const DEFAULT_PROFILE_PHOTO_SVG =
-  'data:image/svg+xml;utf8,' +
-  encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" width="140" height="140">' +
-      '<rect width="100%" height="100%" fill="#e2e8f0"/>' +
-      '<text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="#64748b" font-size="14" font-family="sans-serif">尚未上傳照片</text>' +
-    '</svg>'
-  );
+      --lg-silver-bg: #e2e8f0;
+      --lg-silver-ink: #1e293b;
+      --lg-silver-bd: #94a3b8;
 
-const LEAGUE_LEVEL_META_ = {
-  A: { code: 'A', label: '金', icon: '🥇', cls: 'lv-A', color: '#854d0e' },
-  B: { code: 'B', label: '銀', icon: '🥈', cls: 'lv-B', color: '#1e293b' },
-  C: { code: 'C', label: '銅', icon: '🥉', cls: 'lv-C', color: '#9a3412' },
-  N: { code: 'N', label: '育成', icon: '🌱', cls: 'lv-N', color: '#065f46' }
-};
+      --lg-bronze-bg: #ffedd5;
+      --lg-bronze-ink: #9a3412;
+      --lg-bronze-bd: #fb923c;
 
-function normalizeLeagueLevel_(raw) {
-  const v = String(raw ?? 'N').trim().toUpperCase();
-  if (v === 'S' || v === 'GOLD' || v === '金') return 'A';
-  if (v === 'SILVER' || v === '銀') return 'B';
-  if (v === 'BRONZE' || v === '銅') return 'C';
-  if (v === '育成') return 'N';
-  return LEAGUE_LEVEL_META_[v] ? v : 'N';
-}
+      --lg-dev-bg: #f1f5f9;
+      --lg-dev-ink: #64748b;
+      --lg-dev-bd: #cbd5e1;
 
-function extractLeagueLevelFromAny_(obj) {
-  if (!obj || typeof obj !== 'object') return '';
-  const candidates = [
-    obj.league_level,
-    obj.leagueLevel,
-    obj.user?.league_level,
-    obj.user?.leagueLevel,
-    obj.data?.league_level,
-    obj.data?.leagueLevel,
-    obj.profile?.league_level,
-    obj.profile?.leagueLevel
-  ];
-  for (const val of candidates) {
-    if (val !== undefined && val !== null && String(val).trim() !== '') {
-      return String(val).trim();
+      /* 棒協等級配色（A / B / C / 無） */
+      --ctba-a-bg: #d1fae5;
+      --ctba-a-ink: #065f46;
+      --ctba-a-bd: #34d399;
+
+      --ctba-b-bg: #e0f2fe;
+      --ctba-b-ink: #075985;
+      --ctba-b-bd: #38bdf8;
+
+      --ctba-c-bg: #f3e8ff;
+      --ctba-c-ink: #6b21a8;
+      --ctba-c-bd: #c084fc;
+
+      --ctba-none-bg: #f8fafc;
+      --ctba-none-ink: #94a3b8;
+      --ctba-none-bd: #cbd5e1;
     }
-  }
-  return '';
-}
-
-function applyLeagueLevelKpi(rawLevel) {
-  const code = normalizeLeagueLevel_(rawLevel);
-  const info = LEAGUE_LEVEL_META_[code] || LEAGUE_LEVEL_META_.N;
-  const badge = document.getElementById('stat-league-badge');
-  if (!badge) return;
-  badge.className = 'league-badge ' + info.cls;
-  badge.dataset.leagueLevel = info.code;
-  // badge.textContent = `${info.icon} ${info.label} · ${info.code}`;
-  badge.textContent = `${info.icon}`;
-}
-
-function cleanLeagueLevelBadge_() {
-  const noticeSelector = '.league-level-hint, .league-level-desc, .level-guide, [data-league-hint]';
-  document.querySelectorAll(noticeSelector).forEach(el => el.remove());
-
-  document.querySelectorAll('span, small, div, p').forEach(el => {
-    if (el.id === 'stat-league-hint') return;
-    if (el.children.length === 0) {
-      const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
-      if (txt.includes('金 A') && txt.includes('育成 N')) {
-        el.remove();
-      }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 14px;
     }
-  });
-
-  const currentLevel = extractLeagueLevelFromAny_(session) || 'N';
-  applyLeagueLevelKpi(currentLevel);
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  if (typeof API_BASE === 'undefined') {
-    alert('系統錯誤：API設定未載入');
-    return;
-  }
-
-  session = initAuth();
-  if (!session) return;
-
-  if (window.initHeader) {
-    initHeader();
-  }
-
-  renderWelcome();
-  applyLeagueLevelKpi(extractLeagueLevelFromAny_(session) || 'N');
-  renderHomeProfilePhoto_(extractPhotoFromAny_(session));
-  syncHomeProfileOnLoad_();
-  bindButtons();
-  loadDashboard();
-  loadWeeklyReminder();
-  loadHomeUserAnalysis();
-  loadPersonalCourseStats_();
-  loadHomeCourses();
-  loadHomeAnnouncements();
-  cleanLeagueLevelBadge_();
-});
-
-/*********************************************************
- * 👤 個人資料自助維護模組（支援多欄位相容、照片上傳至 Drive BBT_img、母隊與證照等級修改）
- *********************************************************/
-function extractPhotoFromAny_(obj) {
-  if (!obj || typeof obj !== 'object') return '';
-  const candidates = [
-    obj.photo_url,
-    obj.photoUrl,
-    obj.photo,
-    obj.avatar_url,
-    obj.avatarUrl,
-    obj.avatar,
-    obj.img_url,
-    obj.imgUrl,
-    obj.image,
-    obj.picture,
-    obj.user?.photo_url,
-    obj.user?.photo,
-    obj.user?.avatar_url,
-    obj.user?.avatar,
-    obj.data?.photo_url,
-    obj.data?.photo,
-    obj.data?.avatar_url,
-    obj.data?.avatar,
-    obj.profile?.photo_url,
-    obj.profile?.photo
-  ];
-  for (const val of candidates) {
-    if (typeof val === 'string' && val.trim()) {
-      return val.trim();
+    .layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      min-height: 100vh;
     }
-  }
-  return '';
-}
-
-function extractUserPayloadFromResponse_(res) {
-  if (!res || typeof res !== 'object') return null;
-  if (res.user && typeof res.user === 'object') return res.user;
-  if (res.profile && typeof res.profile === 'object') return res.profile;
-  if (res.data && typeof res.data === 'object' && !Array.isArray(res.data)) {
-    return res.data.user && typeof res.data.user === 'object' ? res.data.user : res.data;
-  }
-  return res;
-}
-
-function updateStoredSessionKeys_(patchObj) {
-  const possibleKeys = ['session_user', 'user', 'bbt_session', 'auth_user', 'currentUser', 'loginUser'];
-  possibleKeys.forEach(k => {
-    try {
-      const raw = localStorage.getItem(k);
-      if (!raw) return;
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === 'object') {
-        if (parsed.user && typeof parsed.user === 'object') {
-          Object.assign(parsed.user, patchObj);
-        }
-        Object.assign(parsed, patchObj);
-        localStorage.setItem(k, JSON.stringify(parsed));
-      }
-    } catch (_) {}
-  });
-}
-
-function persistSessionPhotoAndProfile_(userObj) {
-  if (!userObj || !session) return;
-  const latestPhoto = extractPhotoFromAny_(userObj);
-  const rawLeagueLevel = extractLeagueLevelFromAny_(userObj);
-  const normalizedLeagueLevel = rawLeagueLevel ? normalizeLeagueLevel_(rawLeagueLevel) : '';
-
-  if (userObj.name) session.name = userObj.name;
-  if (userObj.phone !== undefined) session.phone = userObj.phone;
-  if (userObj.level) session.level = userObj.level;
-  if (userObj.email !== undefined) session.email = userObj.email;
-  if (userObj.note !== undefined) session.note = userObj.note;
-  if (userObj.team !== undefined) session.team = userObj.team;
-  if (normalizedLeagueLevel) {
-    session.league_level = normalizedLeagueLevel;
-    session.leagueLevel = normalizedLeagueLevel;
-  }
-  if (latestPhoto) {
-    session.photo_url = latestPhoto;
-    session.photo = latestPhoto;
-  }
-
-  const patch = {
-    ...(userObj.name ? { name: userObj.name } : {}),
-    ...(userObj.phone !== undefined ? { phone: userObj.phone } : {}),
-    ...(userObj.level ? { level: userObj.level } : {}),
-    ...(userObj.email !== undefined ? { email: userObj.email } : {}),
-    ...(userObj.note !== undefined ? { note: userObj.note } : {}),
-    ...(userObj.team !== undefined ? { team: userObj.team } : {}),
-    ...(normalizedLeagueLevel ? { league_level: normalizedLeagueLevel, leagueLevel: normalizedLeagueLevel } : {}),
-    ...(latestPhoto ? { photo_url: latestPhoto, photo: latestPhoto } : {})
-  };
-
-  updateStoredSessionKeys_(patch);
-  renderWelcome();
-  if (normalizedLeagueLevel) {
-    applyLeagueLevelKpi(normalizedLeagueLevel);
-  }
-  renderHomeProfilePhoto_(latestPhoto || extractPhotoFromAny_(session));
-}
-
-function syncHomeProfileOnLoad_() {
-  if (!session || !session.user_id) return;
-  callApi({
-    action: 'getUserProfile',
-    user_id: session.user_id
-  }, res => {
-    if (!res) return;
-    const u = extractUserPayloadFromResponse_(res);
-    const photo = extractPhotoFromAny_(res) || extractPhotoFromAny_(u);
-    const leagueLevel = extractLeagueLevelFromAny_(res) || extractLeagueLevelFromAny_(u);
-    if (u || photo || leagueLevel) {
-      persistSessionPhotoAndProfile_(
-        Object.assign(
-          {},
-          u || {},
-          photo ? { photo_url: photo } : {},
-          leagueLevel ? { league_level: leagueLevel } : {}
-        )
-      );
+    .sidebar {
+      background: #0f172a;
+      color: #cbd5e1;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
-  });
-}
-
-function parseCertLevels_(rawLevel) {
-  const parts = String(rawLevel || 'N,N').split(/[\/／,，]/);
-  const validSet = new Set(['A', 'B', 'C', 'N']);
-  const jRaw = parts[0] ? parts[0].trim().toUpperCase() : 'N';
-  const rRaw = parts[1] ? parts[1].trim().toUpperCase() : 'N';
-  return {
-    judge: validSet.has(jRaw) ? jRaw : 'N',
-    record: validSet.has(rRaw) ? rRaw : 'N'
-  };
-}
-
-function formatRoleDisplayText_(rawRole) {
-  const map = {
-    admin: '管理員',
-    chief_judge: '裁判長',
-    record_chief: '紀錄長',
-    judge: '裁判員',
-    record: '紀錄員'
-  };
-  return String(rawRole || '')
-    .split(',')
-    .map(r => map[r.trim()] || r.trim())
-    .filter(Boolean)
-    .join('、') || '-';
-}
-
-function extractDriveFileId_(rawUrl) {
-  const s = String(rawUrl || '').trim();
-  if (!s) return '';
-  if (/^[-\w]{20,}$/.test(s)) return s;
-  const idParam = s.match(/[?&]id=([-\w]{20,})/);
-  if (idParam) return idParam[1];
-  const pathMatch = s.match(/\/d\/([-\w]{20,})/);
-  if (pathMatch) return pathMatch[1];
-  const anyId = s.match(/[-\w]{25,}/);
-  return anyId ? anyId[0] : '';
-}
-
-function resolveDrivePhotoUrl_(rawUrl) {
-  const s = String(rawUrl || '').trim();
-  if (!s) return DEFAULT_PROFILE_PHOTO_SVG;
-  if (s.startsWith('data:image/')) return s;
-  const fileId = extractDriveFileId_(s);
-  if (fileId && s.includes('drive.google.com')) {
-    return `https://drive.google.com/thumbnail?id=${fileId}&sz=w400`;
-  }
-  return s;
-}
-
-function renderHomeProfilePhoto_(rawUrl) {
-  const imgEl = document.getElementById('home-user-photo');
-  if (!imgEl) return;
-  const finalSrc = resolveDrivePhotoUrl_(rawUrl);
-  imgEl.onerror = () => {
-    imgEl.onerror = null;
-    imgEl.src = DEFAULT_PROFILE_PHOTO_SVG;
-  };
-  imgEl.src = finalSrc;
-}
-
-function setProfilePhotoPreview_(rawUrl) {
-  const imgEl = document.getElementById('pf-photo-preview');
-  if (!imgEl) return;
-  imgEl.onerror = () => {
-    imgEl.onerror = null;
-    imgEl.src = DEFAULT_PROFILE_PHOTO_SVG;
-  };
-  imgEl.src = resolveDrivePhotoUrl_(rawUrl);
-}
-
-function handleProfilePhotoChange(event) {
-  const file = event?.target?.files?.[0];
-  if (!file) {
-    _pendingProfilePhoto = null;
-    return;
-  }
-
-  const reader = new FileReader();
-  reader.onload = function (e) {
-    const img = new Image();
-    img.onload = function () {
-      const maxSize = 640;
-      let width = img.width;
-      let height = img.height;
-
-      if (width > height && width > maxSize) {
-        height = Math.round((height * maxSize) / width);
-        width = maxSize;
-      } else if (height >= width && height > maxSize) {
-        width = Math.round((width * maxSize) / height);
-        height = maxSize;
-      }
-
-      const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0, width, height);
-
-      const mimeType = 'image/jpeg';
-      const dataUrl = canvas.toDataURL(mimeType, 0.84);
-      const base64 = dataUrl.split(',')[1] || '';
-
-      const baseName = String(file.name || 'user_photo')
-        .replace(/\.[^.]+$/, '')
-        .replace(/[^\w\u4e00-\u9fa5-]/g, '_');
-
-      _pendingProfilePhoto = {
-        base64: base64,
-        mimeType: mimeType,
-        fileName: `user_${session?.user_id || 'member'}_${baseName}.jpg`
-      };
-
-      setProfilePhotoPreview_(dataUrl);
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
-}
-
-function openProfileModal() {
-  const overlay = document.getElementById('profile-overlay');
-  const loadingEl = document.getElementById('profile-loading');
-  const formEl = document.getElementById('profile-form');
-  const msgEl = document.getElementById('pf-msg');
-
-  if (!overlay || !session) return;
-
-  _pendingProfilePhoto = null;
-  const fileEl = document.getElementById('pf-photo-file');
-  if (fileEl) fileEl.value = '';
-
-  overlay.style.display = 'flex';
-  if (loadingEl) loadingEl.style.display = 'block';
-  if (formEl) formEl.style.display = 'none';
-  if (msgEl) {
-    msgEl.style.display = 'none';
-    msgEl.textContent = '';
-  }
-
-  callApi({
-    action: 'getUserProfile',
-    user_id: session.user_id
-  }, res => {
-    if (loadingEl) loadingEl.style.display = 'none';
-    if (formEl) formEl.style.display = 'block';
-
-    const extracted = extractUserPayloadFromResponse_(res);
-    const u = (res && res.result === 'ok' && extracted) ? extracted : (extracted || session);
-    const activePhoto = extractPhotoFromAny_(res) || extractPhotoFromAny_(u) || extractPhotoFromAny_(session);
-    const activeLeagueLevel = extractLeagueLevelFromAny_(res) || extractLeagueLevelFromAny_(u) || extractLeagueLevelFromAny_(session);
-
-    document.getElementById('pf-username-display').textContent = u.username || session.username || session.user_id || '-';
-    document.getElementById('pf-role-display').textContent = formatRoleDisplayText_(u.role || session.role);
-
-    document.getElementById('pf-name').value = u.name || '';
-    document.getElementById('pf-phone').value = u.phone || '';
-    document.getElementById('pf-email').value = u.email || '';
-    document.getElementById('pf-note').value = u.note || '';
-    document.getElementById('pf-team').value = u.team || '';
-    document.getElementById('pf-password').value = '';
-    document.getElementById('pf-password-confirm').value = '';
-
-    const certs = parseCertLevels_(u.level || session.level);
-    document.getElementById('pf-judge-level').value = certs.judge;
-    document.getElementById('pf-record-level').value = certs.record;
-
-    persistSessionPhotoAndProfile_(
-      Object.assign(
-        {},
-        u,
-        activePhoto ? { photo_url: activePhoto } : {},
-        activeLeagueLevel ? { league_level: activeLeagueLevel } : {}
-      )
-    );
-    setProfilePhotoPreview_(activePhoto);
-
-    const teamListEl = document.getElementById('pf-team-options');
-    if (teamListEl && Array.isArray(res?.teams)) {
-      teamListEl.innerHTML = res.teams
-        .filter(Boolean)
-        .map(t => `<option value="${String(t).replace(/"/g, '&quot;')}"></option>`)
-        .join('');
+    .brand {
+      font-weight: 900;
+      font-size: 16px;
+      color: #fff;
+      padding: 6px 8px 12px;
+      border-bottom: 1px solid #1e293b;
     }
-  });
-}
-
-function postProfileViaHiddenForm_(payload, onDone) {
-  const iframeName = 'pf_post_iframe_' + Date.now();
-  const callbackName = 'pfPostCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
-  let settled = false;
-
-  const cleanup = () => {
-    try { delete window[callbackName]; } catch (_) {}
-    const iframe = document.getElementById(iframeName);
-    if (iframe && iframe.parentNode) iframe.parentNode.removeChild(iframe);
-  };
-
-  window[callbackName] = function (data) {
-    if (settled) return;
-    settled = true;
-    cleanup();
-    onDone(data);
-  };
-
-  const iframe = document.createElement('iframe');
-  iframe.id = iframeName;
-  iframe.name = iframeName;
-  iframe.style.display = 'none';
-  document.body.appendChild(iframe);
-
-  const form = document.createElement('form');
-  form.method = 'POST';
-  form.action = API_BASE;
-  form.target = iframeName;
-  form.style.display = 'none';
-
-  const fullData = Object.assign({}, payload, { callback: callbackName });
-  Object.keys(fullData).forEach(key => {
-    const input = document.createElement('input');
-    input.type = 'hidden';
-    input.name = key;
-    input.value = fullData[key] !== undefined && fullData[key] !== null ? String(fullData[key]) : '';
-    form.appendChild(input);
-  });
-
-  document.body.appendChild(form);
-  form.submit();
-  document.body.removeChild(form);
-
-  setTimeout(() => {
-    if (settled) return;
-    settled = true;
-    cleanup();
-    callApi({
-      action: 'getUserProfile',
-      user_id: payload.user_id
-    }, latest => {
-      const u = extractUserPayloadFromResponse_(latest);
-      const photo = extractPhotoFromAny_(latest) || extractPhotoFromAny_(u);
-      const leagueLevel = extractLeagueLevelFromAny_(latest) || extractLeagueLevelFromAny_(u);
-      if (u || photo || leagueLevel) {
-        onDone({ result: 'ok', user: u, photo_url: photo, league_level: leagueLevel });
-      } else {
-        onDone({ result: 'error', message: '上傳逾時或網路異常，請重新整理確認' });
-      }
-    });
-  }, 15000);
-}
-
-function submitProfileForm(event) {
-  event.preventDefault();
-  if (!session) return;
-
-  const msgEl = document.getElementById('pf-msg');
-  const saveBtn = document.getElementById('pf-save-btn');
-
-  const showPfMsg = (text, isErr = false) => {
-    if (!msgEl) return;
-    msgEl.style.display = 'block';
-    msgEl.style.color = isErr ? '#dc2626' : '#16a34a';
-    msgEl.textContent = text;
-  };
-
-  const name = document.getElementById('pf-name').value.trim();
-  const phone = document.getElementById('pf-phone').value.trim();
-  const judgeLevel = document.getElementById('pf-judge-level').value || 'N';
-  const recordLevel = document.getElementById('pf-record-level').value || 'N';
-  const combinedLevel = `${judgeLevel},${recordLevel}`;
-  const email = document.getElementById('pf-email').value.trim();
-  const note = document.getElementById('pf-note').value.trim();
-  const team = document.getElementById('pf-team').value.trim();
-  const password = document.getElementById('pf-password').value;
-  const passwordConfirm = document.getElementById('pf-password-confirm').value;
-
-  if (!name) {
-    showPfMsg('⚠️ 中文姓名為必填欄位', true);
-    return;
-  }
-
-  if (password || passwordConfirm) {
-    if (password.length < 4) {
-      showPfMsg('⚠️ 新密碼長度至少需 4 個字元', true);
-      return;
+    .brand small {
+      display: block;
+      font-size: 11px;
+      color: #94a3b8;
+      font-weight: 600;
+      margin-top: 2px;
     }
-    if (password !== passwordConfirm) {
-      showPfMsg('⚠️ 兩次輸入的新密碼不一致', true);
-      return;
+    .nav-group-title {
+      font-size: 11px;
+      color: #64748b;
+      font-weight: 800;
+      padding: 4px 10px;
+      text-transform: uppercase;
     }
-  }
-
-  saveBtn.disabled = true;
-  saveBtn.textContent = _pendingProfilePhoto ? '照片上傳與儲存中...' : '儲存中...';
-  msgEl.style.display = 'none';
-
-  const payload = {
-    action: 'updateUserProfile',
-    user_id: session.user_id,
-    name: name,
-    phone: phone,
-    level: combinedLevel,
-    email: email,
-    note: note,
-    team: team,
-    password: password
-  };
-
-  if (_pendingProfilePhoto && _pendingProfilePhoto.base64) {
-    payload.photo_base64 = _pendingProfilePhoto.base64;
-    payload.photo_mime = _pendingProfilePhoto.mimeType;
-    payload.photo_name = _pendingProfilePhoto.fileName;
-  }
-
-  const handleSaveResponse = res => {
-    saveBtn.disabled = false;
-    saveBtn.textContent = '💾 儲存個人資料';
-
-    if (!res || res.result !== 'ok') {
-      showPfMsg('❌ 儲存失敗：' + (res?.message || '請稍後再試'), true);
-      return;
+    .nav-item {
+      display: block;
+      padding: 9px 12px;
+      border-radius: 10px;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .nav-item.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .main {
+      padding: 16px 20px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      min-width: 0;
+    }
+    .topbar {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .topbar h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 900;
+    }
+    .topbar p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .role-lock-tag {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .btn {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--ink);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn:hover { background: #f8fafc; }
+    .btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn.primary:hover { background: #1d4ed8; }
+    .btn.sm {
+      padding: 4px 9px;
+      font-size: 11.5px;
+      border-radius: 7px;
+      font-weight: 700;
     }
 
-    const updatedPhotoUrl =
-      extractPhotoFromAny_(res) ||
-      extractPhotoFromAny_(session) ||
-      '';
-    const updatedLeagueLevel =
-      extractLeagueLevelFromAny_(res) ||
-      extractLeagueLevelFromAny_(session) ||
-      '';
+    /* 重新設計的桌機 KPI 區塊 */
+    .kpi-wrap {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .kpi-summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #475569;
+      font-weight: 700;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .kpi-summary-bar b {
+      color: var(--ink);
+      font-weight: 900;
+      font-size: 15px;
+    }
+    .kpi-split-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      align-items: stretch;
+    }
+    .kpi-panel {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    .kpi-panel.ctba-panel {
+      background: #f4f8ff;
+      border-color: #dbeafe;
+    }
+    .kpi-section-label {
+      font-size: 12px;
+      font-weight: 900;
+      color: #1e293b;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .kpi-section-hint {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .kpi-row-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .kpi-card {
+      position: relative;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 9px 10px 8px;
+      min-height: 62px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: #cbd5e1;
+    }
+    .kpi-card[data-kpi-val="金"]::before { background: #f59e0b; }
+    .kpi-card[data-kpi-val="銀"]::before { background: #64748b; }
+    .kpi-card[data-kpi-val="銅"]::before { background: #ea580c; }
+    .kpi-card[data-kpi-val="育成"]::before { background: #94a3b8; }
+    .kpi-card[data-kpi-val="A"]::before { background: #10b981; }
+    .kpi-card[data-kpi-val="B"]::before { background: #0284c7; }
+    .kpi-card[data-kpi-val="C"]::before { background: #9333ea; }
+    .kpi-card[data-kpi-val=""]::before { background: #cbd5e1; }
 
-    persistSessionPhotoAndProfile_(
-      Object.assign(
-        { name, phone, level: combinedLevel, email, note, team },
-        updatedPhotoUrl ? { photo_url: updatedPhotoUrl } : {},
-        updatedLeagueLevel ? { league_level: updatedLeagueLevel } : {}
-      )
-    );
-
-    const headerNameEl = document.getElementById('header-username');
-    if (headerNameEl) headerNameEl.textContent = name;
-
-    if (Array.isArray(window._yearData)) {
-      const uid = String(session.user_id || '').trim();
-      const target = window._yearData.find(x => String(x.user_id ?? x.id ?? '').trim() === uid);
-      if (target) {
-        target.name = name;
-        target.level = combinedLevel;
-        if (updatedPhotoUrl) target.photo_url = updatedPhotoUrl;
-        if (updatedLeagueLevel) target.league_level = updatedLeagueLevel;
-      }
+    .kpi-card:hover {
+      transform: translateY(-1px);
+      border-color: #93c5fd;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.08);
+    }
+    .kpi-card.active {
+      border-color: var(--primary);
+      border-width: 2px;
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16);
+    }
+    .kpi-char {
+      font-size: 12px;
+      font-weight: 800;
+      color: #475569;
+      line-height: 1.2;
+      text-align: center;
+    }
+    .kpi-num {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.1;
+      text-align: center;
     }
 
-    if (updatedPhotoUrl) {
-      setProfilePhotoPreview_(updatedPhotoUrl);
+    .filter-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .filter-card input {
+      flex: 1 1 220px;
+      height: 34px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0 10px;
+      font-size: 13px;
+      background: #fff;
+      min-width: 0;
+    }
+    .filter-card select {
+      flex: 0 1 180px;
+      height: 34px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0 10px;
+      font-size: 13px;
+      background: #fff;
+      min-width: 0;
+    }
+    .clear-filter-btn {
+      display: none;
+      height: 34px;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1d4ed8;
+      padding: 0 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .clear-filter-btn.visible {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .clear-filter-btn:hover { background: #dbeafe; }
+
+    .table-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 10px 11px;
+      border-bottom: 1px solid #f1f5f9;
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 800;
+      border-bottom: 2px solid var(--line);
+      white-space: nowrap;
+    }
+    tr:hover td { background: #f8fbff; }
+    .nowrap { white-space: nowrap; }
+    th.sticky-action, td.sticky-action {
+      position: sticky;
+      right: 0;
+      background: #fff;
+      box-shadow: -4px 0 8px rgba(15, 23, 42, 0.04);
+      text-align: center;
+      white-space: nowrap;
+    }
+    th.sticky-action {
+      background: #f8fafc;
+      z-index: 2;
+    }
+    tr:hover td.sticky-action { background: #f8fbff; }
+
+    .action-group {
+      display: inline-flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 96px;
+    }
+    .action-group .btn,
+    .action-group .btn.sm {
+      width: 100%;
+      height: 30px;
+      padding: 0 8px;
+      font-size: 12px;
+      font-weight: 800;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    const fileEl = document.getElementById('pf-photo-file');
-    if (fileEl) fileEl.value = '';
-    _pendingProfilePhoto = null;
-
-    document.getElementById('pf-password').value = '';
-    document.getElementById('pf-password-confirm').value = '';
-    showPfMsg('✅ 個人資料與照片已更新完成！', false);
-  };
-
-  if (payload.photo_base64) {
-    postProfileViaHiddenForm_(payload, handleSaveResponse);
-  } else {
-    callApi(payload, handleSaveResponse);
-  }
-}
-
-/*********************************************************
- * ✅ 首頁載入聯盟開課資訊（僅顯示報名中，排除已截止）
- *********************************************************/
-function loadHomeCourses() {
-  const container = document.getElementById('home-course-container');
-  if (!container) return;
-
-  callApi({ action: 'getCourses' }, res => {
-    const courseList = res?.courses || res?.data || (Array.isArray(res) ? res : []);
-
-    const cleanDate = (raw) => {
-      if (!raw) return '';
-      let str = String(raw).trim();
-      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
-      if (str.includes('T')) return str.split('T')[0];
-      const d = new Date(str);
-      if (!isNaN(d.getTime())) {
-        const y = d.getFullYear();
-        const m = String(d.getMonth() + 1).padStart(2, '0');
-        const day = String(d.getDate()).padStart(2, '0');
-        if (y > 2020) return `${y}-${m}-${day}`;
-      }
-      return str.split(' ')[0] || '';
-    };
-
-    const now = new Date();
-    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-
-    const activeCourses = courseList.filter(c => {
-      const signupEnd = cleanDate(c.signup_end || c.signupEnd || c.end_date);
-      const isExpired = signupEnd && todayStr > signupEnd;
-      const statusText = String(c.course_status_text || c.status || '').trim();
-      const isClosedText = statusText.includes('截止') || statusText.toLowerCase() === 'closed';
-      return !isExpired && !isClosedText;
-    });
-
-    if (!res || (res.result !== 'ok' && !Array.isArray(res)) || activeCourses.length === 0) {
-      container.innerHTML = `
-        <div style="grid-column: 1 / -1; text-align: center; color: #64748b; font-size: 13px; padding: 8px;">
-          目前尚無進行中的聯盟開課資訊，請至 <a href="course.html" style="color: #2563eb; font-weight: 700;">課程專區</a> 查看更多。
-        </div>
-      `;
-      return;
+    .grade-stack {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 5px;
+      min-width: 86px;
+    }
+    .grade-stack .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 24px;
+      padding: 0 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1;
+      border: 1px solid transparent;
     }
 
-    const recentCourses = activeCourses.slice(0, 2);
-
-    container.innerHTML = recentCourses.map(c => {
-      const courseDate = cleanDate(c.date || c.time);
-      const statusText = c.course_status_text || c.status || '報名中';
-
-      return `
-        <div class="home-course-card" onclick="location.href='course.html'" style="cursor: pointer;">
-          <div class="home-course-title">🎓 ${c.course_name || c.title || c.name || '聯盟培訓課程'}</div>
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 12px;">
-            <span style="color: #475569; font-weight: 700;">🕒 上課：${courseDate || '另行公佈'}</span>
-            <span style="font-weight: 800; color: #166534;">狀態：${statusText}</span>
-          </div>
-        </div>
-      `;
-    }).join('');
-  });
-}
-
-/*********************************************************
- * ✅ Welcome
- *********************************************************/
-function renderWelcome() {
-  const roleMap = {
-    admin: '系統管理員',
-    chief_judge: '裁判長',
-    record_chief: '紀錄長',
-    judge: '裁判員',
-    record: '紀錄員'
-  };
-
-  const nameEl1 = document.getElementById('welcome-name-1');
-  const nameEl2 = document.getElementById('welcome-name-2');
-  const roleEl = document.getElementById('welcome-role');
-  const displayName = session.name || '使用者';
-
-  if (nameEl1) {
-    nameEl1.textContent = `${displayName} 您好，歡迎使用出勤管理系統`;
-  }
-
-  if (nameEl2) {
-    nameEl2.textContent = `${displayName} 您好，感謝您協助維護聯盟賽事公平與品質`;
-  }
-
-  if (roleEl) {
-    roleEl.textContent = (session.role || '')
-      .split(',')
-      .map(r => roleMap[r.trim()])
-      .filter(Boolean)
-      .join('／') || '裁判員／紀錄員';
-  }
-}
-
-/*********************************************************
- * ✅ 綁按鈕
- *********************************************************/
-function bindButtons() {
-  document.getElementById('open-schedule')?.addEventListener('click', openMySchedule);
-  document.getElementById('open-weekly')?.addEventListener('click', openWeeklySchedule);
-
-  document.getElementById('open-league')?.addEventListener('click', () => {
-    document.getElementById('league-overlay').style.display = 'flex';
-  });
-
-  document.getElementById('open-rules')?.addEventListener('click', () => {
-    document.getElementById('rules-overlay').style.display = 'flex';
-  });
-
-  document.getElementById('open-record-rules')?.addEventListener('click', () => {
-    document.getElementById('record-rules-overlay').style.display = 'flex';
-  });
-
-  document.getElementById('open-system-guide')?.addEventListener('click', () => {
-    document.getElementById('system-guide-overlay').style.display = 'flex';
-  });
-
-  document.getElementById('open-system-history')?.addEventListener('click', () => {
-    document.getElementById('system-history-overlay').style.display = 'flex';
-  });
-
-  document.getElementById('open-analysis-guide')?.addEventListener('click', () => {
-    document.getElementById('analysis-guide-overlay').style.display = 'flex';
-  });
-
-  document.getElementById('open-user-guide')?.addEventListener('click', () => {
-    document.getElementById('user-guide-overlay').style.display = 'flex';
-  });
-}
-
-/*********************************************************
- * ✅ 首頁歡迎及出勤提示
- *********************************************************/
-function loadWeeklyReminder() {
-  const el = document.getElementById('welcome-alert');
-  if (!el || !session) return;
-
-  callApi({
-    action: 'getSignableGames',
-    user_id: session.user_id
-  }, res => {
-    if (!res || res.result !== 'ok') return;
-
-    const games = (res.games || []).map(safeMerge);
-
-    const now = new Date();
-    now.setHours(0, 0, 0, 0);
-    const day = now.getDay() === 0 ? 7 : now.getDay();
-
-    const monday = new Date(now);
-    monday.setDate(now.getDate() - (day - 1));
-    monday.setHours(0, 0, 0, 0);
-
-    const sunday = new Date(monday);
-    sunday.setDate(monday.getDate() + 6);
-    sunday.setHours(23, 59, 59, 999);
-
-    const weekGames = games.filter(g => {
-      const hasWork =
-        g.my_position ||
-        Object.values(g.judges || {}).includes(session.name) ||
-        Object.values(g.records || {}).includes(session.name);
-
-      if (!hasWork) return false;
-
-      const d = parseDate(g.date);
-      const inWeek = d >= monday && d <= sunday;
-      const isFuture = d >= now;
-
-      return inWeek && isFuture;
-    });
-
-    if (weekGames.length) {
-      el.innerHTML = `
-        <div class="week-alert" onclick="openMySchedule()">
-          <div class="icon">🔔</div>
-          <div class="text">
-            本週有 ${weekGames.length} 場出勤（點擊查看）
-          </div>
-          <div class="arrow">›</div>
-        </div>
-      `;
-    } else {
-      el.innerHTML = '';
+    /* 出勤／上課紀錄 */
+    .ac-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
     }
-  });
-}
-
-/*********************************************************
- * ✅ Dashboard 統計數據
- *********************************************************/
-function loadDashboard() {
-  callApi({ action: 'getAssignments' }, resAssign => {
-    if (!resAssign || resAssign.result !== 'ok') return;
-
-    callApi({
-      action: 'getSignableGames',
-      user_id: session.user_id
-    }, resSignup => {
-      const uid = String(session.user_id || '').trim();
-      const year = new Date().getFullYear();
-      const now = new Date();
-      now.setHours(0, 0, 0, 0);
-
-      let judgeDone = 0;
-      let judgeCareer = 0;
-      let judgeFuture = 0;
-      let recordDone = 0;
-      let recordCareer = 0;
-      let recordFuture = 0;
-
-      const assignedGameSet = new Set();
-      const countedAssignedGame = new Set();
-
-      (resAssign.data || []).forEach(g => {
-        const d = parseDate(g.date);
-        if (!d) return;
-
-        const isFuture = d >= now;
-        const isThisYear = d.getFullYear() === year;
-
-        let hasJudgeFuture = false;
-        let hasRecordFuture = false;
-        let hasJudgeDone = false;
-        let hasRecordDone = false;
-        let hasJudgeCareer = false;
-        let hasRecordCareer = false;
-        let isMyGame = false;
-
-        Object.values(g.judges || {}).forEach(slot => {
-          if (!slot) return;
-          const uidMatch = typeof slot === 'object'
-            ? String(slot.user_id || '').trim() === uid
-            : slot === session.name;
-          if (!uidMatch) return;
-          isMyGame = true;
-          if (isFuture && isThisYear) hasJudgeFuture = true;
-        });
-
-        Object.values(g.records || {}).forEach(slot => {
-          if (!slot) return;
-          const uidMatch = typeof slot === 'object'
-            ? String(slot.user_id || '').trim() === uid
-            : slot === session.name;
-          if (!uidMatch) return;
-          isMyGame = true;
-          if (isFuture && isThisYear) hasRecordFuture = true;
-        });
-
-        (g.list || []).forEach(item => {
-          if (String(item.user_id || '').trim() !== uid) return;
-          const isRecord = String(item.role || '').toUpperCase().includes('REC');
-          isMyGame = true;
-          const st = normalizeDutyStatus_(item.status);
-          if (st === 'completed' || st === 'late') {
-            if (isRecord) hasRecordCareer = true;
-            else hasJudgeCareer = true;
-            if (isThisYear) {
-              if (isRecord) hasRecordDone = true;
-              else hasJudgeDone = true;
-            }
-          }
-        });
-
-        if (!isMyGame) return;
-        assignedGameSet.add(g.game_id);
-
-        if (hasJudgeCareer || hasRecordCareer) {
-          if (hasJudgeCareer) judgeCareer++;
-          else if (hasRecordCareer) recordCareer++;
-        }
-        if (hasJudgeDone || hasRecordDone) {
-          if (hasJudgeDone) judgeDone++;
-          else if (hasRecordDone) recordDone++;
-        }
-
-        if ((hasJudgeFuture || hasRecordFuture) && !countedAssignedGame.has(g.game_id)) {
-          countedAssignedGame.add(g.game_id);
-          if (hasJudgeFuture) judgeFuture++;
-          else if (hasRecordFuture) recordFuture++;
-        }
-      });
-
-      const games = (resSignup?.games || []).map(safeMerge);
-      const uniqueGamesMap = new Map();
-      games.forEach(g => {
-        if (!uniqueGamesMap.has(g.game_id)) uniqueGamesMap.set(g.game_id, g);
-      });
-      const uniqueGames = Array.from(uniqueGamesMap.values());
-      const countedGame = new Set();
-
-      uniqueGames.forEach(g => {
-        if (assignedGameSet.has(g.game_id)) return;
-        const d = parseDate(g.date);
-        if (!d || d < now) return;
-        if (countedGame.has(g.game_id)) return;
-
-        let hasJudge = false;
-        let hasRecord = false;
-
-        Object.values(g.judges || {}).forEach(name => {
-          if (name === session.name) hasJudge = true;
-        });
-
-        Object.values(g.records || {}).forEach(slot => {
-          const n = safeName(slot);
-          if (n === session.name) hasRecord = true;
-        });
-
-        if (!hasJudge && !hasRecord) return;
-        countedGame.add(g.game_id);
-
-        if (hasJudge) judgeFuture++;
-        else if (hasRecord) recordFuture++;
-      });
-
-      const el1 = document.getElementById('stat-judge');
-      const el1c = document.getElementById('stat-judge-career');
-      const el2 = document.getElementById('stat-record');
-      const el2c = document.getElementById('stat-record-career');
-      const el3 = document.getElementById('stat-total');
-      const sub1 = document.getElementById('stat-judge-sub');
-      const sub2 = document.getElementById('stat-record-sub');
-      const sub3 = document.getElementById('stat-total-sub');
-
-      if (el1) el1.textContent = judgeDone;
-      if (el1c) el1c.textContent = judgeCareer;
-      if (el2) el2.textContent = recordDone;
-      if (el2c) el2c.textContent = recordCareer;
-      if (el3) el3.textContent = judgeDone + recordDone;
-
-      if (sub1) sub1.textContent = `生 ${judgeCareer} 預 ${judgeFuture}`;
-      if (sub2) sub2.textContent = `生 ${recordCareer} 預 ${recordFuture}`;
-      if (sub3) sub3.textContent = `生 ${judgeCareer + recordCareer} 預 ${judgeFuture + recordFuture}`;
-    });
-  });
-}
-
-/*********************************************************
- * ✅ 時間格式與工具
- *********************************************************/
-function parseDate(str) {
-  if (!str) return null;
-  const s = String(str).replace(/-/g, '/');
-  const d = new Date(s);
-  return isNaN(d) ? null : d;
-}
-
-function getTime(g) {
-  if (!g) return '';
-  if (typeof g.time === 'string') {
-    if (g.time.includes(':')) return g.time;
-  }
-  if (g.time_range) {
-    return String(g.time_range).substring(0, 5);
-  }
-  return '';
-}
-
-function formatDateTW(dateStr) {
-  if (!dateStr) return '';
-  const d = new Date(String(dateStr).replace(/\//g, '-'));
-  if (isNaN(d.getTime())) return String(dateStr);
-  const m = d.getMonth() + 1;
-  const day = d.getDate();
-  const w = ['日', '一', '二', '三', '四', '五', '六'][d.getDay()];
-  return `${m}/${day}(${w})`;
-}
-
-/*********************************************************
- * ✅ 我的班表
- *********************************************************/
-function getMyRoleText(role) {
-  const map = {
-    PU: '主審',
-    U1: '一壘審',
-    U2: '二壘審',
-    U3: '三壘審',
-    REC_MAIN: '紀錄',
-    REC_TRAINEE: '見習',
-    REC_VIDEO: '影像'
-  };
-  return map[role] || role || '-';
-}
-
-function openMySchedule() {
-  const overlay = document.getElementById('schedule-overlay');
-  const list = document.getElementById('my-schedule-list');
-
-  if (overlay) overlay.style.display = 'flex';
-  if (!list) return;
-
-  renderLoading(list);
-
-  callApi({
-    action: 'getSignableGames',
-    user_id: session.user_id
-  }, res => {
-    if (!res || res.result !== 'ok') {
-      list.innerHTML = '載入失敗';
-      return;
+    .ac-line {
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr);
+      align-items: baseline;
+      gap: 4px;
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: #1e293b;
+    }
+    .ac-label {
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .ac-detail {
+      color: #b45309;
+      font-size: 11.5px;
+      font-weight: 700;
     }
 
-    const games = (res.games || []).map(safeMerge);
-    const s = getSession ? getSession() : session;
-
-    games.forEach(g => {
-      g.my_position = '';
-      if (g.judges) {
-        for (const [role, val] of Object.entries(g.judges)) {
-          if (isMySlot(val, s)) g.my_position = role;
-        }
-      }
-      if (g.records) {
-        for (const [role, val] of Object.entries(g.records)) {
-          if (isMySlot(val, s)) g.my_position = role;
-        }
-      }
-    });
-
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    const myGames = games.filter(g => {
-      if (!g.my_position) return false;
-      const d = parseDate(g.date);
-      return d && d >= today;
-    });
-
-    if (!myGames.length) {
-      list.innerHTML = `<div class="row-warning">目前沒有未來班表</div>`;
-      return;
+    /* 站場經歷（緊湊省空間、不撐寬） */
+    .station-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 11.5px;
+      line-height: 1.4;
+      max-width: 265px;
+    }
+    .station-line {
+      display: grid;
+      grid-template-columns: 46px auto;
+      align-items: baseline;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .station-name {
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .station-val {
+      color: #475569;
+    }
+    .station-val b {
+      color: var(--ink);
+      font-weight: 800;
+    }
+    .station-sep {
+      color: #cbd5e1;
+      margin: 0 3px;
+    }
+    .station-pos-row {
+      margin-top: 2px;
+      padding-top: 2px;
+      border-top: 1px dashed #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11px;
+      color: #334155;
+      font-weight: 700;
+    }
+    .pos-chip {
+      background: #f1f5f9;
+      border-radius: 4px;
+      padding: 0 5px;
+      color: #1e293b;
+    }
+    .pos-chip b {
+      color: var(--primary);
+      font-weight: 900;
     }
 
-    myGames.sort((a, b) => {
-      const da = new Date(`${a.date} ${getTime(a)}`);
-      const db = new Date(`${b.date} ${getTime(b)}`);
-      return da - db;
-    });
-
-    const now = new Date();
-    now.setHours(0, 0, 0, 0);
-    const day = now.getDay() === 0 ? 7 : now.getDay();
-    const monday = new Date(now);
-    monday.setDate(now.getDate() - (day - 1));
-    monday.setHours(0, 0, 0, 0);
-    const sunday = new Date(monday);
-    sunday.setDate(monday.getDate() + 6);
-    sunday.setHours(23, 59, 59, 999);
-
-    list.innerHTML = myGames.map(g => {
-      const d = parseDate(g.date);
-      const isThisWeek = d && d >= monday && d <= sunday;
-
-      return `
-        <div class="my-duty-row ${isThisWeek ? 'this-week' : ''}">
-          <div class="my-duty-line1">
-            ${isThisWeek ? `<span class="week-badge">本週</span>` : ''}
-            ${formatDateTW(g.date)} ｜${getTime(g)} ｜${g.field || '-'}
-            <span class="my-duty-role">${getMyRoleText(g.my_position)}</span>
-          </div>
-          <div class="my-duty-line2">
-            <span class="tournament">${g.tournament || '-'}${g.category ? `-${g.category}` : ''}</span> ｜
-            <span class="matchup">${g.away_team || ''}<span class="vs">VS</span>${g.home_team || ''}</span>
-          </div>
-        </div>
-      `;
-    }).join('');
-
-    setGameCache(myGames);
-  });
-}
-
-/*********************************************************
- * ✅ 本週聯盟班表
- *********************************************************/
-function openWeeklySchedule() {
-  const overlay = document.getElementById('weekly-overlay');
-  const content = document.getElementById('weeklyContent');
-
-  if (overlay) overlay.style.display = 'flex';
-  if (!content) return;
-
-  renderLoading(content);
-
-  callApi({
-    action: 'getSignableGames',
-    user_id: session.user_id
-  }, res => {
-    if (!res || res.result !== 'ok') {
-      content.innerHTML = '載入失敗';
-      return;
+    /* 總分與晉級推薦徽章 */
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #0f172a;
+      margin-top: 3px;
+    }
+    .score-pill.promote {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+    }
+    .promote-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 900;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      border-radius: 999px;
+      padding: 1px 7px;
+      margin-left: 4px;
+      white-space: nowrap;
     }
 
-    const games = (res.games || []).map(safeMerge);
-    const now = new Date();
-    now.setHours(0, 0, 0, 0);
-    const day = now.getDay() === 0 ? 7 : now.getDay();
-    const monday = new Date(now);
-    monday.setDate(now.getDate() - (day - 1));
-    monday.setHours(0, 0, 0, 0);
-    const sunday = new Date(monday);
-    sunday.setDate(monday.getDate() + 6);
-    sunday.setHours(23, 59, 59, 999);
-
-    const weekGames = games.filter(g => {
-      if (Number(g.status || 0) === 3) return false;
-      const d = parseDate(g.date);
-      if (!(d && d >= monday && d <= sunday)) return false;
-
-      if (typeof WEEKLY_SCHEDULE_CONFIG !== 'undefined' && WEEKLY_SCHEDULE_CONFIG.mode === 'LIMIT') {
-        const tournament = String(g.tournament || '').trim();
-        if (!WEEKLY_SCHEDULE_CONFIG.tournaments.includes(tournament)) return false;
-      }
-      return true;
-    });
-
-    if (!weekGames.length) {
-      content.innerHTML = '本週沒有賽事';
-      return;
+    /* 評分明細盒（抽屜 & 批次審核用） */
+    .score-breakdown-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .score-breakdown-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #334155;
+      font-weight: 700;
+    }
+    .score-breakdown-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 6px;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 13.5px;
+      font-weight: 900;
+      color: var(--ink);
     }
 
-    const dateGroups = {};
-    weekGames.forEach(g => {
-      if (!dateGroups[g.date]) dateGroups[g.date] = {};
-      const field = g.field || '未知場地';
-      if (!dateGroups[g.date][field]) dateGroups[g.date][field] = [];
-      dateGroups[g.date][field].push(g);
-    });
+    /* 純文字狀態色 */
+    .status-text {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+    .t-sys { color: var(--primary); }
+    .t-train { color: var(--warn-ink); }
+    .t-high { color: var(--high-ink); }
+    .t-up { color: var(--ok-ink); }
+    .t-down { color: var(--down-ink); }
 
-    let html = '';
-    Object.keys(dateGroups)
-      .sort((a, b) => new Date(a) - new Date(b))
-      .forEach(date => {
-        html += `<div style="font-size:18px; font-weight:800; margin:12px 0 6px; color:#1a237e;">${date}</div>`;
-        const fieldGroups = dateGroups[date];
+    /* 聯盟等級徽章配色 */
+    .lg-金 { background: var(--lg-gold-bg); color: var(--lg-gold-ink); border-color: var(--lg-gold-bd); }
+    .lg-銀 { background: var(--lg-silver-bg); color: var(--lg-silver-ink); border-color: var(--lg-silver-bd); }
+    .lg-銅 { background: var(--lg-bronze-bg); color: var(--lg-bronze-ink); border-color: var(--lg-bronze-bd); }
+    .lg-育成 { background: var(--lg-dev-bg); color: var(--lg-dev-ink); border-color: var(--lg-dev-bd); }
 
-        Object.keys(fieldGroups)
-          .sort()
-          .forEach(field => {
-            const list = fieldGroups[field];
-            list.sort((a, b) => new Date(a.date + ' ' + a.time) - new Date(b.date + ' ' + b.time));
+    /* 棒協等級徽章配色 */
+    .ctba-A { background: var(--ctba-a-bg); color: var(--ctba-a-ink); border-color: var(--ctba-a-bd); }
+    .ctba-B { background: var(--ctba-b-bg); color: var(--ctba-b-ink); border-color: var(--ctba-b-bd); }
+    .ctba-C { background: var(--ctba-c-bg); color: var(--ctba-c-ink); border-color: var(--ctba-c-bd); }
+    .ctba-無 { background: var(--ctba-none-bg); color: var(--ctba-none-ink); border-color: var(--ctba-none-bd); border-style: dashed; }
 
-            html += `<div class="league-field-header">📍 ${field}（${list.length}場）</div>`;
-            html += renderWeeklyTable(list);
-          });
-      });
+    .sub-stat {
+      font-size: 11.5px;
+      color: var(--muted);
+      display: block;
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+    .eval-note {
+      font-size: 12px;
+      color: #475569;
+      margin-top: 4px;
+      line-height: 1.45;
+      max-width: 320px;
+    }
 
-    content.innerHTML = html;
-    setGameCache(weekGames);
-  });
-}
+    /* 手機版卡片清單 */
+    .mobile-card-list { display: none; }
+    .m-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .m-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .m-card-title { font-size: 15px; font-weight: 900; color: var(--ink); }
+    .m-card-sub { font-size: 12px; color: var(--muted); font-weight: 700; margin-left: 4px; }
+    .m-card-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .m-card-actions .btn, .m-card-actions .btn.sm {
+      width: 78px;
+      height: 28px;
+      padding: 0 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .m-grid-3 {
+      display: grid;
+      grid-template-columns: 108px minmax(0, 1fr);
+      grid-template-rows: 34px 34px;
+      gap: 6px;
+      align-items: stretch;
+    }
+    .m-box-left {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 0 9px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12.5px;
+      font-weight: 900;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .m-box-left.league { grid-column: 1; grid-row: 1; }
+    .m-box-left.ctba { grid-column: 1; grid-row: 2; }
+    .m-box-left.lg-金 { background: var(--lg-gold-bg); color: var(--lg-gold-ink); border-color: var(--lg-gold-bd); }
+    .m-box-left.lg-銀 { background: var(--lg-silver-bg); color: var(--lg-silver-ink); border-color: var(--lg-silver-bd); }
+    .m-box-left.lg-銅 { background: var(--lg-bronze-bg); color: var(--lg-bronze-ink); border-color: var(--lg-bronze-bd); }
+    .m-box-left.lg-育成 { background: var(--lg-dev-bg); color: var(--lg-dev-ink); border-color: var(--lg-dev-bd); }
+    .m-box-left.ctba-A { background: var(--ctba-a-bg); color: var(--ctba-a-ink); border-color: var(--ctba-a-bd); }
+    .m-box-left.ctba-B { background: var(--ctba-b-bg); color: var(--ctba-b-ink); border-color: var(--ctba-b-bd); }
+    .m-box-left.ctba-C { background: var(--ctba-c-bg); color: var(--ctba-c-ink); border-color: var(--ctba-c-bd); }
+    .m-box-left.ctba-無 { background: var(--ctba-none-bg); color: var(--ctba-none-ink); border-color: var(--ctba-none-bd); border-style: dashed; }
 
-function renderWeeklyTable(list) {
-  return list.map(g => {
-    const judgeRoles = getJudgeRoles(g);
-    const judgeHtml = judgeRoles.length
-      ? judgeRoles.map(role => `
-          <div>${roleMap(role)}：<span class="league-duty-name">${safeName(g.judges?.[role]) || '－'}</span></div>
-        `).join('')
-      : `<div>無需裁判</div>`;
+    .m-box-right {
+      grid-column: 2;
+      grid-row: 1 / 3;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 3px;
+      min-width: 0;
+    }
+    .m-card-stats {
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .m-card-note {
+      font-size: 12px;
+      color: #475569;
+      line-height: 1.45;
+      background: #fafbfd;
+      border-left: 3px solid #cbd5e1;
+      padding: 6px 9px;
+      border-radius: 0 6px 6px 0;
+    }
 
-    return `
-      <div class="league-row">
-        <div class="league-head">
-          <div class="league-time-row">
-            <span class="league-time">${getTime(g)}</span>
-            <span class="league-code">${g.game_code || '-'}</span>
-          </div>
-          <div class="league-match">${g.away_team || ''}<span class="vs">VS</span>${g.home_team || ''}</div>
-        </div>
-        <div class="league-duty">
-          <div class="league-duty-left">${judgeHtml}</div>
-          <div class="league-duty-right">
-            <div>紀錄：<span class="league-duty-name">${safeName(g.records?.REC_MAIN) || '－'}</span></div>
-            <div>見習：<span class="league-duty-name">${safeName(g.records?.REC_TRAINEE) || '－'}</span></div>
-            <div>影像：<span class="league-duty-name">${safeName(g.records?.REC_VIDEO) || '－'}</span></div>
-          </div>
-        </div>
+    /* 抽屜樣式 */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      justify-content: flex-end;
+      z-index: 50;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: 100%;
+      max-width: 520px;
+      background: #fff;
+      height: 100%;
+      padding: 20px;
+      overflow-y: auto;
+      box-shadow: -8px 0 24px rgba(15, 23, 42, 0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .drawer h2 { margin: 0; font-size: 18px; font-weight: 900; color: #0f172a; }
+    .member-profile-card {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+    }
+    .member-profile-row { line-height: 1.45; }
+
+    .history-filter-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .history-filter-row select {
+      height: 34px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0 9px;
+      font-size: 12.5px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .history-list { display: flex; flex-direction: column; gap: 9px; }
+    .history-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 11px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .history-item-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .history-meta { font-size: 12px; color: var(--muted); font-weight: 800; }
+    .history-sub {
+      font-size: 12px;
+      color: #475569;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-weight: 700;
+    }
+    .history-note {
+      font-size: 12.5px;
+      color: #1e293b;
+      line-height: 1.5;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 7px 10px;
+    }
+
+    .batch-check-list {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 10px;
+      max-height: 145px;
+      overflow-y: auto;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .batch-check-item {
+      display: grid;
+      grid-template-columns: 16px minmax(0, 1fr);
+      align-items: center;
+      column-gap: 8px;
+      padding: 4px 6px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1e293b;
+      cursor: pointer;
+      line-height: 1.4;
+    }
+    .batch-check-item:hover { background: #eff6ff; }
+    .batch-check-item input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      cursor: pointer;
+      accent-color: var(--primary);
+    }
+    .batch-check-text { min-width: 0; word-break: break-word; }
+    .batch-individual-list { display: flex; flex-direction: column; gap: 10px; }
+    .batch-person-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 11px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .batch-person-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .batch-person-title { font-size: 13.5px; font-weight: 900; color: var(--ink); }
+    .batch-person-meta { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+    .batch-person-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .batch-person-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 90px;
+      gap: 8px;
+    }
+    .batch-empty-hint {
+      text-align: center;
+      padding: 18px 12px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .form-group label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #334155;
+      line-height: 1.4;
+    }
+    .form-group select,
+    .form-group textarea,
+    .form-group input[type="number"] {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 12.5px;
+      font-family: inherit;
+      background: #fff;
+      color: #0f172a;
+    }
+    .drawer-footer {
+      margin-top: auto;
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .main { padding: 10px 12px; }
+      .topbar { padding: 10px 12px; margin-bottom: 8px; }
+      .topbar h1 { font-size: 16.5px; }
+      .kpi-wrap { padding: 8px; gap: 6px; margin-bottom: 8px; }
+      .kpi-split-grid { grid-template-columns: 1fr; gap: 8px; }
+      .kpi-panel { padding: 8px; }
+      .kpi-row-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+      .kpi-card { padding: 6px 6px; min-height: 48px; border-radius: 8px; }
+      .kpi-char { font-size: 11px; }
+      .kpi-num { font-size: 17px; }
+      .filter-card { padding: 8px 10px; gap: 6px; margin-bottom: 8px; }
+      .filter-card input { flex: 1 1 100%; }
+      .filter-card select { flex: 1 1 calc(50% - 3px); }
+      .clear-filter-btn { flex: 1 1 100%; }
+      .table-card { display: none; }
+      .mobile-card-list { display: flex; flex-direction: column; gap: 8px; }
+      .batch-person-grid, .batch-person-grid-3 { grid-template-columns: 1fr; }
+      .station-line { white-space: normal; }
+    }
+  
+    .z-dim { color: #cbd5e1; font-weight: 400; }
+    .pos-chip.zero { opacity: 0.48; }
+    .pos-chip.zero b { color: #94a3b8; font-weight: 400; }
+    .toast-msg {
+      position: fixed; right: 18px; bottom: 18px; z-index: 120;
+      background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 10px;
+      font-size: 12.5px; font-weight: 700; box-shadow: 0 8px 24px rgba(15,23,42,0.22);
+      opacity: 0; transform: translateY(8px); transition: 0.2s ease; pointer-events: none;
+    }
+    .toast-msg.show { opacity: 1; transform: translateY(0); }
+    .form-group input[type="text"] {
+      width: 100%; border: 1px solid #cbd5e1; border-radius: 8px;
+      padding: 7px 9px; font-size: 12.5px; font-family: inherit; background: #fff; color: #0f172a;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        BBT 管理中心
+        <small>棒球出勤與賽事後端範本</small>
       </div>
-    `;
-  }).join('');
-}
-
-/*********************************************************
- * ✅ 安全合併與快取
- *********************************************************/
-function safeMerge(g) {
-  const hasJudgeData = g.judges && Object.values(g.judges).some(v => !!v);
-  const hasRecordData = g.records && Object.values(g.records).some(v => {
-    if (!v) return false;
-    if (typeof v === 'string') return v.trim() !== '';
-    return !!(v.name || v.user_id);
-  });
-
-  if (hasJudgeData || hasRecordData) return g;
-
-  g.judges = {};
-  g.records = {};
-
-  ['PU', 'U1', 'U2', 'U3'].forEach(r => {
-    g.judges[r] = g.assignment_judges?.[r] || g.signup_judges?.[r] || '';
-  });
-  ['REC_MAIN', 'REC_TRAINEE', 'REC_VIDEO'].forEach(r => {
-    g.records[r] = g.assignment_records?.[r] || g.signup_records?.[r] || '';
-  });
-
-  return g;
-}
-
-function setGameCache(list) {
-  __GAME_CACHE = list;
-}
-
-function renderLoading(target) {
-  target.innerHTML = `<div style="text-align:center; padding:20px; color:#6b7280; font-size:14px;">⏳ 載入中...</div>`;
-}
-
-/*********************************************************
- * ✅ 個人數據分析模組
- *********************************************************/
-function createFallbackPersonalStats_(targetUid) {
-  return {
-    user_id: targetUid,
-    name: session?.name || '',
-    level: session?.level || 'N,N',
-    league_level: session?.league_level || 'N',
-    attendance: 0,
-    completed: 0,
-    late: 0,
-    no_show: 0,
-    career_completed: 0,
-    career_late: 0,
-    career_no_show: 0,
-    score_total: 0,
-    final_score: 0,
-    quality: 100,
-    role_count: {},
-    training_hours_year: 0,
-    training_hours_total: 0,
-    course_count_year: 0,
-    course_count_total: 0,
-    latest_course: '-'
-  };
-}
-
-function findPersonalRecord_(sourceList, targetUid, targetName, debugUser) {
-  const cleanUid = String(targetUid || '').trim();
-  const cleanName = String(targetName || '').trim();
-  const arr = Array.isArray(sourceList) ? sourceList : [];
-
-  return (
-    arr.find(x => cleanUid && (String(x.user_id ?? x.id ?? '').trim() === cleanUid)) ||
-    arr.find(x => cleanName && String(x.name || '').trim() === cleanName) ||
-    debugUser ||
-    null
-  );
-}
-
-function loadHomeUserAnalysis() {
-  const targetYear = new Date().getFullYear();
-  const targetUid = String(session?.user_id || '').trim();
-  const targetName = String(session?.name || '').trim();
-
-  callApi({
-    action: 'getYearlyExperience',
-    year: targetYear,
-    user_id: targetUid
-  }, res => {
-    const raw = res?.data ?? res;
-    const all = Array.isArray(raw)
-      ? raw
-      : (Array.isArray(raw?.all)
-          ? raw.all
-          : [...(raw?.judge || []), ...(raw?.record || [])]);
-
-    let me = findPersonalRecord_(all, targetUid, targetName, res?.debugUser);
-
-    if (!me) {
-      me = createFallbackPersonalStats_(targetUid);
-    }
-
-    const photoFromStats = extractPhotoFromAny_(me) || extractPhotoFromAny_(res?.debugUser) || extractPhotoFromAny_(session);
-    const leagueFromStats = extractLeagueLevelFromAny_(me) || extractLeagueLevelFromAny_(res?.debugUser) || extractLeagueLevelFromAny_(session);
-    if (photoFromStats || leagueFromStats) {
-      persistSessionPhotoAndProfile_(
-        Object.assign(
-          {},
-          photoFromStats ? { photo_url: photoFromStats } : {},
-          leagueFromStats ? { league_level: leagueFromStats } : {}
-        )
-      );
-    }
-
-    window._yearData = all.length ? all : [me];
-    renderHomeUserAnalysis(me);
-  });
-}
-
-function renderHomeUserAnalysis(p) {
-  const completed = Number(p.completed ?? p.completed_games ?? 0);
-  const late = Number(p.late ?? 0);
-  const no_show = Number(p.no_show ?? 0);
-
-  let total = Number(p.attendance ?? p.total_games ?? 0);
-  if (total === 0) {
-    total = completed + late + no_show;
-  }
-
-  const rate = total > 0 ? Math.round((completed / total) * 100) : 0;
-
-  const rateEl = document.getElementById('stat-rate');
-  if (rateEl) rateEl.textContent = `${rate}%`;
-
-  const fillRate = document.getElementById('fill-rate');
-  if (fillRate) fillRate.style.width = `${rate}%`;
-
-  const analysisEl = document.getElementById('home-user-analysis');
-  if (analysisEl) {
-    analysisEl.innerHTML = `
-      <div style="display:flex; justify-content:flex-end;">
-        <button
-          class="pill pill-blue"
-          onclick="openFullAnalysis('${p.user_id || session.user_id}')">
-          查看完整分析 →
-        </button>
+      <div>
+        <div class="nav-group-title">出勤管理</div>
+        <a class="nav-item" href="#confirm" onclick="alert('範本示意：此處為現場出勤簽到與確認畫面'); return false;">出勤確認</a>
+        <a class="nav-item active" href="#eval">裁判／紀錄考核及評鑑</a>
       </div>
-    `;
-  }
-}
-
-function openFullAnalysis(userId) {
-  openUserDetail(userId);
-}
-
-function normalizeDutyStatus_(raw) {
-  const s = String(raw || '').trim().toLowerCase();
-  if (['completed', 'done', 'finish', 'finished', 'attended', 'present', '完成', '已完成', '已出席', '出席'].includes(s)) {
-    return 'completed';
-  }
-  if (['late', 'tardy', '遲到'].includes(s)) {
-    return 'late';
-  }
-  if (['no_show', 'noshow', 'absent', '缺席', '未到'].includes(s)) {
-    return 'no_show';
-  }
-  if (['scheduled', 'assigned', 'pending', '已排班', '待執勤'].includes(s)) {
-    return 'scheduled';
-  }
-  return s;
-}
-
-/*********************************************************
- * 🎓 個人課程統計模組（同步 course.html 完訓判定，供首頁 KPI 與個人數據分析共用）
- *********************************************************/
-function cleanCourseDateStr_(raw) {
-  if (!raw) return '';
-  const str = String(raw).trim();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
-  if (str.includes('T')) return str.split('T')[0];
-  const d = new Date(str);
-  if (!isNaN(d.getTime())) {
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    if (y > 2020) return `${y}-${m}-${day}`;
-  }
-  return str.split(' ')[0] || '';
-}
-
-function isCourseCompleted_(item) {
-  if (!item || item.status === 'cancelled' || item.status === 'waitlist') return false;
-  const rawIn = String(item.checkin_time || item.checkinTime || item.check_in || '').trim();
-  const rawOut = String(item.checkout_time || item.checkoutTime || item.check_out || '').trim();
-  const hasIn = rawIn !== '' && rawIn !== '-' && rawIn !== 'undefined' && rawIn !== 'null';
-  const hasOut = rawOut !== '' && rawOut !== '-' && rawOut !== 'undefined' && rawOut !== 'null';
-  if (hasIn && hasOut) return true;
-
-  const certVerified = String(
-    item.certificate_verified || item.verify_status || item.verification_status || item.completion_status || ''
-  ).trim().toLowerCase();
-  if (
-    certVerified === 'verified' ||
-    certVerified === 'completed' ||
-    certVerified === 'passed' ||
-    certVerified.includes('已完成') ||
-    certVerified.includes('已完訓')
-  ) {
-    return true;
-  }
-
-  const statusText = String(item.status || item.attendance_status || '').trim().toLowerCase();
-  return statusText === 'completed' || statusText === 'done' || statusText.includes('完訓') || statusText.includes('完成');
-}
-
-function renderHomeCourseKpi_(stats) {
-  const s = stats || { course_count_year: 0, course_count_total: 0, training_hours_year: 0, training_hours_total: 0 };
-  const cYearEl = document.getElementById('stat-course');
-  const cYearHrEl = document.getElementById('stat-course-hr');
-  const cCarEl = document.getElementById('stat-course-career');
-  const cCarHrEl = document.getElementById('stat-course-career-hr');
-  if (cYearEl) cYearEl.textContent = s.course_count_year;
-  if (cYearHrEl) cYearHrEl.textContent = `${fmt(s.training_hours_year)} hr`;
-  if (cCarEl) cCarEl.textContent = s.course_count_total;
-  if (cCarHrEl) cCarHrEl.textContent = `${fmt(s.training_hours_total)} hr`;
-}
-
-function loadPersonalCourseStats_(callback) {
-  const userId = String(session?.user_id || session?.id || '').trim();
-  const userName = String(session?.name || '').trim();
-  if (!userId && !userName) {
-    window._courseStats = {
-      course_count_year: 0,
-      course_count_total: 0,
-      training_hours_year: 0,
-      training_hours_total: 0,
-      latest_course: '-'
-    };
-    renderHomeCourseKpi_(window._courseStats);
-    if (typeof callback === 'function') callback(window._courseStats);
-    return;
-  }
-
-  callApi({ action: 'getMyEnrollments', user_id: userId, name: userName }, resReg => {
-    const regs = (resReg && resReg.result === 'ok' && Array.isArray(resReg.data)) ? resReg.data : [];
-    callApi({ action: 'getCourses' }, resCourses => {
-      const courses = resCourses?.courses || resCourses?.data || (Array.isArray(resCourses) ? resCourses : []);
-      const currentYearStr = String(new Date().getFullYear());
-
-      let yearCount = 0;
-      let totalCount = 0;
-      let yearHours = 0;
-      let totalHours = 0;
-      const completedList = [];
-
-      regs.forEach(item => {
-        const cInfo = courses.find(c => String(c.course_id) === String(item.course_id)) || {};
-        const merged = Object.assign({}, item, {
-          course_name: item.course_name || cInfo.course_name || '未命名課程',
-          date: item.date || cInfo.date || '',
-          training_hours: Number(item.training_hours || cInfo.training_hours || 0)
-        });
-        if (!isCourseCompleted_(merged)) return;
-
-        const dStr = cleanCourseDateStr_(merged.date) || cleanCourseDateStr_(merged.created_at);
-        totalCount += 1;
-        totalHours += merged.training_hours;
-        if (dStr && dStr.startsWith(currentYearStr)) {
-          yearCount += 1;
-          yearHours += merged.training_hours;
-        }
-        completedList.push({ name: merged.course_name, date: dStr || '' });
-      });
-
-      completedList.sort((a, b) => String(b.date).localeCompare(String(a.date)));
-      const latest = completedList.length
-        ? `${completedList[0].name}${completedList[0].date ? ` (${completedList[0].date})` : ''}`
-        : '-';
-
-      window._courseStats = {
-        course_count_year: yearCount,
-        course_count_total: totalCount,
-        training_hours_year: yearHours,
-        training_hours_total: totalHours,
-        latest_course: latest
-      };
-
-      renderHomeCourseKpi_(window._courseStats);
-      if (typeof callback === 'function') callback(window._courseStats);
-    });
-  });
-}
-
-function openUserDetail(userId) {
-  const cleanUid = String(userId || session?.user_id || '').trim();
-  const cleanName = String(session?.name || '').trim();
-  const all = window._yearData || [];
-  const p = findPersonalRecord_(all, cleanUid, cleanName, null) || createFallbackPersonalStats_(cleanUid);
-
-  const modal = document.getElementById('userModal');
-  if (!modal) return;
-
-  modal.style.display = 'flex';
-
-  const currentYear = new Date().getFullYear();
-  const currentYearStr = String(currentYear);
-
-  const completed = Number(p.completed ?? p.completed_games ?? 0);
-  const late = Number(p.late ?? 0);
-  const no_show = Number(p.no_show ?? 0);
-
-  let total = Number(p.attendance ?? p.total_games ?? 0);
-  if (total === 0) {
-    total = completed + late + no_show;
-  }
-
-  const career_completed = Number(p.career_completed ?? completed);
-  const career_late = Number(p.career_late ?? late);
-  const career_no_show = Number(p.career_no_show ?? no_show);
-
-  const roleMap = {};
-  if (p.role_count && typeof p.role_count === 'object') {
-    Object.entries(p.role_count).forEach(([k, v]) => {
-      const count = Number(v || 0);
-      if (count <= 0) return;
-      const mapped = mapRole(k);
-      roleMap[mapped] = (roleMap[mapped] || 0) + count;
-    });
-  }
-
-  const cs = window._courseStats || {};
-  const courseCountYear = Number(cs.course_count_year ?? p.course_count_year ?? 0);
-  const courseCountTotal = Number(cs.course_count_total ?? p.course_count_total ?? 0);
-  const hoursYear = Number(
-    cs.training_hours_year ?? p.training_hours_year ?? p.course_hours_year ?? p.hours_year ?? 0
-  );
-  const hoursTotal = Number(
-    cs.training_hours_total ?? p.training_hours_total ?? p.course_hours_total ?? p.hours_total ?? 0
-  );
-  const latestCourse = (cs.latest_course && cs.latest_course !== '-') ? cs.latest_course : (p.latest_course || '-');
-
-  const experienceValue = Number(
-    p.score_total ??
-    p.experience ??
-    (completed * 10 + late * 5)
-  );
-  const finalScore = Number(p.final_score ?? p.score_total ?? 0);
-  const quality = Number(p.quality ?? 100);
-
-  const dbLevel = session.level || p.level || p.user_level || 'N,N';
-  const parts = String(dbLevel).split(/[\/／,，]/);
-  const judgeLv = parts[0] ? parts[0].trim().toUpperCase() : 'N';
-  const recordLv = parts[1] ? parts[1].trim().toUpperCase() : 'N';
-
-  const validCerts = [];
-  if (judgeLv && judgeLv !== 'N' && judgeLv !== 'NONE' && judgeLv !== '無') {
-    validCerts.push(`${judgeLv}級裁判`);
-  }
-  if (recordLv && recordLv !== 'N' && recordLv !== 'NONE' && recordLv !== '無') {
-    validCerts.push(`${recordLv}級紀錄`);
-  }
-
-  let licenseHtml = '';
-  if (validCerts.length) {
-    licenseHtml = `
-      <div style="text-align:right;">
-        <span style="
-          background:#eff6ff;
-          color:#1e40af;
-          border:1px solid #bfdbfe;
-          font-size:11px;
-          font-weight:800;
-          padding:5px 10px;
-          border-radius:6px;
-          display:inline-block;
-        ">
-          📜 證照資格：${validCerts.join(' ')}
-        </span>
+      <div style="font-size:11.5px; color:#94a3b8; line-height:1.6; padding:10px; background:#1e293b; border-radius:10px;">
+        <b>評鑑分數佔比（總分 100）：</b><br/>
+        • 上課完成度：<b>10%</b><br/>
+        • 證照等級（聯盟＋棒協）：<b>10%</b><br/>
+        • 出勤與站場經歷：<b>60%</b><br/>
+        • 裁判長／紀錄長評分：<b>20%</b><br/>
+        • 遲到／缺席皆列入扣分<br/>
+        • <b>&ge; 80 分</b>可參考晉級｜<b>&ge; 85 分</b>可推薦晉級
       </div>
-    `;
-  }
+      <div style="font-size:11.5px; color:#94a3b8; line-height:1.6; padding:10px; background:#1e293b; border-radius:10px;">
+        <b>級別與判定原則：</b><br/>
+        • 級別順序：金 ＞ 銀 ＞ 銅 ＞ 育成<br/>
+        • 金為最高級別，無「降級為金」<br/>
+        • 無等級一律稱「育成」，可升級為銅<br/>
+        • 升／降級儲存後立即生效並寫入後端
+      </div>
+    </aside>
 
-  const scoreCardStyle = `
-    background:#f8fafc;
-    border:1px solid #e2e8f0;
-    border-radius:10px;
-    padding:10px 8px;
-    text-align:center;
-  `;
-
-  document.getElementById('userContent').innerHTML = `
-    <div style="padding:12px; display:flex; flex-direction:column; gap:14px;">
-      <div style="
-        display:flex;
-        justify-content:space-between;
-        align-items:flex-start;
-        gap:10px;
-        padding-bottom:10px;
-        border-bottom:1px solid #e2e8f0;
-      ">
+    <main class="main">
+      <div class="topbar">
         <div>
-          <div style="font-size:22px; font-weight:900; color:#0f172a; line-height:1.2;">
-            ${p.name || session.name}
-          </div>
-          <div style="color:#64748b; font-size:13px; margin-top:4px; font-weight:600;">
-            聯盟等級：${renderLevel(p.league_level || session.league_level || 'N')}
-          </div>
+          <h1>⚾ 裁判／紀錄考核及評鑑（介面範本）</h1>
+          <p id="roleScopeDesc">目前身分：管理員（顯示全部人員）</p>
         </div>
-        ${licenseHtml}
-      </div>
-
-      <div style="
-        display:grid;
-        grid-template-columns:repeat(3, 1fr);
-        gap:8px;
-      ">
-        <div class="user-kpi" style="${scoreCardStyle}">
-          <div style="font-size:12px; color:#64748b; font-weight:700;">經驗值</div>
-          <div style="font-size:18px; font-weight:900; color:#1e3a8a; margin-top:3px;">
-            ${fmt(experienceValue)}
-          </div>
-        </div>
-        <div class="user-kpi" style="${scoreCardStyle}">
-          <div style="font-size:12px; color:#64748b; font-weight:700;">出勤品質</div>
-          <div style="font-size:18px; font-weight:900; color:#16a34a; margin-top:3px;">
-            ${fmt(quality)}
-          </div>
-        </div>
-        <div class="user-kpi" style="${scoreCardStyle}">
-          <div style="font-size:12px; color:#64748b; font-weight:700;">排位分數</div>
-          <div style="font-size:18px; font-weight:900; color:#9333ea; margin-top:3px;">
-            ${fmt(finalScore)}
-          </div>
+        <div class="toolbar-actions">
+          <label style="font-size:12px; font-weight:800; color:#475569;">模擬身分：</label>
+          <select id="demoRole" onchange="onDemoRoleChange()" style="height:32px; border:1px solid #cbd5e1; border-radius:8px; padding:0 8px; font-size:12px; font-weight:700;">
+            <option value="ADMIN">管理員（全部）</option>
+            <option value="CHIEF_UMPIRE">裁判長（裁判）</option>
+            <option value="CHIEF_SCORER">紀錄長（紀錄）</option>
+          </select>
+          <span id="lockedScopeBadge" class="role-lock-tag">範圍：裁判＋紀錄</span>
+          <button class="btn primary" onclick="openBatchModal()">☑️ 批次審核</button>
+          <button class="btn" onclick="openAddMemberModal()">+ 新增人員</button>
+          <button class="btn" onclick="exportCsv()">匯出 CSV</button>
+          <button class="btn" onclick="exportJson()">備份 JSON</button>
+          <label class="btn" style="cursor:pointer;">匯入 JSON<input type="file" accept=".json" style="display:none;" onchange="importJson(event)" /></label>
+          <button class="btn" onclick="resetDemoStorage()">重設預設</button>
         </div>
       </div>
 
-      <div style="
-        background:#f8fafc;
-        border:1px solid #e2e8f0;
-        border-radius:10px;
-        padding:12px;
-        display:flex;
-        flex-direction:column;
-        gap:12px;
-      ">
-        <div style="
-          display:flex;
-          justify-content:space-between;
-          align-items:center;
-          gap:8px;
-        ">
-          <div style="font-weight:800; font-size:14px; color:#1e293b;">
-            ⚾ 賽事出勤總覽
-          </div>
-          <div style="
-            background:#eff6ff;
-            color:#1d4ed8;
-            border:1px solid #bfdbfe;
-            border-radius:999px;
-            padding:3px 10px;
-            font-size:12px;
-            font-weight:800;
-          ">
-            參與度：${fmt(total)} 場
-          </div>
+      <div class="kpi-wrap">
+        <div class="kpi-summary-bar">
+          <span><span id="kpiSummaryLabel">目前清單總計</span>：<b id="kpiTotal">0</b> 人｜&ge;80 參考晉級：<b id="kpiRefPromote" style="color:#1d4ed8;">0</b> 人｜&ge;85 推薦晉級：<b id="kpiPromote" style="color:#b45309;">0</b> 人</span>
+          <span id="kpiRoleBreakdown">裁判：<b id="kpiUmpire">0</b> 人｜紀錄：<b id="kpiScorer">0</b> 人</span>
         </div>
 
-        <div style="
-          background:#ffffff;
-          border:1px solid #e2e8f0;
-          border-radius:8px;
-          padding:6px 8px;
-        ">
-          <table class="table-compact" style="width:100%; margin:0;">
-            <tr>
-              <th>年度</th>
-              <th>完成</th>
-              <th>遲到</th>
-              <th>缺席</th>
-            </tr>
-            <tr>
-              <td>${currentYearStr}</td>
-              <td>${completed}</td>
-              <td>${late}</td>
-              <td>${no_show}</td>
-            </tr>
-            <tr style="font-weight:700;">
-              <td>生涯</td>
-              <td>${career_completed}</td>
-              <td>${career_late}</td>
-              <td>${career_no_show}</td>
-            </tr>
+        <div class="kpi-split-grid">
+          <div class="kpi-panel">
+            <div class="kpi-section-label">
+              <span>本聯盟</span>
+              <span class="kpi-section-hint">點選卡片可篩選</span>
+            </div>
+            <div class="kpi-row-4">
+              <button type="button" class="kpi-card" data-kpi-group="league" data-kpi-val="金" onclick="toggleKpiFilter('league', '金')">
+                <span class="kpi-char">金</span>
+                <b id="kpiGold" class="kpi-num">0</b>
+              </button>
+              <button type="button" class="kpi-card" data-kpi-group="league" data-kpi-val="銀" onclick="toggleKpiFilter('league', '銀')">
+                <span class="kpi-char">銀</span>
+                <b id="kpiSilver" class="kpi-num">0</b>
+              </button>
+              <button type="button" class="kpi-card" data-kpi-group="league" data-kpi-val="銅" onclick="toggleKpiFilter('league', '銅')">
+                <span class="kpi-char">銅</span>
+                <b id="kpiBronze" class="kpi-num">0</b>
+              </button>
+              <button type="button" class="kpi-card" data-kpi-group="league" data-kpi-val="育成" onclick="toggleKpiFilter('league', '育成')">
+                <span class="kpi-char">育</span>
+                <b id="kpiDev" class="kpi-num">0</b>
+              </button>
+            </div>
+          </div>
+
+          <div class="kpi-panel ctba-panel">
+            <div class="kpi-section-label">
+              <span>中華民國棒球協會</span>
+              <span class="kpi-section-hint">證照分級統計</span>
+            </div>
+            <div class="kpi-row-4">
+              <button type="button" class="kpi-card ctba" data-kpi-group="ctba" data-kpi-val="A" onclick="toggleKpiFilter('ctba', 'A')">
+                <span class="kpi-char">A</span>
+                <b id="kpiCtbaA" class="kpi-num">0</b>
+              </button>
+              <button type="button" class="kpi-card ctba" data-kpi-group="ctba" data-kpi-val="B" onclick="toggleKpiFilter('ctba', 'B')">
+                <span class="kpi-char">B</span>
+                <b id="kpiCtbaB" class="kpi-num">0</b>
+              </button>
+              <button type="button" class="kpi-card ctba" data-kpi-group="ctba" data-kpi-val="C" onclick="toggleKpiFilter('ctba', 'C')">
+                <span class="kpi-char">C</span>
+                <b id="kpiCtbaC" class="kpi-num">0</b>
+              </button>
+              <button type="button" class="kpi-card ctba" data-kpi-group="ctba" data-kpi-val="" onclick="toggleKpiFilter('ctba', '')">
+                <span class="kpi-char">無</span>
+                <b id="kpiCtbaNone" class="kpi-num">0</b>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-card">
+        <input id="searchName" type="text" placeholder="搜尋姓名或背號..." oninput="applyFilters()" />
+        <select id="filterSuitability" onchange="applyFilters()">
+          <option value="">盃賽強度適性：全部</option>
+          <option value="可排高強度賽事">可排高強度賽事</option>
+          <option value="適合一般賽事">適合一般賽事</option>
+          <option value="累積經驗中">累積經驗中</option>
+        </select>
+        <select id="filterAdj" onchange="applyFilters()">
+          <option value="">升／降級判定：全部</option>
+          <option value="REF_PROMOTE">◆ &ge;80 分可參考晉級</option>
+          <option value="RECOMMEND_PROMOTE">★ &ge;85 分可推薦晉級</option>
+          <option value="升級為 金">升級為 金</option>
+          <option value="升級為 銀">升級為 銀</option>
+          <option value="升級為 銅">升級為 銅</option>
+          <option value="降級為 銀">降級為 銀</option>
+          <option value="降級為 銅">降級為 銅</option>
+          <option value="降級為 育成">降級為 育成</option>
+          <option value="維持現有級別">維持現有級別</option>
+        </select>
+        <button id="clearFilterBtn" type="button" class="clear-filter-btn" onclick="clearAllFilters()">✕ 清除篩選</button>
+      </div>
+
+      <div class="table-card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>人員</th>
+                <th>聯盟／棒協等級</th>
+                <th>出勤／上課紀錄</th>
+                <th>站場經歷</th>
+                <th>盃賽適性／總分</th>
+                <th>升／降級判定與評語</th>
+                <th class="sticky-action">操作</th>
+              </tr>
+            </thead>
+            <tbody id="evalTbody"></tbody>
           </table>
         </div>
+      </div>
 
-        <div style="
-          display:flex;
-          align-items:center;
-          gap:18px;
-          flex-wrap:wrap;
-          justify-content:center;
-          background:#ffffff;
-          border:1px solid #e2e8f0;
-          border-radius:8px;
-          padding:12px;
-        ">
-          <canvas id="roleChart" width="170" height="170"></canvas>
-          <div
-            id="roleChartLegend"
-            style="
-              display:flex;
-              flex-direction:column;
-              gap:6px;
-              font-size:12px;
-              flex:1;
-              min-width:140px;
-            "
-          ></div>
+      <div id="mobileCardList" class="mobile-card-list"></div>
+    </main>
+  </div>
+
+  <!-- 個人歷年升降及評語抽屜 -->
+  <div id="historyBackdrop" class="drawer-backdrop" onclick="if(event.target===this) closeHistoryModal()">
+    <div class="drawer">
+      <h2 id="historyTitle">歷年升降及評語：林志豪</h2>
+
+      <div class="member-profile-card">
+        <div id="historyMemberMeta" class="member-profile-row">身分：裁判員（背號 #18）・目前等級：聯盟：銀・棒協：B</div>
+        <div id="historyCountSummary" class="member-profile-row">歷年紀錄：0 筆</div>
+      </div>
+
+      <div class="history-filter-row">
+        <select id="hFilterYear" onchange="renderHistoryList()">
+          <option value="">年度：全部</option>
+          <option value="2026">2026 年</option>
+          <option value="2025">2025 年</option>
+          <option value="2024">2024 年</option>
+        </select>
+        <select id="hFilterType" onchange="renderHistoryList()">
+          <option value="">升降類型：全部</option>
+          <option value="升級">僅升級</option>
+          <option value="降級">僅降級</option>
+          <option value="維持">僅維持</option>
+        </select>
+      </div>
+
+      <div id="historyList" class="history-list"></div>
+
+      <div class="drawer-footer">
+        <button class="btn primary" onclick="closeHistoryModal()">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 單人考核與升／降級抽屜 -->
+  <div id="drawerBackdrop" class="drawer-backdrop" onclick="if(event.target===this) closeEvalModal()">
+    <div class="drawer">
+      <h2 id="drawerTitle">考核與判定：林志豪</h2>
+
+      <div class="member-profile-card">
+        <div id="profileRoleNumber" class="member-profile-row">身分：裁判員（背號 #18）</div>
+        <div id="profileSysGrade" class="member-profile-row">目前等級：聯盟：銀・棒協：B</div>
+        <div id="profileTargetGrade" class="member-profile-row">此次指定結果：維持現有銀級</div>
+      </div>
+
+      <div class="score-breakdown-box">
+        <div class="score-breakdown-row">
+          <span>上課完成度（10%）</span>
+          <b id="sbCourse">0 / 10</b>
+        </div>
+        <div class="score-breakdown-row">
+          <span>證照等級（10%，聯盟＋棒協）</span>
+          <b id="sbCert">0 / 10</b>
+        </div>
+        <div class="score-breakdown-row">
+          <span>出勤與站場經歷（60%，含遲到／缺席扣分）</span>
+          <b id="sbAtt">0 / 60</b>
+        </div>
+        <div class="score-breakdown-row">
+          <label for="fChiefScore" style="font-size:12px;font-weight:800;color:#1e293b;">裁判長／紀錄長評分（20%，0～20）</label>
+          <input id="fChiefScore" type="number" min="0" max="20" step="0.5" style="width:92px;text-align:right;font-weight:900;border:1px solid #cbd5e1;border-radius:7px;padding:4px 8px;" oninput="onCriteriaChange()" />
+        </div>
+        <div class="score-breakdown-row">
+          <span>遲到／缺席扣分合計</span>
+          <b id="sbPenalty" style="color:#b91c1c;">-0 分</b>
+        </div>
+        <div class="score-breakdown-total">
+          <span>年度評鑑總分（100%）</span>
+          <span id="sbTotalWrap"><b id="sbTotal">0</b> 分</span>
         </div>
       </div>
 
-      <div style="
-        background:#f8fafc;
-        border:1px solid #e2e8f0;
-        border-radius:10px;
-        padding:12px;
-        display:flex;
-        flex-direction:column;
-        gap:10px;
-      ">
-        <div style="font-weight:800; font-size:14px; color:#1e293b;">
-          📚 課程培訓統計
+      <div class="form-group">
+        <label for="fAssessor">考核主責（裁判長／紀錄長）</label>
+        <select id="fAssessor">
+          <option value="裁判長">裁判長</option>
+          <option value="紀錄長">紀錄長</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="fSuitability">盃賽強度適性</label>
+        <select id="fSuitability" onchange="onCriteriaChange()">
+          <option value="累積經驗中">累積經驗中（建議先排一般或中低強度場次練場）</option>
+          <option value="適合一般賽事">適合一般賽事（可獨立承擔一般例行／盃賽場次）</option>
+          <option value="可排高強度賽事">可排高強度賽事（可支援高強度盃賽／關鍵戰役）</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="fAdj">手動給予升／降級（金 ＞ 銀 ＞ 銅 ＞ 育成・立即生效）</label>
+        <select id="fAdj" onchange="onCriteriaChange()"></select>
+      </div>
+
+      <div class="form-group">
+        <div class="form-group-header">
+          <label for="fNote">考核觀察重點／評語（改選單自動帶入，可自行修改）</label>
+          <button type="button" class="btn sm" onclick="resetPresetNote()">重設為預設句</button>
         </div>
-        <div style="
-          display:grid;
-          grid-template-columns:1fr 1fr;
-          gap:10px;
-        ">
-          ${cardMini('年度課程', `${courseCountYear} 門`, `時數：${fmt(hoursYear)} 小時`)}
-          ${cardMini('生涯課程', `${courseCountTotal} 門`, `時數：${fmt(hoursTotal)} 小時`)}
-        </div>
-        <div style="
-          padding:10px 12px;
-          border-radius:8px;
-          border:1px solid #e2e8f0;
-          background:#ffffff;
-        ">
-          <div style="color:#64748b; font-size:12px; font-weight:600;">最近完成課程</div>
-          <div style="margin-top:3px; font-weight:800; color:#0f172a; font-size:13.5px;">
-            ${latestCourse}
+        <textarea id="fNote" rows="4" oninput="userEditedNote = true" placeholder="填寫判決／紀錄觀察重點或升／降級理由..."></textarea>
+      </div>
+
+      <div class="drawer-footer">
+        <button class="btn" onclick="closeEvalModal()">取消</button>
+        <button class="btn primary" onclick="saveEval()">儲存判定（立即生效）</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 批次審核抽屜 -->
+  <div id="batchBackdrop" class="drawer-backdrop" onclick="if(event.target===this) closeBatchModal()">
+    <div class="drawer">
+      <h2>☑️ 批次審核</h2>
+
+      <div class="member-profile-card">
+        <div id="batchScopeInfo" class="member-profile-row">適用範圍：目前篩選清單人員</div>
+        <div id="batchSelectedCount" class="member-profile-row">已勾選：0 人（下方逐人獨立設定，最後一次送出更新）</div>
+      </div>
+
+      <div class="form-group">
+        <div class="form-group-header">
+          <label>1. 勾選要處理的人員</label>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn sm" onclick="setAllBatchChecks(true)">全選</button>
+            <button type="button" class="btn sm" onclick="setAllBatchChecks(false)">全不選</button>
           </div>
         </div>
+        <div id="batchCheckList" class="batch-check-list"></div>
+      </div>
+
+      <div class="form-group">
+        <label>2. 已勾選人員各自獨立設定（適性／升、降級／裁判長或紀錄長評分 0～20／評語）</label>
+        <div id="batchIndividualList" class="batch-individual-list"></div>
+      </div>
+
+      <div class="drawer-footer">
+        <button class="btn" onclick="closeBatchModal()">取消</button>
+        <button class="btn primary" onclick="saveBatchEval()">送出更新（立即生效）</button>
       </div>
     </div>
-  `;
+  </div>
 
-  if (typeof drawRoleChart === 'function') {
-    drawRoleChart(roleMap);
-  }
-}
+  <script>
+    const GRADE_RANK = { '金': 3, '銀': 2, '銅': 1, '育成': 0 };
+    const REF_PROMOTE_THRESHOLD = 80; // >= 80 分可參考晉級
+    const PROMOTE_THRESHOLD = 85;     // >= 85 分可推薦晉級
 
-function cardMini(label, value, subText = '') {
-  return `
-    <div class="card-mini" style="
-      background:#ffffff;
-      border:1px solid #e2e8f0;
-      border-radius:8px;
-      padding:10px 12px;
-      text-align:center;
-    ">
-      <div class="mini-title" style="font-size:12px; color:#64748b; font-weight:700;">${label}</div>
-      <div class="mini-value" style="font-size:17px; font-weight:900; color:#0f172a; margin-top:3px;">${value}</div>
-      ${subText ? `<div style="margin-top:4px; font-size:12px; font-weight:700; color:#2563eb;">${subText}</div>` : ''}
-    </div>
-  `;
-}
+    function formatGradeLabel(grade) { return grade === '育成' ? '育成' : `${grade}級`; }
+    function formatLeagueShort(grade) { return `聯盟：${grade}`; }
+    function formatCtbaShort(ctbaGrade) { return `棒協：${ctbaGrade || '無'}`; }
+    function getLeagueClass(grade) { return `lg-${grade || '育成'}`; }
+    function getCtbaClass(ctbaGrade) { return `ctba-${ctbaGrade || '無'}`; }
+    function formatCombinedGrade(member) { return `${formatLeagueShort(member.sysGrade)}・${formatCtbaShort(member.ctbaGrade)}`; }
 
-function renderLevel(lv) {
-  const code = normalizeLeagueLevel_(lv);
-  const info = LEAGUE_LEVEL_META_[code] || LEAGUE_LEVEL_META_.N;
-  // return `<span class="league-badge ${info.cls}" style="color:${info.color};font-weight:800">${info.icon} ${info.label} · ${info.code}</span>`;
-  return `<span class="league-badge ${info.cls}" style="color:${info.color};font-weight:800">${info.icon}</span>`;
-}
-
-function closeUserModal() {
-  const modal = document.getElementById('userModal');
-  if (modal) modal.style.display = 'none';
-}
-
-function mapRole(role) {
-  const m = {
-    PU: '主審',
-    U1: '一壘審',
-    U2: '二壘審',
-    U3: '三壘審',
-    REC_MAIN: '紀錄員',
-    REC_VIDEO: '影像紀錄員',
-    REC_TRAINEE: '實習紀錄員'
-  };
-  return m[role] || role;
-}
-
-function drawRoleChart(data) {
-  const canvas = document.getElementById('roleChart');
-  const legend = document.getElementById('roleChartLegend');
-  if (!canvas) return;
-
-  const ctx = canvas.getContext('2d');
-  const labels = Object.keys(data || {});
-  const values = Object.values(data || {});
-  const total = values.reduce((a, b) => a + b, 0);
-
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  if (!total) {
-    ctx.fillStyle = '#64748b';
-    ctx.font = '14px sans-serif';
-    ctx.fillText('目前尚無執勤紀錄', 30, 95);
-
-    if (legend) {
-      legend.innerHTML = '<div>尚無執勤資料</div>';
+    function formatDesktopGradeStack(member) {
+      return `
+        <div class="grade-stack">
+          <span class="badge ${getLeagueClass(member.sysGrade)}">${formatLeagueShort(member.sysGrade)}</span>
+          <span class="badge ${getCtbaClass(member.ctbaGrade)}">${formatCtbaShort(member.ctbaGrade)}</span>
+        </div>
+      `;
     }
-    return;
-  }
 
-  const colors = ['#2563eb', '#16a34a', '#ea580c', '#9333ea', '#dc2626', '#0891b2'];
+    // 第 1 點：出勤／上課只顯示完成數，有遲到／缺席才用括號呈現
+    function formatAttCourseHtml(member) {
+      const attDone = member.attendanceDone ?? member.attendanceTotal ?? 0;
+      const attLate = member.attendanceLate ?? 0;
+      const attAbsent = member.attendanceAbsent ?? member.absentCount ?? 0;
 
-  let start = 0;
-  values.forEach((v, i) => {
-    const slice = (v / total) * Math.PI * 2;
-    ctx.beginPath();
-    ctx.moveTo(90, 90);
-    ctx.arc(90, 90, 70, start, start + slice);
-    ctx.closePath();
-    ctx.fillStyle = colors[i % colors.length];
-    ctx.fill();
-    start += slice;
-  });
+      const attFlags = [];
+      if (attLate > 0) attFlags.push(`遲${attLate}`);
+      if (attAbsent > 0) attFlags.push(`缺${attAbsent}`);
+      const attSuffix = attFlags.length ? `<span class="ac-detail">（${attFlags.join(' / ')}）</span>` : '';
 
-  ctx.beginPath();
-  ctx.arc(90, 90, 38, 0, Math.PI * 2);
-  ctx.fillStyle = '#fff';
-  ctx.fill();
+      const courseDone = member.courseDone ?? member.courseCount ?? 0;
+      const courseLate = member.courseLate ?? 0;
+      const courseAbsent = member.courseAbsent ?? member.courseMissed ?? 0;
 
-  ctx.fillStyle = '#0f172a';
-  ctx.font = 'bold 14px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(total + '場', 90, 95);
+      const courseFlags = [];
+      if (courseLate > 0) courseFlags.push(`遲${courseLate}`);
+      if (courseAbsent > 0) courseFlags.push(`缺${courseAbsent}`);
+      const courseSuffix = courseFlags.length ? `<span class="ac-detail">（${courseFlags.join(' / ')}）</span>` : '';
 
-  if (legend) {
-    legend.innerHTML = labels.map((label, i) => `
-      <div style="display:flex; justify-content:space-between; gap:10px;">
-        <span>${label}</span>
-        <span>${values[i]}</span>
-      </div>
-    `).join('');
-  }
-}
-
-function fmt(n) {
-  const num = Number(n ?? 0);
-  return Number.isInteger(num) ? num : num.toFixed(2);
-}
-
-function hideOverlay(id) {
-  const el = document.getElementById(id);
-  if (el) el.style.display = 'none';
-}
-
-function isMySlot(slot, session) {
-  if (!slot || !session) return false;
-  if (typeof slot === 'object') {
-    if (slot.user_id) return String(slot.user_id).trim() === String(session.user_id || '').trim();
-    if (slot.name) return slot.name === session.name;
-  }
-  if (typeof slot === 'string') {
-    return slot === session.name;
-  }
-  return false;
-}
-
-function safeName(slot) {
-  if (!slot) return '';
-  if (typeof slot === 'string') return slot;
-  return slot.name || '';
-}
-
-function getJudgeRoles(g) {
-  const count = Number(g.umpire_count) || Number(g.need_count) || 0;
-  if (count === 0) return [];
-  if (count === 1) return ['PU'];
-  if (count === 2) return ['PU', 'U1'];
-  if (count === 3) return ['PU', 'U1', 'U3'];
-  return ['PU', 'U1', 'U2', 'U3'];
-}
-
-function roleMap(r) {
-  return { PU: '主審', U1: '一壘', U2: '二壘', U3: '三壘' }[r] || r;
-}
-
-/*********************************************************
- * ✅ 系統公告模組
- *********************************************************/
-function checkAdminPermission() {
-  if (!session || !session.role) return false;
-  const roles = session.role.split(',').map(r => r.trim());
-  return roles.includes('admin');
-}
-
-function loadHomeAnnouncements() {
-  const container = document.getElementById('home-notice-list');
-  const adminBtn = document.getElementById('open-cms-btn');
-
-  if (adminBtn) {
-    adminBtn.style.display = checkAdminPermission() ? 'inline-block' : 'none';
-  }
-
-  if (!container) return;
-  container.innerHTML = `<div style="color: #64748b; font-size: 13px; padding: 8px;">⏳ 公告資料載入中...</div>`;
-
-  try {
-    callApi({ action: 'getAnnouncements' }, res => {
-      if (!res) {
-        container.innerHTML = `<div style="color: #dc2626; font-size: 13px; padding: 8px;">⚠️ 錯誤：後端回傳空白 (null)</div>`;
-        return;
-      }
-      if (res.result !== 'ok') {
-        container.innerHTML = `<div style="color: #dc2626; font-size: 13px; padding: 8px;">⚠️ 後端回傳錯誤：${res.message || '未知錯誤'}</div>`;
-        return;
-      }
-
-      const list = res.announcements || [];
-      if (list.length === 0) {
-        container.innerHTML = `<div style="color: #64748b; font-size: 13px; padding: 8px;">目前尚無最新公告。</div>`;
-        return;
-      }
-
-      container.innerHTML = list.map(item => {
-        const pinBadge = Number(item.priority) === 99
-          ? `<span style="background:#fee2e2; color:#dc2626; font-size:11px; font-weight:800; padding:2px 7px; border-radius:4px;">置頂</span>`
-          : '';
-        const titleText = item.title ? item.title : '';
-
-        const headerRow = (pinBadge || titleText) ? `
-          <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 5px;">
-            ${pinBadge}
-            ${titleText ? `<span style="font-weight: 900; color: #1e3a8a; font-size: 13.5px;">📢 ${titleText}</span>` : ''}
+      return `
+        <div class="ac-list">
+          <div class="ac-line">
+            <span class="ac-label">出勤</span>
+            <span><b>${attDone} 場</b>${attSuffix}</span>
           </div>
-        ` : '';
+          <div class="ac-line">
+            <span class="ac-label">上課</span>
+            <span><b>${courseDone} 堂</b>${courseSuffix}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // 第 2 點：站場經歷（緊湊排版、不擴寬，含各組與各站位數據）
+    function formatStationExpHtml(member) {
+      const m = member.cupExp?.major || { regular: 0, post: 0, season: 0, total: 0 };
+      const n = member.cupExp?.minor || { regular: 0, post: 0, season: 0, total: 0 };
+      const dev = member.cupExp?.dev ?? 0;
+      const pos = member.posExp || {};
+
+      const dim = v => (v ?? 0) === 0 ? `<span class="z-dim">0</span>` : `<b>${v}</b>`;
+      const chip = (l, v) => `<span class="pos-chip ${(v ?? 0) === 0 ? 'zero' : ''}">${l} <b>${v ?? 0}</b></span>`;
+      const posChips = member.role === 'SCORER'
+        ? `${chip('主紀錄', pos.MAIN)}${chip('影像', pos.VIDEO)}${chip('見習', pos.TRAINEE)}`
+        : `${chip('PU', pos.PU)}${chip('1B', pos.B1)}${chip('2B', pos.B2)}${chip('3B', pos.B3)}`;
+
+      return `
+        <div class="station-list">
+          <div class="station-line">
+            <span class="station-name">大聯盟</span>
+            <span class="station-val">例<b>${m.regular}</b><span class="station-sep">·</span>季後<b>${m.post}</b><span class="station-sep">·</span>季軍<b>${m.season}</b><span class="station-sep">·</span>總冠<b>${m.total}</b></span>
+          </div>
+          <div class="station-line">
+            <span class="station-name">小聯盟</span>
+            <span class="station-val">例<b>${n.regular}</b><span class="station-sep">·</span>季後<b>${n.post}</b><span class="station-sep">·</span>季軍<b>${n.season}</b><span class="station-sep">·</span>總冠<b>${n.total}</b></span>
+          </div>
+          <div class="station-line">
+            <span class="station-name">育成組</span>
+            <span class="station-val">例<b>${dev}</b></span>
+          </div>
+          <div class="station-pos-row">${posChips}</div>
+        </div>
+      `;
+    }
+
+    // 證照等級分數（10%：聯盟 6 分 + 棒協 4 分）
+    function calcCertScore(member) {
+      const leagueMap = { '金': 6, '銀': 4.5, '銅': 3, '育成': 1.5 };
+      const ctbaMap = { 'A': 4, 'B': 3, 'C': 2, '': 0 };
+      const lScore = leagueMap[member.sysGrade] ?? 1.5;
+      const cScore = ctbaMap[member.ctbaGrade || ''] ?? 0;
+      return Number(Math.min(10, lScore + cScore).toFixed(1));
+    }
+
+    // 100 分制評分計算（上課 10% + 證照 10% + 出勤與站場 60% + 裁判長／紀錄長 20%，遲到／缺席扣分）
+    function calcMemberScore(member, chiefScoreOverride = null) {
+      const attDone = Number(member.attendanceDone ?? 0);
+      const attLate = Number(member.attendanceLate ?? 0);
+      const attAbsent = Number(member.attendanceAbsent ?? 0);
+      const courseDone = Number(member.courseDone ?? member.courseCount ?? 0);
+      const courseLate = Number(member.courseLate ?? 0);
+      const courseAbsent = Number(member.courseAbsent ?? 0);
+
+      const coursePenalty = courseLate * 0.5 + courseAbsent * 1.5;
+      const attPenalty = attLate * 1.5 + attAbsent * 4.0;
+      const totalPenalty = Number((coursePenalty + attPenalty).toFixed(1));
+
+      // 上課完成度（10%）
+      const courseRaw = Math.min(10, courseDone * 2.0 - coursePenalty);
+      const courseScore = Math.max(0, Number(courseRaw.toFixed(1)));
+
+      // 證照等級（10%）
+      const certScore = calcCertScore(member);
+
+      // 出勤與站場經歷（60%）
+      const major = member.cupExp?.major || { regular: 0, post: 0, season: 0, total: 0 };
+      const minor = member.cupExp?.minor || { regular: 0, post: 0, season: 0, total: 0 };
+      const dev = Number(member.cupExp?.dev ?? 0);
+      const pos = member.posExp || {};
+      const posWeighted =
+        Number(pos.PU ?? pos.MAIN ?? 0) * 1.2 +
+        Number(pos.B1 ?? pos.VIDEO ?? 0) * 1.0 +
+        Number(pos.B2 ?? pos.B3 ?? pos.TRAINEE ?? 0) * 0.9;
+
+      const attRaw =
+        attDone * 0.7 +
+        major.post * 1.2 + major.total * 1.6 +
+        minor.post * 0.7 + minor.total * 0.9 +
+        dev * 0.25 +
+        posWeighted * 0.3 -
+        attPenalty;
+      const attScore = Math.min(60, Math.max(0, Number(attRaw.toFixed(1))));
+
+      // 裁判長／紀錄長評分（20%）
+      const defaultChief = member.chiefScore !== undefined ? member.chiefScore : 16;
+      const rawChief = chiefScoreOverride !== null && chiefScoreOverride !== undefined && chiefScoreOverride !== ''
+        ? Number(chiefScoreOverride)
+        : Number(defaultChief);
+      const chiefScore = Math.min(20, Math.max(0, Number((isNaN(rawChief) ? 0 : rawChief).toFixed(1))));
+
+      const total = Number((courseScore + certScore + attScore + chiefScore).toFixed(1));
+      const canRecommendPromote = total >= PROMOTE_THRESHOLD;
+      const canRefPromote = total >= REF_PROMOTE_THRESHOLD;
+
+      return {
+        courseScore,
+        certScore,
+        attScore,
+        chiefScore,
+        totalPenalty,
+        total,
+        canRefPromote,
+        canRecommendPromote
+      };
+    }
+
+    function formatKeepLabel(grade) { return grade === '育成' ? '維持育成' : `維持現有${grade}級`; }
+    function parseTargetGrade(adj) {
+      if (!adj || isKeepAction(adj)) return null;
+      const target = adj.replace(/^(升級為|降級為)\s*/, '').trim();
+      return GRADE_RANK[target] !== undefined ? target : null;
+    }
+    function resolveNewGrade(currentGrade, adj) {
+      const target = parseTargetGrade(adj);
+      return target !== null ? target : currentGrade;
+    }
+
+    const sampleMembers = [
+      {
+        id: 1,
+        role: 'UMPIRE',
+        roleLabel: '裁判員',
+        name: '林志豪',
+        number: '#18',
+        ctbaGrade: 'B',
+        sysGrade: '銀',
+        attendanceTotal: 28,
+        attendanceDone: 27,
+        attendanceLate: 1,
+        attendanceAbsent: 0,
+        courseCount: 4,
+        courseLate: 0,
+        courseAbsent: 0,
+        chiefScore: 11.5,
+        cupExp: {
+          major: { regular: 1, post: 0, season: 1, total: 2 },
+          minor: { regular: 11, post: 1, season: 12, total: 24 },
+          dev: 14
+        },
+        posExp: { PU: 7, B1: 8, B2: 6, B3: 6 },
+        suitability: '累積經驗中',
+        adj: '維持現有銀級',
+        assessor: '裁判長',
+        note: '場數夠但大聯盟與季後經驗少，建議先安排小聯盟與育成組場次練場。'
+      },
+      {
+        id: 2,
+        role: 'UMPIRE',
+        roleLabel: '裁判員',
+        name: '陳冠宇',
+        number: '#07',
+        ctbaGrade: 'A',
+        sysGrade: '銀',
+        attendanceTotal: 46,
+        attendanceDone: 46,
+        attendanceLate: 0,
+        attendanceAbsent: 0,
+        courseCount: 6,
+        courseLate: 0,
+        courseAbsent: 0,
+        chiefScore: 14,
+        cupExp: {
+          major: { regular: 14, post: 5, season: 19, total: 38 },
+          minor: { regular: 18, post: 3, season: 21, total: 42 },
+          dev: 6
+        },
+        posExp: { PU: 18, B1: 10, B2: 9, B3: 9 },
+        suitability: '可排高強度賽事',
+        adj: '升級為 金',
+        assessor: '裁判長',
+        note: '大聯盟季後與例行賽事抗壓穩定，手動核定升級為金。'
+      },
+      {
+        id: 3,
+        role: 'SCORER',
+        roleLabel: '紀錄員',
+        name: '張雅婷',
+        number: 'R03',
+        ctbaGrade: 'B',
+        sysGrade: '銀',
+        attendanceTotal: 31,
+        attendanceDone: 30,
+        attendanceLate: 1,
+        attendanceAbsent: 0,
+        courseCount: 5,
+        courseLate: 0,
+        courseAbsent: 0,
+        chiefScore: 13.5,
+        cupExp: {
+          major: { regular: 8, post: 2, season: 10, total: 20 },
+          minor: { regular: 14, post: 2, season: 16, total: 32 },
+          dev: 5
+        },
+        posExp: { MAIN: 19, VIDEO: 7, TRAINEE: 4 },
+        suitability: '可排高強度賽事',
+        adj: '升級為 金',
+        assessor: '紀錄長',
+        note: '守備失誤與投手自責分認定精準，可扛大聯盟盃賽，手動核定升級為金。'
+      },
+      {
+        id: 4,
+        role: 'SCORER',
+        roleLabel: '紀錄員',
+        name: '黃柏翰',
+        number: 'R11',
+        ctbaGrade: '',
+        sysGrade: '銅',
+        attendanceTotal: 12,
+        attendanceDone: 10,
+        attendanceLate: 2,
+        attendanceAbsent: 1,
+        courseCount: 2,
+        courseLate: 0,
+        courseAbsent: 1,
+        chiefScore: 8,
+        cupExp: {
+          major: { regular: 0, post: 0, season: 0, total: 0 },
+          minor: { regular: 4, post: 0, season: 4, total: 8 },
+          dev: 8
+        },
+        posExp: { MAIN: 4, VIDEO: 3, TRAINEE: 3 },
+        suitability: '適合一般賽事',
+        adj: '降級為 育成',
+        assessor: '紀錄長',
+        note: '近期出勤異動較多且缺一堂紀錄課程，手動調整為育成。'
+      },
+      {
+        id: 5,
+        role: 'UMPIRE',
+        roleLabel: '裁判員',
+        name: '周宇軒',
+        number: '#29',
+        ctbaGrade: 'C',
+        sysGrade: '育成',
+        attendanceTotal: 6,
+        attendanceDone: 6,
+        attendanceLate: 0,
+        attendanceAbsent: 0,
+        courseCount: 2,
+        courseLate: 0,
+        courseAbsent: 0,
+        chiefScore: 11,
+        cupExp: {
+          major: { regular: 0, post: 0, season: 0, total: 0 },
+          minor: { regular: 0, post: 0, season: 0, total: 0 },
+          dev: 6
+        },
+        posExp: { PU: 2, B1: 2, B2: 1, B3: 1 },
+        suitability: '累積經驗中',
+        adj: '升級為 銅',
+        assessor: '裁判長',
+        note: '育成組場次與講習皆達標，核定升級為銅級。'
+      }
+    ];
+
+    const historyRecords = [
+      { id: 'h1', year: '2026', date: '2026-10-18', memberId: 1, fromGrade: '銀', toGrade: '銀', adj: '維持現有銀級', suitability: '累積經驗中', assessor: '裁判長', score: 66.8, note: '場數夠但大聯盟與季後經驗少，建議先安排小聯盟與育成組場次練場。' },
+      { id: 'h2', year: '2025', date: '2025-11-05', memberId: 1, fromGrade: '銅', toGrade: '銀', adj: '升級為 銀', suitability: '適合一般賽事', assessor: '裁判長', score: 86.2, note: '出勤穩定且完成裁判講習，核定升級為銀級。' },
+      { id: 'h3', year: '2026', date: '2026-11-12', memberId: 2, fromGrade: '銀', toGrade: '金', adj: '升級為 金', suitability: '可排高強度賽事', assessor: '裁判長', score: 99.0, note: '大聯盟季後與例行賽事抗壓穩定，手動核定升級為金。' },
+      { id: 'h4', year: '2024', date: '2024-09-22', memberId: 2, fromGrade: '銅', toGrade: '銀', adj: '升級為 銀', suitability: '適合一般賽事', assessor: '裁判長', score: 87.5, note: '小聯盟場次表現成熟，升為銀級。' },
+      { id: 'h5', year: '2026', date: '2026-11-10', memberId: 3, fromGrade: '銀', toGrade: '金', adj: '升級為 金', suitability: '可排高強度賽事', assessor: '紀錄長', score: 96.0, note: '守備失誤與投手自責分認定精準，可扛大聯盟盃賽，手動核定升級為金。' },
+      { id: 'h6', year: '2025', date: '2025-08-19', memberId: 3, fromGrade: '銅', toGrade: '銀', adj: '升級為 銀', suitability: '適合一般賽事', assessor: '紀錄長', score: 88.0, note: '紀錄實作測驗通過，升為銀級。' },
+      { id: 'h7', year: '2026', date: '2026-11-01', memberId: 4, fromGrade: '銅', toGrade: '育成', adj: '降級為 育成', suitability: '適合一般賽事', assessor: '紀錄長', score: 31.8, note: '近期出勤異動較多且缺一堂紀錄課程，手動調整為育成。' },
+      { id: 'h8', year: '2025', date: '2025-05-14', memberId: 4, fromGrade: '育成', toGrade: '銅', adj: '升級為 銅', suitability: '適合一般賽事', assessor: '紀錄長', score: 74.0, note: '完成基礎紀錄課程，升為銅級。' },
+      { id: 'h9', year: '2026', date: '2026-10-29', memberId: 5, fromGrade: '育成', toGrade: '銅', adj: '升級為 銅', suitability: '累積經驗中', assessor: '裁判長', score: 24.7, note: '育成組場次與講習皆達標，核定升級為銅級。' }
+    ];
+
+    let editingId = null;
+    let historyMemberId = null;
+    let userEditedNote = false;
+    let currentFilteredList = [];
+    let batchDraftMap = {};
+    let activeKpiFilter = { group: null, val: null };
+
+    function toggleKpiFilter(group, val) {
+      if (activeKpiFilter.group === group && activeKpiFilter.val === val) {
+        activeKpiFilter = { group: null, val: null };
+      } else {
+        activeKpiFilter = { group, val };
+      }
+      syncKpiActiveStates();
+      applyFilters();
+    }
+
+    function syncKpiActiveStates() {
+      document.querySelectorAll('.kpi-card').forEach(card => {
+        const g = card.getAttribute('data-kpi-group');
+        const v = card.getAttribute('data-kpi-val');
+        card.classList.toggle('active', activeKpiFilter.group === g && activeKpiFilter.val === v);
+      });
+    }
+
+    function syncClearFilterBtn() {
+      const q = document.getElementById('searchName').value.trim();
+      const suit = document.getElementById('filterSuitability').value;
+      const adj = document.getElementById('filterAdj').value;
+      document.getElementById('clearFilterBtn').classList.toggle('visible', Boolean(q || suit || adj || activeKpiFilter.group !== null));
+    }
+
+    function clearAllFilters() {
+      document.getElementById('searchName').value = '';
+      document.getElementById('filterSuitability').value = '';
+      document.getElementById('filterAdj').value = '';
+      activeKpiFilter = { group: null, val: null };
+      syncKpiActiveStates();
+      applyFilters();
+    }
+
+    function appendHistoryRecord(member, prevGrade, nextGrade, nextAdj, nextSuit, nextAssessor, nextNote, totalScore) {
+      const now = new Date();
+      const yyyy = String(now.getFullYear());
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      historyRecords.unshift({
+        id: `h_${Date.now()}_${member.id}`,
+        year: yyyy,
+        date: `${yyyy}-${mm}-${dd}`,
+        memberId: member.id,
+        fromGrade: prevGrade,
+        toGrade: nextGrade,
+        adj: nextAdj,
+        suitability: nextSuit,
+        assessor: nextAssessor,
+        score: totalScore,
+        note: nextNote
+      });
+    }
+
+    function openHistoryModal(memberId) {
+      const m = sampleMembers.find(x => Number(x.id) === Number(memberId));
+      if (!m) return;
+      historyMemberId = m.id;
+      document.getElementById('historyTitle').textContent = `歷年升降及評語：${m.name}`;
+      document.getElementById('historyMemberMeta').textContent = `身分：${m.roleLabel}（背號 ${m.number}）・目前等級：${formatCombinedGrade(m)}`;
+      document.getElementById('hFilterYear').value = '';
+      document.getElementById('hFilterType').value = '';
+      renderHistoryList();
+      document.getElementById('historyBackdrop').classList.add('open');
+    }
+
+    function closeHistoryModal() {
+      document.getElementById('historyBackdrop').classList.remove('open');
+    }
+
+    function renderHistoryList() {
+      if (historyMemberId === null) return;
+      const yearVal = document.getElementById('hFilterYear').value;
+      const typeVal = document.getElementById('hFilterType').value;
+
+      const filtered = historyRecords.filter(rec => {
+        if (Number(rec.memberId) !== Number(historyMemberId)) return false;
+        if (yearVal && rec.year !== yearVal) return false;
+        if (typeVal && !String(rec.adj || '').startsWith(typeVal)) return false;
+        return true;
+      });
+
+      document.getElementById('historyCountSummary').textContent = `符合條件紀錄：${filtered.length} 筆`;
+      const listEl = document.getElementById('historyList');
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="batch-empty-hint">該員在此篩選條件下尚無歷年紀錄。</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(rec => `
+        <div class="history-item">
+          <div class="history-item-top">
+            <span class="history-meta">${rec.date}・主責：${rec.assessor}</span>
+            <div>${badgeAdj(rec.adj)}</div>
+          </div>
+          <div class="history-sub">
+            <span>等級變動：<b>${formatGradeLabel(rec.fromGrade)} → ${formatGradeLabel(rec.toGrade)}</b></span>
+            <span>適性：${badgeSuit(rec.suitability)}</span>
+            ${rec.score !== undefined ? `<span>總分：<b>${rec.score}</b> 分${rec.score > PROMOTE_THRESHOLD ? '（★推薦晉級）' : ''}</span>` : ''}
+          </div>
+          <div class="history-note">${rec.note || '（無評語）'}</div>
+        </div>
+      `).join('');
+    }
+
+    function getCurrentMember() {
+      return sampleMembers.find(x => Number(x.id) === Number(editingId)) || null;
+    }
+
+    function isKeepAction(adj) {
+      return !adj || adj.startsWith('維持');
+    }
+
+    function getAdjOptionsHtmlForGrade(grade, selectedAdj) {
+      const rank = GRADE_RANK[grade] ?? 2;
+      const keepVal = formatKeepLabel(grade);
+
+      const upOptions = [];
+      if (rank < 3) upOptions.push('升級為 金');
+      if (rank < 2) upOptions.push('升級為 銀');
+      if (rank < 1) upOptions.push('升級為 銅');
+
+      const downOptions = [];
+      if (rank > 2) downOptions.push('降級為 銀');
+      if (rank > 1) downOptions.push('降級為 銅');
+      if (rank > 0) downOptions.push('降級為 育成');
+
+      const allValid = [keepVal, ...upOptions, ...downOptions];
+      const finalValue = (selectedAdj && allValid.includes(selectedAdj)) ? selectedAdj : keepVal;
+
+      let html = `<optgroup label="維持"><option value="${keepVal}" ${finalValue === keepVal ? 'selected' : ''}>${keepVal}</option></optgroup>`;
+      if (upOptions.length) {
+        html += `<optgroup label="手動升級">${upOptions.map(o => `<option value="${o}" ${finalValue === o ? 'selected' : ''}>${o}</option>`).join('')}</optgroup>`;
+      }
+      if (downOptions.length) {
+        html += `<optgroup label="手動降級">${downOptions.map(o => `<option value="${o}" ${finalValue === o ? 'selected' : ''}>${o}</option>`).join('')}</optgroup>`;
+      }
+      return { html, value: finalValue };
+    }
+
+    function buildAdjOptionsForMember(member, selectedAdj) {
+      const selectEl = document.getElementById('fAdj');
+      const built = getAdjOptionsHtmlForGrade(member ? member.sysGrade : '銀', selectedAdj);
+      selectEl.innerHTML = built.html;
+      selectEl.value = built.value;
+    }
+
+    function generatePresetNote(role, suitability, adj, grade) {
+      const isScorer = role === 'SCORER';
+      const domainFocus = isScorer ? '紀錄精準度與臨場應變' : '判決節奏與臨場抗壓';
+      const practiceAction = isScorer ? '累積實戰紀錄經驗' : '累積實戰判決與站位輪轉經驗';
+
+      let suitPhrase = '';
+      if (suitability === '可排高強度賽事') {
+        suitPhrase = `目前${domainFocus}已達高強度賽事需求，可排高強度賽事與關鍵戰役`;
+      } else if (suitability === '累積經驗中') {
+        suitPhrase = `目前仍在${practiceAction}階段，建議先安排一般或中低強度場次累積經驗`;
+      } else {
+        suitPhrase = `目前適合一般賽事，可依賽事強度與場次需求妥善排班`;
+      }
+
+      if (isKeepAction(adj)) {
+        return `${suitPhrase}，${grade === '育成' ? '本次維持育成' : `本次維持現有${grade}級`}。`;
+      }
+      const target = parseTargetGrade(adj);
+      const targetText = target === '育成' ? '育成' : `${target}級`;
+      if (adj.startsWith('升級為')) return `${suitPhrase}，經考核核定升級為${targetText}。`;
+      if (adj.startsWith('降級為')) return `${suitPhrase}，經考核調整降級為${targetText}，後續持續觀察。`;
+      return `${suitPhrase}。`;
+    }
+
+    function updateMemberProfileCard(member, adj) {
+      document.getElementById('profileRoleNumber').textContent = member ? `身分：${member.roleLabel}（背號 ${member.number}）` : '身分：-';
+      document.getElementById('profileSysGrade').textContent = member ? `目前等級：${formatCombinedGrade(member)}` : '目前等級：-';
+      let targetText = '維持現有級別';
+      const target = parseTargetGrade(adj);
+      if (target !== null) targetText = `${adj}（儲存後立即變更為${formatGradeLabel(target)}）`;
+      else if (member) targetText = formatKeepLabel(member.sysGrade);
+      document.getElementById('profileTargetGrade').textContent = `此次指定結果：${targetText}`;
+    }
+
+    function refreshDrawerScoreUI(member) {
+      if (!member) return;
+      const chiefInput = document.getElementById('fChiefScore');
+      const s = calcMemberScore(member, chiefInput ? chiefInput.value : member.chiefScore);
+      document.getElementById('sbCourse').textContent = `${s.courseScore} / 10`;
+      document.getElementById('sbCert').textContent = `${s.certScore} / 10`;
+      document.getElementById('sbAtt').textContent = `${s.attScore} / 60`;
+      document.getElementById('sbPenalty').textContent = `-${s.totalPenalty} 分`;
+      let badge = '';
+      if (s.canRecommendPromote) badge = `<span class="promote-tag">★ 可推薦晉級</span>`;
+      else if (s.canRefPromote) badge = `<span class="promote-tag" style="background:#dbeafe;color:#1d4ed8;border-color:#60a5fa;">◆ 可參考晉級</span>`;
+      document.getElementById('sbTotalWrap').innerHTML = `<b style="color:${s.canRecommendPromote ? '#b45309' : (s.canRefPromote ? '#1d4ed8' : '#0f172a')};">${s.total}</b> 分${badge}`;
+    }
+
+    function onCriteriaChange() {
+      const m = getCurrentMember();
+      const role = m ? m.role : 'UMPIRE';
+      const grade = m ? m.sysGrade : '銀';
+      const suitability = document.getElementById('fSuitability').value;
+      const adj = document.getElementById('fAdj').value;
+      updateMemberProfileCard(m, adj);
+      refreshDrawerScoreUI(m);
+      if (!userEditedNote) {
+        document.getElementById('fNote').value = generatePresetNote(role, suitability, adj, grade);
+      }
+    }
+
+    function resetPresetNote() {
+      userEditedNote = false;
+      const m = getCurrentMember();
+      document.getElementById('fNote').value = generatePresetNote(
+        m ? m.role : 'UMPIRE',
+        document.getElementById('fSuitability').value,
+        document.getElementById('fAdj').value,
+        m ? m.sysGrade : '銀'
+      );
+    }
+
+    function getAllowedRoleFilter() {
+      const demoRole = document.getElementById('demoRole').value;
+      if (demoRole === 'CHIEF_UMPIRE') return 'UMPIRE';
+      if (demoRole === 'CHIEF_SCORER') return 'SCORER';
+      return 'ALL';
+    }
+
+    function onDemoRoleChange() {
+      const demoRole = document.getElementById('demoRole').value;
+      const descEl = document.getElementById('roleScopeDesc');
+      const badgeEl = document.getElementById('lockedScopeBadge');
+      if (demoRole === 'CHIEF_UMPIRE') {
+        descEl.textContent = '目前身分：裁判長（僅顯示裁判員資料）';
+        badgeEl.textContent = '範圍：僅裁判員';
+      } else if (demoRole === 'CHIEF_SCORER') {
+        descEl.textContent = '目前身分：紀錄長（僅顯示紀錄員資料）';
+        badgeEl.textContent = '範圍：僅紀錄員';
+      } else {
+        descEl.textContent = '目前身分：管理員（顯示全部人員）';
+        badgeEl.textContent = '範圍：裁判＋紀錄';
+      }
+      applyFilters();
+    }
+
+    function badgeSuit(val) {
+      if (val === '可排高強度賽事') return `<span class="status-text t-high">${val}</span>`;
+      if (val === '累積經驗中') return `<span class="status-text t-train">${val}</span>`;
+      return `<span class="status-text t-sys">${val}</span>`;
+    }
+
+    function badgeAdj(val) {
+      if (val.startsWith('升級')) return `<span class="status-text t-up">${val}</span>`;
+      if (val.startsWith('降級')) return `<span class="status-text t-down">${val}</span>`;
+      return `<span class="status-text t-sys">${val}</span>`;
+    }
+
+    function getScopedMembers() {
+      const roleFilter = getAllowedRoleFilter();
+      return sampleMembers.filter(m => roleFilter === 'ALL' || m.role === roleFilter);
+    }
+
+    function updateKpis(baseList) {
+      const roleFilter = getAllowedRoleFilter();
+      const summaryLabelEl = document.getElementById('kpiSummaryLabel');
+      const breakdownEl = document.getElementById('kpiRoleBreakdown');
+
+      if (roleFilter === 'UMPIRE') {
+        summaryLabelEl.textContent = '目前裁判員人數';
+        breakdownEl.style.display = 'none';
+      } else if (roleFilter === 'SCORER') {
+        summaryLabelEl.textContent = '目前紀錄員人數';
+        breakdownEl.style.display = 'none';
+      } else {
+        summaryLabelEl.textContent = '目前清單總計';
+        breakdownEl.style.display = '';
+        document.getElementById('kpiUmpire').textContent = baseList.filter(x => x.role === 'UMPIRE').length;
+        document.getElementById('kpiScorer').textContent = baseList.filter(x => x.role === 'SCORER').length;
+      }
+
+      document.getElementById('kpiTotal').textContent = baseList.length;
+      document.getElementById('kpiRefPromote').textContent = baseList.filter(x => calcMemberScore(x).canRefPromote).length;
+      document.getElementById('kpiPromote').textContent = baseList.filter(x => calcMemberScore(x).canRecommendPromote).length;
+
+      [{ key: '金', countId: 'kpiGold' }, { key: '銀', countId: 'kpiSilver' }, { key: '銅', countId: 'kpiBronze' }, { key: '育成', countId: 'kpiDev' }]
+        .forEach(g => { document.getElementById(g.countId).textContent = baseList.filter(x => x.sysGrade === g.key).length; });
+
+      [{ key: 'A', countId: 'kpiCtbaA' }, { key: 'B', countId: 'kpiCtbaB' }, { key: 'C', countId: 'kpiCtbaC' }, { key: '', countId: 'kpiCtbaNone' }]
+        .forEach(c => { document.getElementById(c.countId).textContent = baseList.filter(x => (x.ctbaGrade || '') === c.key).length; });
+    }
+
+    function applyFilters() {
+      const q = document.getElementById('searchName').value.trim().toLowerCase();
+      const suit = document.getElementById('filterSuitability').value;
+      const adj = document.getElementById('filterAdj').value;
+
+      const scoped = getScopedMembers();
+      updateKpis(scoped);
+      syncKpiActiveStates();
+      syncClearFilterBtn();
+
+      const list = scoped.filter(m => {
+        const s = calcMemberScore(m);
+        if (activeKpiFilter.group === 'league' && m.sysGrade !== activeKpiFilter.val) return false;
+        if (activeKpiFilter.group === 'ctba' && (m.ctbaGrade || '') !== activeKpiFilter.val) return false;
+        if (q && !(`${m.name}${m.number}`.toLowerCase().includes(q))) return false;
+        if (suit && m.suitability !== suit) return false;
+        if (adj) {
+          if (adj === 'REF_PROMOTE') {
+            if (!s.canRefPromote) return false;
+          } else if (adj === 'RECOMMEND_PROMOTE') {
+            if (!s.canRecommendPromote) return false;
+          } else if (adj === '維持現有級別') {
+            if (!isKeepAction(m.adj)) return false;
+          } else if (m.adj !== adj) {
+            return false;
+          }
+        }
+        return true;
+      });
+      currentFilteredList = list;
+
+      document.getElementById('evalTbody').innerHTML = list.map(m => {
+        const s = calcMemberScore(m);
+        return `
+        <tr>
+          <td class="nowrap">
+            <b>${m.name}</b> <span style="color:#64748b; font-size:12px;">${m.number}</span>
+            <span class="sub-stat">${m.roleLabel}</span>
+          </td>
+          <td class="nowrap">${formatDesktopGradeStack(m)}</td>
+          <td class="nowrap">${formatAttCourseHtml(m)}</td>
+          <td class="nowrap">${formatStationExpHtml(m)}</td>
+          <td class="nowrap">
+            <div>${badgeSuit(m.suitability)}</div>
+            <div class="score-pill ${s.canRecommendPromote ? 'promote' : ''}">
+              總分 ${s.total}${s.canRecommendPromote ? ' ★可推薦晉級' : (s.canRefPromote ? ' ◆可參考晉級' : '')}
+            </div>
+          </td>
+          <td>
+            <div>${badgeAdj(m.adj)}</div>
+            <div class="eval-note">由${m.assessor}評：${m.note}</div>
+          </td>
+          <td class="sticky-action">
+            <div class="action-group">
+              <button class="btn" onclick="openEvalModal(${m.id})">考核／判定</button>
+              <button class="btn sm" onclick="openHistoryModal(${m.id})">歷年紀錄</button>
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+
+      document.getElementById('mobileCardList').innerHTML = list.map(m => {
+        const s = calcMemberScore(m);
+        return `
+        <div class="m-card">
+          <div class="m-card-head">
+            <div>
+              <span class="m-card-title">${m.name}</span>
+              <span class="m-card-sub">${m.number}・${m.roleLabel}</span>
+            </div>
+            <div class="m-card-actions">
+              <button class="btn sm" onclick="openHistoryModal(${m.id})">歷年紀錄</button>
+              <button class="btn sm" onclick="openEvalModal(${m.id})">考核／判定</button>
+            </div>
+          </div>
+          <div class="m-grid-3">
+            <div class="m-box-left league ${getLeagueClass(m.sysGrade)}">${formatLeagueShort(m.sysGrade)}</div>
+            <div class="m-box-left ctba ${getCtbaClass(m.ctbaGrade)}">${formatCtbaShort(m.ctbaGrade)}</div>
+            <div class="m-box-right">
+              ${badgeSuit(m.suitability)}
+              ${badgeAdj(m.adj)}
+              <span class="score-pill ${s.canRecommendPromote ? 'promote' : ''}">總分 ${s.total}${s.canRecommendPromote ? ' ★推薦晉級' : ''}</span>
+            </div>
+          </div>
+          <div class="m-card-stats">
+            ${formatAttCourseHtml(m)}
+            ${formatStationExpHtml(m)}
+          </div>
+          <div class="m-card-note">
+            <b>${m.assessor}：</b>${m.note}
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function openEvalModal(id) {
+      const scoped = getScopedMembers();
+      if (!scoped.length) return;
+      const m = scoped.find(x => Number(x.id) === Number(id)) || scoped[0];
+      editingId = m.id;
+      userEditedNote = false;
+
+      document.getElementById('drawerTitle').textContent = `考核與判定：${m.name}`;
+      document.getElementById('fAssessor').value = m.assessor || (m.role === 'SCORER' ? '紀錄長' : '裁判長');
+      document.getElementById('fSuitability').value = m.suitability;
+      document.getElementById('fChiefScore').value = m.chiefScore ?? 12;
+      buildAdjOptionsForMember(m, m.adj);
+      const currentAdj = document.getElementById('fAdj').value;
+      document.getElementById('fNote').value = m.note || generatePresetNote(m.role, m.suitability, currentAdj, m.sysGrade);
+      updateMemberProfileCard(m, currentAdj);
+      refreshDrawerScoreUI(m);
+      document.getElementById('drawerBackdrop').classList.add('open');
+    }
+
+    function closeEvalModal() {
+      document.getElementById('drawerBackdrop').classList.remove('open');
+    }
+
+    function saveEval() {
+      const m = getCurrentMember();
+      if (m) {
+        const prevGrade = m.sysGrade;
+        const nextAdj = document.getElementById('fAdj').value;
+        const nextGrade = resolveNewGrade(m.sysGrade, nextAdj);
+        const nextAssessor = document.getElementById('fAssessor').value;
+        const nextSuit = document.getElementById('fSuitability').value;
+        const nextChief = Math.min(20, Math.max(0, Number(document.getElementById('fChiefScore').value) || 0));
+        const nextNote = document.getElementById('fNote').value.trim();
+
+        m.assessor = nextAssessor;
+        m.suitability = nextSuit;
+        m.adj = nextAdj;
+        m.chiefScore = nextChief;
+        m.sysGrade = nextGrade;
+        m.note = nextNote;
+
+        const scoreObj = calcMemberScore(m, nextChief);
+        appendHistoryRecord(m, prevGrade, nextGrade, nextAdj, nextSuit, nextAssessor, nextNote, scoreObj.total);
+      }
+      closeEvalModal();
+      applyFilters();
+    }
+
+    function ensureBatchDraft(member) {
+      if (!batchDraftMap[member.id]) {
+        const built = getAdjOptionsHtmlForGrade(member.sysGrade, member.adj);
+        batchDraftMap[member.id] = {
+          suitability: member.suitability,
+          adj: built.value,
+          chiefScore: member.chiefScore ?? 12,
+          note: member.note || generatePresetNote(member.role, member.suitability, built.value, member.sysGrade),
+          customNote: false
+        };
+      }
+      return batchDraftMap[member.id];
+    }
+
+    function openBatchModal() {
+      const candidates = currentFilteredList.length ? currentFilteredList : getScopedMembers();
+      const roleFilter = getAllowedRoleFilter();
+      batchDraftMap = {};
+
+      document.getElementById('batchScopeInfo').textContent =
+        roleFilter === 'UMPIRE' ? '適用範圍：裁判員（目前篩選清單）' :
+        roleFilter === 'SCORER' ? '適用範圍：紀錄員（目前篩選清單）' :
+        '適用範圍：目前篩選清單人員';
+
+      document.getElementById('batchCheckList').innerHTML = candidates.map(m => {
+        const s = calcMemberScore(m);
+        return `
+        <label class="batch-check-item">
+          <input type="checkbox" class="batch-member-cb" value="${m.id}" checked onchange="onBatchCheckToggle()" />
+          <span class="batch-check-text">${m.name}（${m.number}・${m.roleLabel}・${formatCombinedGrade(m)}・總分 ${s.total}${s.canRecommendPromote ? ' ★' : ''}）</span>
+        </label>`;
+      }).join('');
+
+      renderBatchIndividualCards();
+      document.getElementById('batchBackdrop').classList.add('open');
+    }
+
+    function closeBatchModal() {
+      document.getElementById('batchBackdrop').classList.remove('open');
+    }
+
+    function getCheckedBatchMembers() {
+      return Array.from(document.querySelectorAll('.batch-member-cb:checked'))
+        .map(cb => sampleMembers.find(m => Number(m.id) === Number(cb.value)))
+        .filter(Boolean);
+    }
+
+    function onBatchCheckToggle() { renderBatchIndividualCards(); }
+    function setAllBatchChecks(checked) {
+      document.querySelectorAll('.batch-member-cb').forEach(cb => { cb.checked = checked; });
+      renderBatchIndividualCards();
+    }
+
+    function renderBatchIndividualCards() {
+      const checkedMembers = getCheckedBatchMembers();
+      document.getElementById('batchSelectedCount').textContent =
+        `已勾選：${checkedMembers.length} 人（下方逐人獨立設定，最後一次送出更新）`;
+
+      const container = document.getElementById('batchIndividualList');
+      if (!checkedMembers.length) {
+        container.innerHTML = `<div class="batch-empty-hint">尚未勾選人員，請先在上方勾選要處理的成員。</div>`;
+        return;
+      }
+
+      container.innerHTML = checkedMembers.map(m => {
+        const draft = ensureBatchDraft(m);
+        const adjBuilt = getAdjOptionsHtmlForGrade(m.sysGrade, draft.adj);
+        draft.adj = adjBuilt.value;
+        const s = calcMemberScore(m, draft.chiefScore);
 
         return `
-          <div class="notice-item">
-            ${headerRow}
-            <div style="color: #334155; font-size: 13px; line-height: 1.6; word-break: break-word;">
-              ${item.content_html}
+          <div class="batch-person-card" data-member-id="${m.id}">
+            <div class="batch-person-head">
+              <div>
+                <span class="batch-person-title">${m.name}</span>
+                <span class="batch-person-meta">${m.number}・${m.roleLabel}・${formatCombinedGrade(m)}</span>
+                <span id="bScoreTag_${m.id}" class="score-pill ${s.canRecommendPromote ? 'promote' : ''}">
+                  總分 ${s.total}${s.canRecommendPromote ? ' ★可推薦晉級' : (s.canRefPromote ? ' ◆可參考晉級' : '')}
+                </span>
+              </div>
+              <button type="button" class="btn sm" onclick="resetBatchPersonPreset(${m.id})">重設預設句</button>
+            </div>
+            <div class="batch-person-grid-3">
+              <div class="form-group">
+                <label for="bSuit_${m.id}">盃賽適性</label>
+                <select id="bSuit_${m.id}" onchange="onBatchPersonChange(${m.id})">
+                  <option value="累積經驗中" ${draft.suitability === '累積經驗中' ? 'selected' : ''}>累積經驗中</option>
+                  <option value="適合一般賽事" ${draft.suitability === '適合一般賽事' ? 'selected' : ''}>適合一般賽事</option>
+                  <option value="可排高強度賽事" ${draft.suitability === '可排高強度賽事' ? 'selected' : ''}>可排高強度賽事</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="bAdj_${m.id}">升／降級判定</label>
+                <select id="bAdj_${m.id}" onchange="onBatchPersonChange(${m.id})">${adjBuilt.html}</select>
+              </div>
+              <div class="form-group">
+                <label for="bChief_${m.id}">主管(0~15)</label>
+                <input id="bChief_${m.id}" type="number" min="0" max="20" step="0.5" value="${draft.chiefScore}" oninput="onBatchPersonChange(${m.id})" />
+              </div>
+            </div>
+            <div style="font-size:11.5px; color:#64748b; font-weight:700;">
+              上課 <b>${s.courseScore}</b>/10 ＋ 證照 <b>${s.certScore}</b>/10 ＋ 出勤站場 <b>${s.attScore}</b>/60 ＋ 評分 <b id="bChiefLbl_${m.id}">${s.chiefScore}</b>/20（扣 <b>-${s.totalPenalty}</b>）
+            </div>
+            <div class="form-group">
+              <label for="bNote_${m.id}">考核評語</label>
+              <textarea id="bNote_${m.id}" rows="2" oninput="onBatchPersonNoteInput(${m.id})" placeholder="填寫該員觀察重點或評語...">${draft.note}</textarea>
             </div>
           </div>
         `;
       }).join('');
-    });
-  } catch (err) {
-    container.innerHTML = `<div style="color: #dc2626; font-size: 13px; padding: 8px;">⚠️ 程式例外：${err.message}</div>`;
-  }
-}
-
-function openAnnouncementAdmin() {
-  if (!checkAdminPermission()) {
-    alert('權限不足：只有系統管理員（admin）才能管理系統公告！');
-    return;
-  }
-
-  const overlay = document.getElementById('cms-announcement-overlay');
-  if (overlay) overlay.style.display = 'flex';
-  resetCmsForm();
-  loadAdminAnnouncementList();
-}
-
-function loadAdminAnnouncementList() {
-  if (!checkAdminPermission()) return;
-
-  const listEl = document.getElementById('cms-admin-list');
-  if (!listEl) return;
-  listEl.innerHTML = `<div style="color:#64748b; font-size:13px; text-align:center; padding:12px;">⏳ 讀取公告資料中...</div>`;
-
-  callApi({ action: 'getAllAnnouncementsAdmin' }, res => {
-    const list = res?.announcements || [];
-    window._adminAnnouncements = list;
-
-    if (!res || res.result !== 'ok' || list.length === 0) {
-      listEl.innerHTML = `<div style="color:#64748b; font-size:13px; text-align:center; padding:12px;">目前沒有任何公告資料</div>`;
-      return;
     }
 
-    listEl.innerHTML = list.map(item => {
-      const isActive = item.status === 'Y' || item.status === 'ACTIVE';
-      const statusBadge = isActive
-        ? `<span style="background:#dcfce7; color:#166534; padding:2px 6px; border-radius:4px; font-size:11px; font-weight:800;">顯示中 (Y)</span>`
-        : `<span style="background:#f1f5f9; color:#64748b; padding:2px 6px; border-radius:4px; font-size:11px; font-weight:800;">已隱藏 (N)</span>`;
+    function onBatchPersonChange(id) {
+      const m = sampleMembers.find(x => Number(x.id) === Number(id));
+      if (!m) return;
+      const draft = ensureBatchDraft(m);
+      const suitEl = document.getElementById(`bSuit_${id}`);
+      const adjEl = document.getElementById(`bAdj_${id}`);
+      const chiefEl = document.getElementById(`bChief_${id}`);
+      const noteEl = document.getElementById(`bNote_${id}`);
 
-      const dateRange = (item.start_date || item.end_date)
-        ? `📅 期間：${item.start_date || '即刻起'} ~ ${item.end_date || '永久'}`
-        : `📅 期間：永久顯示`;
+      draft.suitability = suitEl.value;
+      draft.adj = adjEl.value;
+      draft.chiefScore = chiefEl ? chiefEl.value : draft.chiefScore;
 
-      return `
-        <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:10px 12px; display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
-          <div style="flex:1; min-width:0;">
-            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:4px;">
-              <span style="background:#1e3a8a; color:#fff; font-size:11px; font-weight:800; padding:1px 6px; border-radius:4px;">ID #${item.announcement_id}</span>
-              <span style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; font-size:11px; font-weight:800; padding:1px 6px; border-radius:4px;">優先權: ${item.priority}</span>
-              ${statusBadge}
-              <span style="font-size:11px; color:#64748b;">${dateRange}</span>
-            </div>
-            <div style="font-size:13px; color:#0f172a; line-height:1.4; word-break:break-word;">
-              ${item.title ? `<strong>[${item.title}]</strong> ` : ''}${item.content_html}
-            </div>
-          </div>
-          <div style="display:flex; flex-direction:column; gap:4px; flex-shrink:0;">
-            <button onclick="editAnnouncementItem(${item.announcement_id})" style="padding:4px 10px; font-size:12px; font-weight:700; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; border-radius:5px; cursor:pointer;">✏️ 編輯</button>
-            <button onclick="removeAnnouncementItem(${item.announcement_id})" style="padding:4px 10px; font-size:12px; font-weight:700; background:#fef2f2; color:#dc2626; border:1px solid #fecaca; border-radius:5px; cursor:pointer;">🗑️ 刪除</button>
-          </div>
-        </div>
-      `;
-    }).join('');
-  });
-}
+      const s = calcMemberScore(m, draft.chiefScore);
+      const tag = document.getElementById(`bScoreTag_${id}`);
+      if (tag) {
+        tag.className = `score-pill ${s.canRecommendPromote ? 'promote' : ''}`;
+        tag.textContent = `總分 ${s.total}${s.canRecommendPromote ? ' ★可推薦晉級' : (s.canRefPromote ? ' ◆可參考晉級' : '')}`;
+      }
+      const lbl = document.getElementById(`bChiefLbl_${id}`);
+      if (lbl) lbl.textContent = s.chiefScore;
 
-function editAnnouncementItem(id) {
-  if (!checkAdminPermission()) return;
-  const item = (window._adminAnnouncements || []).find(x => Number(x.announcement_id) === Number(id));
-  if (!item) return;
-
-  document.getElementById('cms-form-title').textContent = `✏️ 編輯公告 (ID #${item.announcement_id})`;
-  document.getElementById('cms-id').value = item.announcement_id;
-  document.getElementById('cms-title').value = item.title || '';
-  document.getElementById('cms-priority').value = item.priority ?? 1;
-  document.getElementById('cms-status').value = (item.status === 'Y' || item.status === 'ACTIVE') ? 'Y' : 'N';
-  document.getElementById('cms-start').value = item.start_date || '';
-  document.getElementById('cms-end').value = item.end_date || '';
-  document.getElementById('cms-content').value = item.content_html || '';
-}
-
-function resetCmsForm() {
-  document.getElementById('cms-form-title').textContent = '➕ 新增公告';
-  document.getElementById('cms-id').value = '';
-  document.getElementById('cms-title').value = '';
-  document.getElementById('cms-priority').value = '1';
-  document.getElementById('cms-status').value = 'Y';
-  document.getElementById('cms-start').value = '';
-  document.getElementById('cms-end').value = '';
-  document.getElementById('cms-content').value = '';
-}
-
-function submitAnnouncementForm() {
-  if (!checkAdminPermission()) {
-    alert('權限不足！');
-    return;
-  }
-
-  const content = document.getElementById('cms-content').value.trim();
-  if (!content) {
-    alert('請輸入公告內文！');
-    return;
-  }
-
-  const btn = document.getElementById('cms-submit-btn');
-  btn.disabled = true;
-  btn.textContent = '儲存中...';
-
-  const payload = {
-    action: 'saveAnnouncement',
-    announcement_id: document.getElementById('cms-id').value,
-    title: document.getElementById('cms-title').value.trim(),
-    priority: document.getElementById('cms-priority').value || 1,
-    status: document.getElementById('cms-status').value,
-    start_date: document.getElementById('cms-start').value,
-    end_date: document.getElementById('cms-end').value,
-    content_html: content
-  };
-
-  callApi(payload, res => {
-    btn.disabled = false;
-    btn.textContent = '💾 儲存公告';
-
-    if (!res || res.result !== 'ok') {
-      alert('儲存失敗：' + (res?.message || '未知錯誤'));
-      return;
+      if (!draft.customNote) {
+        draft.note = generatePresetNote(m.role, draft.suitability, draft.adj, m.sysGrade);
+        noteEl.value = draft.note;
+      }
     }
 
-    resetCmsForm();
-    loadAdminAnnouncementList();
-    loadHomeAnnouncements();
-  });
-}
-
-function removeAnnouncementItem(id) {
-  if (!checkAdminPermission()) return;
-  if (!confirm(`確定要刪除公告 ID #${id} 嗎？刪除後無法復原。`)) return;
-
-  callApi({ action: 'deleteAnnouncement', announcement_id: id }, res => {
-    if (!res || res.result !== 'ok') {
-      alert('刪除失敗：' + (res?.message || '未知錯誤'));
-      return;
+    function onBatchPersonNoteInput(id) {
+      const m = sampleMembers.find(x => Number(x.id) === Number(id));
+      if (!m) return;
+      const draft = ensureBatchDraft(m);
+      draft.customNote = true;
+      draft.note = document.getElementById(`bNote_${id}`).value;
     }
-    loadAdminAnnouncementList();
-    loadHomeAnnouncements();
-  });
-}
 
-function formatText(tag) {
-  const textarea = document.getElementById('cms-content');
-  if (!textarea) return;
+    function resetBatchPersonPreset(id) {
+      const m = sampleMembers.find(x => Number(x.id) === Number(id));
+      if (!m) return;
+      const draft = ensureBatchDraft(m);
+      draft.customNote = false;
+      draft.note = generatePresetNote(m.role, draft.suitability, draft.adj, m.sysGrade);
+      const noteEl = document.getElementById(`bNote_${id}`);
+      if (noteEl) noteEl.value = draft.note;
+    }
 
-  const start = textarea.selectionStart;
-  const end = textarea.selectionEnd;
-  const text = textarea.value;
-  const selectedText = text.substring(start, end);
+    function saveBatchEval() {
+      const checkedMembers = getCheckedBatchMembers();
+      if (!checkedMembers.length) {
+        alert('請至少勾選一位人員');
+        return;
+      }
 
-  let replacement = '';
-  if (tag === 'strong') {
-    replacement = `<strong>${selectedText || '粗體文字'}</strong>`;
-  } else if (tag === 'em') {
-    replacement = `<em>${selectedText || '斜體文字'}</em>`;
-  } else if (tag === 'u') {
-    replacement = `<u>${selectedText || '底線文字'}</u>`;
-  } else if (tag === 'a') {
-    const url = prompt('請輸入連結網址 (URL):', 'https://');
-    if (!url) return;
-    replacement = `<a href="${url}" target="_blank">${selectedText || '連結文字'}</a>`;
-  } else if (tag === 'br') {
-    replacement = '<br>';
-  }
+      checkedMembers.forEach(m => {
+        const draft = ensureBatchDraft(m);
+        const suitEl = document.getElementById(`bSuit_${m.id}`);
+        const adjEl = document.getElementById(`bAdj_${m.id}`);
+        const chiefEl = document.getElementById(`bChief_${m.id}`);
+        const noteEl = document.getElementById(`bNote_${m.id}`);
 
-  textarea.value = text.substring(0, start) + replacement + text.substring(end);
-  textarea.focus();
+        const prevGrade = m.sysGrade;
+        const nextSuit = suitEl ? suitEl.value : draft.suitability;
+        const nextAdj = adjEl ? adjEl.value : draft.adj;
+        const nextChief = Math.min(20, Math.max(0, Number(chiefEl ? chiefEl.value : draft.chiefScore) || 0));
+        const nextNote = (noteEl ? noteEl.value.trim() : draft.note.trim()) || generatePresetNote(m.role, nextSuit, nextAdj, m.sysGrade);
+        const nextGrade = resolveNewGrade(m.sysGrade, nextAdj);
+        const nextAssessor = m.role === 'SCORER' ? '紀錄長' : '裁判長';
 
-  const newCursorPos = start + replacement.length;
-  textarea.setSelectionRange(newCursorPos, newCursorPos);
-}
+        m.suitability = nextSuit;
+        m.adj = nextAdj;
+        m.chiefScore = nextChief;
+        m.sysGrade = nextGrade;
+        m.assessor = nextAssessor;
+        m.note = nextNote;
+
+        const scoreObj = calcMemberScore(m, nextChief);
+        appendHistoryRecord(m, prevGrade, nextGrade, nextAdj, nextSuit, nextAssessor, nextNote, scoreObj.total);
+      });
+
+      closeBatchModal();
+      applyFilters();
+    }
+
+    applyFilters();
+  
+    const STORAGE_KEY_V23 = 'BBT_ATT_EVAL_V2_4_FULL_STATE';
+    const DEFAULT_MEMBERS_V23 = structuredClone(sampleMembers);
+    const DEFAULT_HISTORY_V23 = structuredClone(historyRecords);
+
+    function showToast(msg) {
+      const el = document.getElementById('toastMsg');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function persistV23() {
+      try {
+        localStorage.setItem(STORAGE_KEY_V23, JSON.stringify({
+          members: sampleMembers,
+          history: historyRecords
+        }));
+      } catch (e) {}
+    }
+
+    function restoreV23() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_V23);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (Array.isArray(data.members) && data.members.length) {
+          sampleMembers.splice(0, sampleMembers.length, ...data.members);
+        }
+        if (Array.isArray(data.history)) {
+          historyRecords.splice(0, historyRecords.length, ...data.history);
+        }
+      } catch (e) {}
+    }
+
+    if (typeof saveEval === 'function') {
+      const __origSaveEval = saveEval;
+      saveEval = function() { __origSaveEval(); persistV23(); showToast('已儲存考核判定並寫入歷年紀錄'); };
+    }
+    if (typeof saveBatchEval === 'function') {
+      const __origSaveBatchEval = saveBatchEval;
+      saveBatchEval = function() { __origSaveBatchEval(); persistV23(); showToast('批次審核已更新並儲存'); };
+    }
+
+    function openAddMemberModal() {
+      document.getElementById('nmName').value = '';
+      document.getElementById('nmNumber').value = '';
+      document.getElementById('nmChief').value = '12';
+      document.getElementById('addMemberBackdrop').classList.add('open');
+    }
+    function closeAddMemberModal() {
+      document.getElementById('addMemberBackdrop').classList.remove('open');
+    }
+    function saveNewMember() {
+      const name = document.getElementById('nmName').value.trim();
+      if (!name) { alert('請輸入姓名'); return; }
+      const role = document.getElementById('nmRole').value;
+      const sysGrade = document.getElementById('nmSysGrade').value;
+      const ctbaGrade = document.getElementById('nmCtba').value;
+      const chiefScore = Math.min(15, Math.max(0, Number(document.getElementById('nmChief').value) || 0));
+      const number = document.getElementById('nmNumber').value.trim() || `#${Math.floor(Math.random() * 89 + 10)}`;
+      const nextId = sampleMembers.reduce((max, x) => Math.max(max, Number(x.id) || 0), 0) + 1;
+      sampleMembers.push({
+        id: nextId,
+        role,
+        roleLabel: role === 'SCORER' ? '紀錄員' : '裁判員',
+        name,
+        number,
+        ctbaGrade,
+        sysGrade,
+        attendanceTotal: 0,
+        attendanceDone: 0,
+        attendanceLate: 0,
+        attendanceAbsent: 0,
+        courseCount: 0,
+        courseLate: 0,
+        courseAbsent: 0,
+        chiefScore,
+        cupExp: {
+          major: { regular: 0, post: 0, season: 0, total: 0 },
+          minor: { regular: 0, post: 0, season: 0, total: 0 },
+          dev: 0
+        },
+        posExp: role === 'SCORER' ? { MAIN: 0, VIDEO: 0, TRAINEE: 0 } : { PU: 0, B1: 0, B2: 0, B3: 0 },
+        suitability: '累積經驗中',
+        adj: formatKeepLabel(sysGrade),
+        assessor: role === 'SCORER' ? '紀錄長' : '裁判長',
+        note: '新加入人員，建議先安排一般或育成組場次累積經驗。'
+      });
+      persistV23();
+      closeAddMemberModal();
+      applyFilters();
+      showToast(`已新增 ${name}`);
+    }
+
+    function exportCsv() {
+      const headers = ['姓名','背號','角色','聯盟級別','棒協證照','出勤','上課','主管自評','總分','盃賽適性','升/降級判定'];
+      const lines = [headers.join(',')];
+      (currentFilteredList.length ? currentFilteredList : getScopedMembers()).forEach(m => {
+        const s = calcMemberScore(m);
+        lines.push([m.name, m.number, m.roleLabel, m.sysGrade, m.ctbaGrade || '無', m.attendanceDone ?? 0, m.courseCount ?? 0, m.chiefScore ?? 0, s.total, m.suitability, m.adj].join(','));
+      });
+      const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'bbt_eval_v2_3_full.csv';
+      a.click();
+      showToast('已匯出 CSV');
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify({ members: sampleMembers, history: historyRecords }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'bbt_eval_v2_3_full_backup.json';
+      a.click();
+      showToast('已下載 JSON 備份');
+    }
+
+    function importJson(ev) {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const data = JSON.parse(r.result);
+          if (Array.isArray(data.members)) sampleMembers.splice(0, sampleMembers.length, ...data.members);
+          if (Array.isArray(data.history)) historyRecords.splice(0, historyRecords.length, ...data.history);
+          persistV23();
+          applyFilters();
+          showToast('已匯入 JSON 備份');
+        } catch { alert('JSON 格式錯誤'); }
+      };
+      r.readAsText(f);
+    }
+
+    function resetDemoStorage() {
+      if (!confirm('確定要重設為原始 v2 預設資料嗎？')) return;
+      localStorage.removeItem(STORAGE_KEY_V23);
+      sampleMembers.splice(0, sampleMembers.length, ...structuredClone(DEFAULT_MEMBERS_V23));
+      historyRecords.splice(0, historyRecords.length, ...structuredClone(DEFAULT_HISTORY_V23));
+      applyFilters();
+      showToast('已重設為預設資料');
+    }
+
+    restoreV23();
+    applyFilters();
+
+  </script>
+
+  <!-- 新增人員抽屜（v2.3） -->
+  <div id="addMemberBackdrop" class="drawer-backdrop" onclick="if(event.target===this) closeAddMemberModal()">
+    <div class="drawer">
+      <h2>+ 新增考核人員</h2>
+      <div class="form-group"><label for="nmName">姓名</label><input id="nmName" type="text" placeholder="例如：王大明" /></div>
+      <div class="form-group"><label for="nmNumber">背號／編號</label><input id="nmNumber" type="text" placeholder="例如：#42 或 R15" /></div>
+      <div class="form-group">
+        <label for="nmRole">角色</label>
+        <select id="nmRole">
+          <option value="UMPIRE">裁判員</option>
+          <option value="SCORER">紀錄員</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="nmSysGrade">聯盟級別</label>
+        <select id="nmSysGrade">
+          <option value="育成">育成</option>
+          <option value="銅">銅</option>
+          <option value="銀">銀</option>
+          <option value="金">金</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="nmCtba">中華民國棒球協會證照</label>
+        <select id="nmCtba">
+          <option value="">無</option>
+          <option value="C">C</option>
+          <option value="B">B</option>
+          <option value="A">A</option>
+        </select>
+      </div>
+      <div class="form-group"><label for="nmChief">初始主管自評分數（0～15）</label><input id="nmChief" type="number" min="0" max="20" step="0.5" value="12" /></div>
+      <div class="drawer-footer">
+        <button class="btn" onclick="closeAddMemberModal()">取消</button>
+        <button class="btn primary" onclick="saveNewMember()">新增並儲存</button>
+      </div>
+    </div>
+  </div>
+  <div id="toastMsg" class="toast-msg"></div>
+
+</body>
+</html>
