@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BBT 出勤管理 - 裁判／紀錄考核及評鑑（v2.6.10.5 色調一致＋年度分數加大版）</title>
+  <title>BBT 出勤管理 - 裁判／紀錄考核及評鑑（v2.6.10.6 三壘色調修復＋桌機手機字卡區別）</title>
   <style>
     :root {
-      --bg: #eef2f7;
+      --bg: #eef2f6;
       --card: #ffffff;
       --ink: #0f172a;
       --muted: #64748b;
-      --line: #e2e8f0;
-      --primary: #2563eb;
+      --line: #dbe3ee;
+      --primary: #1d4ed8;
       --primary-soft: #eff6ff;
       --ok-bg: #dcfce7;
       --ok-ink: #15803d;
@@ -57,25 +57,29 @@
       --ctba-none-bd: #cbd5e1;
     }
     * { box-sizing: border-box; }
-    body {
+    html, body {
       margin: 0;
       font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg);
       color: var(--ink);
       font-size: 14px;
+      max-width: 100%;
+      overflow-x: hidden;
     }
     .layout {
       display: grid;
-      grid-template-columns: 220px 1fr;
+      grid-template-columns: 204px 1fr;
       min-height: 100vh;
+      min-width: 0;
+      max-width: 100%;
     }
     .sidebar {
       background: #0f172a;
       color: #cbd5e1;
-      padding: 18px 14px;
+      padding: 14px 12px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 10px;
     }
     .brand {
       font-weight: 900;
@@ -113,8 +117,8 @@
       color: #fff;
     }
     .main {
-      padding: 16px 20px;
-      max-width: 1440px;
+      padding: 12px 16px;
+      max-width: 1520px;
       width: 100%;
       margin: 0 auto;
       min-width: 0;
@@ -122,48 +126,51 @@
     .topbar {
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 12px 16px;
+      border-radius: 12px;
+      padding: 10px 14px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
+      gap: 8px;
+      margin-bottom: 8px;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      min-width: 0;
+      max-width: 100%;
     }
     .topbar h1 {
       margin: 0;
-      font-size: 19px;
+      font-size: 17.5px;
       font-weight: 900;
+      letter-spacing: 0.2px;
     }
     .topbar p {
       margin: 2px 0 0;
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--muted);
     }
     .toolbar-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
     }
     .role-lock-tag {
       background: #f1f5f9;
       border: 1px solid #cbd5e1;
       color: #1e293b;
-      padding: 5px 10px;
+      padding: 4px 8px;
       border-radius: 8px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
     }
     .btn {
       border: 1px solid #cbd5e1;
       background: #fff;
       color: var(--ink);
-      padding: 7px 12px;
-      border-radius: 9px;
-      font-size: 12.5px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
@@ -174,7 +181,7 @@
       border-color: var(--primary);
       color: #fff;
     }
-    .btn.primary:hover { background: #1d4ed8; }
+    .btn.primary:hover { background: #1e40af; }
     .btn.sm {
       padding: 4px 9px;
       font-size: 11.5px;
@@ -182,17 +189,44 @@
       font-weight: 700;
     }
 
+    .view-tabs {
+      display: inline-flex;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+    }
+    .view-tab-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .view-tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(37,99,235,0.22);
+    }
+
     /* 重新設計的桌機 KPI 區塊 */
     .kpi-wrap {
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 8px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 7px;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      min-width: 0;
+      max-width: 100%;
     }
     .kpi-summary-bar {
       display: flex;
@@ -200,31 +234,33 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: 13px;
+      font-size: 12px;
       color: #475569;
       font-weight: 700;
-      padding-bottom: 8px;
+      padding-bottom: 6px;
       border-bottom: 1px solid #f1f5f9;
     }
     .kpi-summary-bar b {
       color: var(--ink);
       font-weight: 900;
-      font-size: 15px;
+      font-size: 13.5px;
     }
     .kpi-split-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
+      gap: 8px;
       align-items: stretch;
+      min-width: 0;
+      max-width: 100%;
     }
     .kpi-panel {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 10px 12px;
+      border-radius: 10px;
+      padding: 7px 10px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 5px;
       min-width: 0;
     }
     .kpi-panel.ctba-panel {
@@ -249,20 +285,20 @@
     .kpi-row-4 {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
+      gap: 6px;
     }
     .kpi-card {
       position: relative;
       background: #ffffff;
       border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 9px 10px 8px;
-      min-height: 62px;
+      border-radius: 8px;
+      padding: 6px 8px;
+      min-height: 50px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       align-items: center;
-      gap: 4px;
+      gap: 2px;
       min-width: 0;
       overflow: hidden;
       cursor: pointer;
@@ -298,14 +334,14 @@
       box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16);
     }
     .kpi-char {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
       color: #475569;
       line-height: 1.2;
       text-align: center;
     }
     .kpi-num {
-      font-size: 22px;
+      font-size: 18px;
       font-weight: 900;
       color: var(--ink);
       line-height: 1.1;
@@ -315,37 +351,39 @@
     .filter-card {
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 10px 12px;
+      border-radius: 10px;
+      padding: 8px 10px;
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
+      min-width: 0;
+      max-width: 100%;
     }
     .filter-card input {
       flex: 1 1 220px;
-      height: 34px;
+      height: 32px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
       padding: 0 10px;
-      font-size: 13px;
+      font-size: 12.5px;
       background: #fff;
       min-width: 0;
     }
     .filter-card select {
       flex: 0 1 180px;
-      height: 34px;
+      height: 32px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
       padding: 0 10px;
-      font-size: 13px;
+      font-size: 12.5px;
       background: #fff;
       min-width: 0;
     }
     .clear-filter-btn {
       display: none;
-      height: 34px;
+      height: 32px;
       border: 1px solid #bfdbfe;
       background: #eff6ff;
       color: #1d4ed8;
@@ -366,18 +404,20 @@
     .table-card {
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 14px;
+      border-radius: 12px;
       overflow: hidden;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      min-width: 0;
+      max-width: 100%;
     }
     .table-wrap { overflow-x: auto; }
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13px;
+      font-size: 12.5px;
     }
     th, td {
-      padding: 10px 11px;
+      padding: 7px 9px;
       border-bottom: 1px solid #f1f5f9;
       text-align: left;
       vertical-align: middle;
@@ -388,6 +428,7 @@
       font-weight: 800;
       border-bottom: 2px solid var(--line);
       white-space: nowrap;
+      font-size: 12px;
     }
     tr:hover td { background: #f8fbff; }
     .nowrap { white-space: nowrap; }
@@ -408,15 +449,15 @@
     .action-group {
       display: inline-flex;
       flex-direction: column;
-      gap: 6px;
-      width: 96px;
+      gap: 4px;
+      width: 88px;
     }
     .action-group .btn,
     .action-group .btn.sm {
       width: 100%;
-      height: 30px;
+      height: 26px;
       padding: 0 8px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       border-radius: 8px;
       display: inline-flex;
@@ -428,18 +469,18 @@
       display: inline-flex;
       flex-direction: column;
       align-items: stretch;
-      gap: 5px;
-      min-width: 86px;
+      gap: 3px;
+      min-width: 78px;
     }
     .grade-stack .badge {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       width: 100%;
-      height: 24px;
-      padding: 0 10px;
-      border-radius: 8px;
-      font-size: 12px;
+      height: 21px;
+      padding: 0 7px;
+      border-radius: 6px;
+      font-size: 11.5px;
       font-weight: 800;
       line-height: 1;
       border: 1px solid transparent;
@@ -449,15 +490,15 @@
     .ac-list {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 2px;
     }
     .ac-line {
       display: grid;
-      grid-template-columns: 36px minmax(0, 1fr);
+      grid-template-columns: 32px minmax(0, 1fr);
       align-items: baseline;
       gap: 4px;
-      font-size: 12.5px;
-      line-height: 1.4;
+      font-size: 12px;
+      line-height: 1.3;
       color: #1e293b;
     }
     .ac-label {
@@ -474,14 +515,14 @@
     .station-list {
       display: flex;
       flex-direction: column;
-      gap: 2px;
-      font-size: 11.5px;
-      line-height: 1.4;
-      max-width: 265px;
+      gap: 1px;
+      font-size: 11px;
+      line-height: 1.3;
+      max-width: 245px;
     }
     .station-line {
       display: grid;
-      grid-template-columns: 46px auto;
+      grid-template-columns: 42px auto;
       align-items: baseline;
       gap: 5px;
       white-space: nowrap;
@@ -525,6 +566,9 @@
     .pos-chip.scorer-chip b {
       color: #0f766e;
     }
+    .z-dim { color: #cbd5e1; font-weight: 400; }
+    .pos-chip.zero { opacity: 0.48; }
+    .pos-chip.zero b { color: #94a3b8; font-weight: 400; }
 
     /* 手機版站場經歷矩陣表格（依圖片格式＋同類字色一致） */
     .m-station-matrix {
@@ -576,6 +620,13 @@
       font-weight: 900;
       color: #1e293b;
     }
+    /* 三壘（第 4 列裁判欄）強制與主審／一壘／二壘同為藍色字＋淡藍底 */
+    .m-station-matrix tbody tr.m-total-row th.m-hdr-ump.m-total-ump,
+    .m-station-matrix .m-total-row th.m-total-ump {
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-weight: 900;
+    }
     .m-station-matrix .m-empty-cell {
       border-color: transparent !important;
       background: transparent !important;
@@ -621,7 +672,7 @@
       color: #1e3a8a;
       border: 1px solid #93c5fd;
       font-variant-numeric: tabular-nums;
-      margin-top: 3px;
+      margin-top: 2px;
     }
     .score-pill.promote {
       background: #fef3c7;
@@ -643,7 +694,7 @@
       white-space: nowrap;
     }
 
-    /* 評分明細盒（抽屜 & 批次審核用） */
+    /* 評分明細盒 */
     .score-breakdown-box {
       background: #f8fafc;
       border: 1px solid #cbd5e1;
@@ -708,564 +759,86 @@
       line-height: 1.4;
     }
     .eval-note {
-      font-size: 12px;
+      font-size: 11.5px;
       color: #475569;
-      margin-top: 4px;
-      line-height: 1.45;
-      max-width: 320px;
+      margin-top: 2px;
+      line-height: 1.35;
+      max-width: 300px;
     }
 
-    /* 手機版卡片清單 */
-    .mobile-card-list { display: none; }
-    .m-card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    /* 整合判定徽章與近三年考核成績表格 */
+    .suit-score-line {
       display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .m-card-head {
-      display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      padding-bottom: 7px;
-      border-bottom: 1px solid #f1f5f9;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 5px;
+      flex-wrap: nowrap;
     }
-    .m-card-title { font-size: 15px; font-weight: 900; color: var(--ink); }
-    .m-card-sub { font-size: 12px; color: var(--muted); font-weight: 700; margin-left: 4px; }
-    .m-card-actions { display: flex; gap: 6px; flex-shrink: 0; }
-    .m-card-actions .btn, .m-card-actions .btn.sm {
-      width: 78px;
-      height: 28px;
-      padding: 0 6px;
-      font-size: 11.5px;
-      font-weight: 800;
+    .suit-score-line .score-pill {
+      margin-top: 0;
+      flex-shrink: 0;
+      font-size: 13px;
+      padding: 2px 8px;
+      border-radius: 8px;
+    }
+    .ref-badge-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 5px;
+      flex-wrap: nowrap;
+    }
+    .ref-badge {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-    }
-    .m-grid-3 {
-      display: grid;
-      grid-template-columns: 108px minmax(0, 1fr);
-      grid-template-rows: 34px 34px;
-      gap: 6px;
-      align-items: stretch;
-    }
-    .m-box-left {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 0 9px;
-      height: 34px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12.5px;
-      font-weight: 900;
-      color: var(--ink);
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 800;
+      border-radius: 6px;
+      padding: 2px 6px;
+      margin-top: 0;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      max-width: 100%;
     }
-    .m-box-left.league { grid-column: 1; grid-row: 1; }
-    .m-box-left.ctba { grid-column: 1; grid-row: 2; }
-    .m-box-left.lg-金 { background: var(--lg-gold-bg); color: var(--lg-gold-ink); border-color: var(--lg-gold-bd); }
-    .m-box-left.lg-銀 { background: var(--lg-silver-bg); color: var(--lg-silver-ink); border-color: var(--lg-silver-bd); }
-    .m-box-left.lg-銅 { background: var(--lg-bronze-bg); color: var(--lg-bronze-ink); border-color: var(--lg-bronze-bd); }
-    .m-box-left.lg-育成 { background: var(--lg-dev-bg); color: var(--lg-dev-ink); border-color: var(--lg-dev-bd); }
-    .m-box-left.ctba-A { background: var(--ctba-a-bg); color: var(--ctba-a-ink); border-color: var(--ctba-a-bd); }
-    .m-box-left.ctba-B { background: var(--ctba-b-bg); color: var(--ctba-b-ink); border-color: var(--ctba-b-bd); }
-    .m-box-left.ctba-C { background: var(--ctba-c-bg); color: var(--ctba-c-ink); border-color: var(--ctba-c-bd); }
-    .m-box-left.ctba-無 { background: var(--ctba-none-bg); color: var(--ctba-none-ink); border-color: var(--ctba-none-bd); border-style: dashed; }
-
-    .m-box-right {
-      grid-column: 2;
-      grid-row: 1 / 3;
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 6px 8px;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-    .m-right-info {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: flex-start;
-      gap: 4px;
-      min-width: 0;
-    }
-    .m-score-panel {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 4px 9px;
-      border-radius: 8px;
-      background: #eff6ff;
-      border: 1.5px solid #93c5fd;
-      color: #1e3a8a;
-      line-height: 1.05;
-      min-width: 60px;
-      flex-shrink: 0;
-    }
-    .m-score-panel.promote {
-      background: #fef3c7;
-      border-color: #f59e0b;
-      color: #92400e;
-    }
-    .m-score-lbl {
-      font-size: 9.5px;
-      font-weight: 800;
-      opacity: 0.85;
-      margin-bottom: 2px;
-    }
-    .m-score-val {
-      font-size: 17px;
-      font-weight: 900;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.3px;
-    }
-    .m-card-stats {
-      background: #f8fafc;
-      border-radius: 8px;
-      padding: 8px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .m-card-note {
-      font-size: 12px;
-      color: #475569;
-      line-height: 1.45;
-      background: #fafbfd;
-      border-left: 3px solid #cbd5e1;
-      padding: 6px 9px;
-      border-radius: 0 6px 6px 0;
-    }
-
-    /* 抽屜樣式 */
-    .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.45);
-      display: none;
-      justify-content: flex-end;
-      z-index: 50;
-    }
-    .drawer-backdrop.open { display: flex; }
-    .drawer {
-      width: 100%;
-      max-width: 520px;
-      background: #fff;
-      height: 100%;
-      padding: 20px;
-      overflow-y: auto;
-      box-shadow: -8px 0 24px rgba(15, 23, 42, 0.18);
-      display: flex;
-      flex-direction: column;
-      gap: 13px;
-    }
-    .drawer h2 { margin: 0; font-size: 18px; font-weight: 900; color: #0f172a; }
-    .member-profile-card {
-      background: #f8fafc;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      font-size: 13px;
-      font-weight: 600;
-      color: #334155;
-    }
-    .member-profile-row { line-height: 1.45; }
-
-    .history-filter-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .history-filter-row select {
-      height: 34px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 0 9px;
-      font-size: 12.5px;
-      background: #fff;
-      color: var(--ink);
-    }
-    .history-list { display: flex; flex-direction: column; gap: 9px; }
-    .history-item {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 11px;
-      padding: 11px 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .history-item-top {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-    }
-    .history-meta { font-size: 12px; color: var(--muted); font-weight: 800; }
-    .history-sub {
-      font-size: 12px;
-      color: #475569;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-weight: 700;
-    }
-    .history-note {
-      font-size: 12.5px;
-      color: #1e293b;
-      line-height: 1.5;
-      background: #fff;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 7px 10px;
-    }
-
-    /* v2.6.8 批次審核快速勾選列 */
-    .batch-quick-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 9px;
-      background: #f1f5f9;
-      border: 1px solid #cbd5e1;
-      border-radius: 9px;
-      margin-bottom: 4px;
-    }
-    .batch-quick-label {
-      font-size: 11.5px;
-      font-weight: 900;
-      color: #334155;
-      white-space: nowrap;
-    }
-    .batch-chip {
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      color: #0f172a;
-      padding: 4px 9px;
-      border-radius: 7px;
-      font-size: 11.5px;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .batch-chip.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-    .batch-score-group {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      flex-shrink: 0;
-    }
-    .batch-score-input,
-    .batch-score-unit {
-      display: none;
-    }
-    .batch-score-group.open .batch-score-input {
-      display: inline-block;
-      width: 68px;
-      height: 27px;
-      border: 1px solid #93c5fd;
-      border-radius: 7px;
-      padding: 0 6px;
-      font-size: 12px;
-      font-weight: 800;
-      text-align: right;
-      background: #fff;
-      color: #0f172a;
-    }
-    .batch-score-group.open .batch-score-unit {
-      display: inline;
-      font-size: 11.5px;
-      font-weight: 800;
-      color: #334155;
-      white-space: nowrap;
-    }
-    .batch-quick-hint {
-      font-size: 11px;
-      font-weight: 800;
-      color: #1d4ed8;
-      margin-left: auto;
-      white-space: nowrap;
-    }
-
-    .batch-check-list {
-      border: 1px solid #94a3b8;
-      border-radius: 10px;
-      padding: 8px 10px;
-      max-height: 145px;
-      overflow-y: auto;
-      background: #f8fafc;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .batch-check-item {
-      display: grid;
-      grid-template-columns: 16px minmax(0, 1fr);
-      align-items: center;
-      column-gap: 8px;
-      padding: 4px 6px;
-      border-radius: 7px;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: #1e293b;
-      cursor: pointer;
-      line-height: 1.4;
-    }
-    .batch-check-item:hover { background: #eff6ff; }
-    .batch-check-item input[type="checkbox"] {
-      width: 15px;
-      height: 15px;
-      margin: 0;
-      cursor: pointer;
-      accent-color: var(--primary);
-    }
-    .batch-check-text { min-width: 0; word-break: break-word; }
-
-    /* v2.6.9 批次審核人員卡片強化與專屬總分空間 */
-    .batch-individual-list { display: flex; flex-direction: column; gap: 14px; }
-    .batch-person-card {
-      background: #ffffff;
-      border: 1.5px solid #94a3b8;
-      border-left: 5px solid #2563eb;
-      border-radius: 12px;
-      padding: 12px 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.07);
-    }
-    .batch-person-card.is-rec {
-      border-left-color: #d97706;
-      background: #fffdf7;
-    }
-    .batch-person-card.is-ref {
-      border-left-color: #2563eb;
-    }
-    .batch-person-head {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      padding-bottom: 8px;
-      border-bottom: 1.5px solid #cbd5e1;
-    }
-    .batch-person-identity {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 6px;
-      min-width: 0;
-    }
-    .batch-person-title { font-size: 15px; font-weight: 900; color: #0f172a; white-space: nowrap; }
-    .batch-person-meta { font-size: 12px; color: #475569; font-weight: 700; line-height: 1.35; }
-    .batch-head-right {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      width: 100%;
-    }
-    .batch-score-box {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 9px;
-      background: #eff6ff;
-      border: 1.5px solid #93c5fd;
-      color: #1e3a8a;
-      line-height: 1.1;
-      white-space: nowrap;
-    }
-    .batch-score-box.promote {
-      background: #fef3c7;
-      border-color: #f59e0b;
-      color: #92400e;
-    }
-    .batch-score-caption {
-      font-size: 10.5px;
-      font-weight: 800;
-      opacity: 0.85;
-    }
-    .batch-score-num {
-      font-size: 20px;
-      font-weight: 900;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.3px;
-    }
-    .batch-score-flag {
-      font-size: 11px;
-      font-weight: 900;
-      padding: 2px 6px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid currentColor;
-    }
-    .batch-person-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .batch-person-grid-3 {
-      display: grid;
-      grid-template-columns: 1fr 1fr 90px;
-      gap: 8px;
-    }
-    .batch-empty-hint {
-      text-align: center;
-      padding: 18px 12px;
-      background: #f8fafc;
-      border: 1px dashed #94a3b8;
-      border-radius: 10px;
-      color: var(--muted);
-      font-size: 12.5px;
-      font-weight: 700;
-    }
-    .form-group { display: flex; flex-direction: column; gap: 5px; }
-    .form-group-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .form-group label {
-      font-size: 12px;
-      font-weight: 800;
-      color: #334155;
-      line-height: 1.4;
-    }
-    .form-group select,
-    .form-group textarea,
-    .form-group input[type="number"] {
-      width: 100%;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 7px 9px;
-      font-size: 12.5px;
-      font-family: inherit;
-      background: #fff;
-      color: #0f172a;
-    }
-    .drawer-footer {
-      margin-top: auto;
-      display: flex;
-      gap: 8px;
-      justify-content: flex-end;
-      padding-top: 12px;
-      border-top: 1px solid var(--line);
-    }
-
-    @media (max-width: 900px) {
-      .layout { grid-template-columns: 1fr; }
-      .sidebar { display: none; }
-      .main { padding: 10px 12px; }
-      .topbar { padding: 10px 12px; margin-bottom: 8px; }
-      .topbar h1 { font-size: 16.5px; }
-      .kpi-wrap { padding: 8px; gap: 6px; margin-bottom: 8px; }
-      .kpi-split-grid { grid-template-columns: 1fr; gap: 8px; }
-      .kpi-panel { padding: 8px; }
-      .kpi-row-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
-      .kpi-card { padding: 6px 6px; min-height: 48px; border-radius: 8px; }
-      .kpi-char { font-size: 11px; }
-      .kpi-num { font-size: 17px; }
-      .filter-card { padding: 8px 10px; gap: 6px; margin-bottom: 8px; }
-      .filter-card input { flex: 1 1 100%; }
-      .filter-card select { flex: 1 1 calc(50% - 3px); }
-      .clear-filter-btn { flex: 1 1 100%; }
-      .table-card { display: none; }
-      .mobile-card-list { display: flex; flex-direction: column; gap: 8px; }
-      .batch-person-grid, .batch-person-grid-3 { grid-template-columns: 1fr; }
-      .batch-head-right { width: 100%; justify-content: space-between; margin-left: 0; }
-      .station-line { white-space: normal; }
-    }
-
-    .z-dim { color: #cbd5e1; font-weight: 400; }
-    .pos-chip.zero { opacity: 0.48; }
-    .pos-chip.zero b { color: #94a3b8; font-weight: 400; }
-    .toast-msg {
-      position: fixed; right: 18px; bottom: 18px; z-index: 120;
-      background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 10px;
-      font-size: 12.5px; font-weight: 700; box-shadow: 0 8px 24px rgba(15,23,42,0.22);
-      opacity: 0; transform: translateY(8px); transition: 0.2s ease; pointer-events: none;
-    }
-    .toast-msg.show { opacity: 1; transform: translateY(0); }
-    .form-group input[type="text"] {
-      width: 100%; border: 1px solid #cbd5e1; border-radius: 8px;
-      padding: 7px 9px; font-size: 12.5px; font-family: inherit; background: #fff; color: #0f172a;
-    }
-
-    .view-tabs {
-      display: inline-flex;
-      gap: 6px;
-      background: #f1f5f9;
-      padding: 4px;
-      border-radius: 10px;
-      border: 1px solid #cbd5e1;
-    }
-    .view-tab-btn {
-      border: none;
-      background: transparent;
-      color: #475569;
-      padding: 6px 12px;
-      border-radius: 7px;
-      font-size: 12.5px;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .view-tab-btn.active {
-      background: var(--primary);
-      color: #fff;
-      box-shadow: 0 2px 6px rgba(37,99,235,0.22);
-    }
-    .streak-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      margin-top: 4px;
-      font-size: 11px;
-      font-weight: 800;
-    }
-    .streak-chip {
-      background: #f1f5f9;
-      border: 1px solid #e2e8f0;
-      border-radius: 5px;
-      padding: 1px 5px;
-      color: #334155;
-    }
-    .streak-chip.hi { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
-    .streak-chip.mid { background: #dbeafe; border-color: #60a5fa; color: #1d4ed8; }
-    .streak-chip.lo { background: #fee2e2; border-color: #f87171; color: #b91c1c; }
     .ref-rec { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
     .ref-ref { background: #dbeafe; color: #1d4ed8; border: 1px solid #60a5fa; }
     .ref-down { background: #fee2e2; color: #b91c1c; border: 1px solid #f87171; }
     .ref-keep { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
 
+    .yr-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 2px;
+      font-size: 10.5px;
+      table-layout: fixed;
+      background: #fff;
+      border: 1px solid #dbe3ee;
+      border-radius: 7px;
+      overflow: hidden;
+    }
+    .yr-table th, .yr-table td {
+      padding: 3px 2px;
+      border: 1px solid #e2e8f0;
+      text-align: center;
+      font-weight: 800;
+      line-height: 1.25;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .yr-table th {
+      background: #f8fafc;
+      color: #64748b;
+      font-size: 9.5px;
+      border-bottom: 1px solid #cbd5e1;
+    }
+    .yr-table td.hi { background: #fffbeb; color: #92400e; }
+    .yr-table td.mid { background: #eff6ff; color: #1d4ed8; }
+    .yr-table td.lo { background: #fef2f2; color: #b91c1c; }
+
+    /* 晉級數據總覽 */
     .summary-board-wrap {
       display: none;
       flex-direction: column;
@@ -1325,227 +898,231 @@
       .summary-grid-3 { grid-template-columns: 1fr; }
     }
 
-    /* v2.6.0 緊湊高密度儀表板外觀覆蓋（保留全部原有結構與功能） */
-    :root {
-      --bg: #eef2f6;
-      --line: #dbe3ee;
-      --primary: #1d4ed8;
-      --primary-soft: #eff6ff;
+    /* 桌機版版面優化＋高密度「列字卡」區別 */
+    @media (min-width: 901px) {
+      .table-card {
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        overflow: visible;
+      }
+      .table-card .table-wrap {
+        overflow-x: visible;
+      }
+      .table-card table {
+        table-layout: fixed;
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 7px;
+        margin-top: -7px;
+      }
+      .table-card thead th {
+        border-top: 1px solid var(--line);
+      }
+      .table-card thead th:first-child { border-top-left-radius: 10px; border-bottom-left-radius: 10px; border-left: 1px solid var(--line); }
+      .table-card thead th:last-child { border-top-right-radius: 10px; border-bottom-right-radius: 10px; border-right: 1px solid var(--line); }
+
+      .table-card tbody tr {
+        background: #ffffff;
+        box-shadow: 0 2px 7px rgba(15, 23, 42, 0.05);
+        transition: transform 0.12s ease, box-shadow 0.12s ease;
+      }
+      .table-card tbody tr:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 5px 14px rgba(15, 23, 42, 0.09);
+      }
+      .table-card th, .table-card td {
+        padding: 8px 8px;
+        vertical-align: top;
+      }
+      .table-card tbody td {
+        border-top: 1px solid #dbe3ee;
+        border-bottom: 1px solid #dbe3ee;
+        background: #ffffff;
+      }
+      .table-card tbody tr:hover td { background: #f8fbff; }
+      .table-card tbody td:first-child {
+        border-left: 4px solid #2563eb;
+        border-top-left-radius: 10px;
+        border-bottom-left-radius: 10px;
+      }
+      .table-card tbody tr.is-scorer td:first-child {
+        border-left-color: #0f766e;
+      }
+      .table-card tbody td:last-child {
+        border-right: 1px solid #dbe3ee;
+        border-top-right-radius: 10px;
+        border-bottom-right-radius: 10px;
+      }
+
+      /* 7 欄精準寬度分配 */
+      .table-card th:nth-child(1), .table-card td:nth-child(1) { width: 9.0%; }
+      .table-card th:nth-child(2), .table-card td:nth-child(2) { width: 9.5%; }
+      .table-card th:nth-child(3), .table-card td:nth-child(3) { width: 11.0%; }
+      .table-card th:nth-child(4), .table-card td:nth-child(4) { width: 20.5%; }
+      .table-card th:nth-child(5), .table-card td:nth-child(5) { width: 23.0%; }
+      .table-card th:nth-child(6), .table-card td:nth-child(6) { width: 19.0%; }
+      .table-card th:nth-child(7), .table-card td:nth-child(7) { width: 6.5%; }
+
+      .table-card .grade-stack { min-width: 0; width: 100%; }
+      .table-card .ac-list { gap: 4px; }
+      .table-card .ac-line { grid-template-columns: 32px minmax(0, 1fr); font-size: 11.5px; gap: 3px; }
+      .table-card .station-list { max-width: none; width: 100%; gap: 2px; font-size: 11px; }
+      .table-card .station-line { grid-template-columns: 42px minmax(0, 1fr); gap: 4px; white-space: nowrap; }
+      .table-card .station-val { overflow: hidden; text-overflow: ellipsis; }
+      .table-card .station-pos-row { gap: 3px; font-size: 10px; flex-wrap: wrap; }
+      .table-card .pos-chip { padding: 0 4px; }
+      .table-card .suit-score-line { gap: 4px; margin-bottom: 4px; align-items: center; }
+      .table-card .status-text { font-size: 12px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+      .table-card .score-pill { font-size: 14px; padding: 2px 8px; margin-top: 0; border-radius: 8px; }
+      .table-card .ref-badge { font-size: 10.5px; padding: 1px 5px; margin-top: 0; }
+      .table-card .yr-table { margin-top: 4px; font-size: 10.5px; }
+      .table-card .yr-table th { font-size: 9.5px; padding: 2px 2px; }
+      .table-card .yr-table td { padding: 2px 2px; }
+      .table-card .eval-note { max-width: none; font-size: 11.5px; line-height: 1.45; margin-top: 4px; word-break: break-word; }
+      .table-card th.sticky-action, .table-card td.sticky-action {
+        position: static;
+        box-shadow: none;
+        vertical-align: middle;
+      }
+      .table-card .action-group { width: 100%; gap: 5px; }
+      .table-card .action-group .btn, .table-card .action-group .btn.sm { height: 28px; font-size: 11px; padding: 0 4px; }
     }
-    .layout { grid-template-columns: 204px 1fr; }
-    .sidebar { padding: 14px 12px; gap: 10px; }
-    .main { padding: 12px 16px; max-width: 1520px; }
-    .topbar { padding: 10px 14px; border-radius: 12px; margin-bottom: 8px; gap: 8px; }
-    .topbar h1 { font-size: 17.5px; letter-spacing: 0.2px; }
-    .topbar p { font-size: 11.5px; }
-    .toolbar-actions { gap: 6px; }
-    .btn { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
-    .view-tab-btn { padding: 5px 10px; font-size: 12px; }
-    .role-lock-tag { padding: 4px 8px; font-size: 11.5px; }
 
-    .kpi-wrap { padding: 9px 12px; gap: 7px; margin-bottom: 8px; border-radius: 12px; }
-    .kpi-summary-bar { padding-bottom: 6px; font-size: 12px; }
-    .kpi-summary-bar b { font-size: 13.5px; }
-    .kpi-split-grid { gap: 8px; }
-    .kpi-panel { padding: 7px 10px; gap: 5px; border-radius: 10px; }
-    .kpi-row-4 { gap: 6px; }
-    .kpi-card { min-height: 50px; padding: 6px 8px; border-radius: 8px; gap: 2px; }
-    .kpi-char { font-size: 11px; }
-    .kpi-num { font-size: 18px; }
-
-    .filter-card { padding: 8px 10px; gap: 6px; margin-bottom: 8px; border-radius: 10px; }
-    .filter-card input, .filter-card select, .clear-filter-btn { height: 32px; font-size: 12.5px; }
-
-    .table-card { border-radius: 12px; }
-    th, td { padding: 7px 9px; font-size: 12.5px; }
-    th { font-size: 12px; }
-    .grade-stack { gap: 3px; min-width: 78px; }
-    .grade-stack .badge { height: 21px; font-size: 11.5px; padding: 0 7px; border-radius: 6px; }
-    .ac-list { gap: 2px; }
-    .ac-line { font-size: 12px; line-height: 1.3; grid-template-columns: 32px minmax(0, 1fr); }
-    .station-list { gap: 1px; font-size: 11px; line-height: 1.3; max-width: 245px; }
-    .station-line { grid-template-columns: 42px auto; gap: 4px; }
-    .station-pos-row { margin-top: 2px; padding-top: 2px; gap: 4px; font-size: 10.5px; }
-    .score-pill { font-size: 13px; padding: 2px 8px; margin-top: 2px; }
-    .streak-row { gap: 3px; margin-top: 2px; font-size: 10.5px; }
-    .eval-note { font-size: 11.5px; margin-top: 2px; line-height: 1.35; max-width: 300px; }
-    .action-group { width: 88px; gap: 4px; }
-    .action-group .btn, .action-group .btn.sm { height: 26px; font-size: 11.5px; }
-
-    /* v2.6.1 整合判定徽章與近三年考核成績表格 */
-    .suit-score-line {
+    /* 手機版卡片清單（獨立直式字卡，與桌機橫向列字卡明顯區別） */
+    .mobile-card-list { display: none; }
+    .m-card {
+      position: relative;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-left: 5px solid #2563eb;
+      border-radius: 14px;
+      padding: 10px 11px 11px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      gap: 7px;
+      overflow: hidden;
+      width: 100%;
+      max-width: 100%;
+    }
+    .m-card.is-scorer {
+      border-left-color: #0f766e;
+    }
+    .m-card-head {
+      display: flex;
       justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 5px;
-      flex-wrap: nowrap;
-    }
-    .suit-score-line .score-pill {
-      margin-top: 0;
-      flex-shrink: 0;
-      font-size: 13px;
-      padding: 2px 8px;
-      border-radius: 8px;
-    }
-    .ref-badge-row {
-      display: flex;
       align-items: center;
-      gap: 4px;
-      margin-bottom: 5px;
-      flex-wrap: nowrap;
+      gap: 8px;
+      margin: -10px -11px 2px;
+      padding: 8px 11px;
+      background: linear-gradient(90deg, #f8fafc 0%, #eff6ff 100%);
+      border-bottom: 1px solid #dbeafe;
     }
-    .ref-badge {
+    .m-card.is-scorer .m-card-head {
+      background: linear-gradient(90deg, #f8fafc 0%, #f0fdfa 100%);
+      border-bottom-color: #ccfbf1;
+    }
+    .m-card-title { font-size: 14.5px; font-weight: 900; color: var(--ink); }
+    .m-card-sub { font-size: 12px; color: var(--muted); font-weight: 700; margin-left: 4px; }
+    .m-card-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .m-card-actions .btn, .m-card-actions .btn.sm {
+      width: 70px;
+      height: 27px;
+      padding: 0 6px;
+      font-size: 11px;
+      font-weight: 800;
       display: inline-flex;
       align-items: center;
-      gap: 3px;
-      font-size: 10.5px;
-      font-weight: 800;
-      border-radius: 6px;
-      padding: 2px 6px;
-      margin-top: 0;
+      justify-content: center;
+      background: #ffffff;
+    }
+    .m-grid-3 {
+      display: grid;
+      grid-template-columns: 88px minmax(0, 1fr);
+      grid-template-rows: 34px 34px;
+      gap: 5px;
+      align-items: stretch;
+    }
+    .m-box-left {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 0 6px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11.5px;
+      font-weight: 900;
+      color: var(--ink);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 100%;
     }
-    .fast-pill {
-      display: inline-flex;
+    .m-box-left.league { grid-column: 1; grid-row: 1; }
+    .m-box-left.ctba { grid-column: 1; grid-row: 2; }
+    .m-box-left.lg-金 { background: var(--lg-gold-bg); color: var(--lg-gold-ink); border-color: var(--lg-gold-bd); }
+    .m-box-left.lg-銀 { background: var(--lg-silver-bg); color: var(--lg-silver-ink); border-color: var(--lg-silver-bd); }
+    .m-box-left.lg-銅 { background: var(--lg-bronze-bg); color: var(--lg-bronze-ink); border-color: var(--lg-bronze-bd); }
+    .m-box-left.lg-育成 { background: var(--lg-dev-bg); color: var(--lg-dev-ink); border-color: var(--lg-dev-bd); }
+    .m-box-left.ctba-A { background: var(--ctba-a-bg); color: var(--ctba-a-ink); border-color: var(--ctba-a-bd); }
+    .m-box-left.ctba-B { background: var(--ctba-b-bg); color: var(--ctba-b-ink); border-color: var(--ctba-b-bd); }
+    .m-box-left.ctba-C { background: var(--ctba-c-bg); color: var(--ctba-c-ink); border-color: var(--ctba-c-bd); }
+    .m-box-left.ctba-無 { background: var(--ctba-none-bg); color: var(--ctba-none-ink); border-color: var(--ctba-none-bd); border-style: dashed; }
+
+    .m-box-right {
+      grid-column: 2;
+      grid-row: 1 / 3;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 8px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
-      font-size: 10px;
-      font-weight: 900;
-      padding: 2px 5px;
-      border-radius: 6px;
-      background: #fef3c7;
-      color: #92400e;
-      border: 1px solid #f59e0b;
-      white-space: nowrap;
+      gap: 6px;
+      min-width: 0;
+    }
+    .m-right-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 4px;
+      min-width: 0;
+    }
+    .m-score-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      color: #1e3a8a;
+      line-height: 1.05;
+      min-width: 58px;
       flex-shrink: 0;
     }
-    .yr-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 2px;
-      font-size: 10.5px;
-      table-layout: fixed;
-      background: #fff;
-      border: 1px solid #dbe3ee;
-      border-radius: 7px;
-      overflow: hidden;
+    .m-score-panel.promote {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
     }
-    .yr-table th, .yr-table td {
-      padding: 3px 2px;
-      border: 1px solid #e2e8f0;
-      text-align: center;
-      font-weight: 800;
-      line-height: 1.25;
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-    }
-    .yr-table th {
+    .m-score-lbl { font-size: 9.5px; font-weight: 800; opacity: 0.85; margin-bottom: 2px; }
+    .m-score-val { font-size: 17px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: -0.3px; }
+    .m-card-note {
+      font-size: 11.5px;
+      color: #475569;
+      line-height: 1.45;
       background: #f8fafc;
-      color: #64748b;
-      font-size: 9.5px;
-      border-bottom: 1px solid #cbd5e1;
-    }
-    .yr-table td.hi { background: #fffbeb; color: #92400e; }
-    .yr-table td.mid { background: #eff6ff; color: #1d4ed8; }
-    .yr-table td.lo { background: #fef2f2; color: #b91c1c; }
-
-    /* v2.6.2 手機版面修復：防止右側留白、工具列橫向捲動、下拉選單截斷 */
-    html, body {
-      max-width: 100%;
-      overflow-x: hidden;
-    }
-    .layout, .main, .topbar, .kpi-wrap, .kpi-split-grid, .kpi-panel, .filter-card, .table-card, .mobile-card-list {
-      min-width: 0;
-      max-width: 100%;
-    }
-    @media (max-width: 900px) {
-      .layout {
-        display: block;
-        width: 100%;
-        min-height: 100vh;
-      }
-      .sidebar { display: none; }
-      .main {
-        padding: 8px 10px 24px;
-        width: 100%;
-        max-width: 100%;
-      }
-      .topbar {
-        flex-direction: column;
-        align-items: stretch;
-        padding: 10px 12px;
-        gap: 8px;
-      }
-      .topbar h1 { font-size: 16px; line-height: 1.3; }
-      .topbar p { font-size: 11.5px; }
-      .toolbar-actions {
-        width: 100%;
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 6px;
-        align-items: stretch;
-      }
-      .view-tabs {
-        grid-column: 1 / -1;
-        width: 100%;
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-      }
-      .view-tab-btn { width: 100%; text-align: center; padding: 6px 8px; }
-      .toolbar-actions > label[for="demoRole"],
-      .toolbar-actions > label:has(#demoRole) {
-        grid-column: 1 / -1;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-      }
-      #demoRole {
-        grid-column: 1 / -1;
-        width: 100%;
-      }
-      #lockedScopeBadge {
-        grid-column: 1 / -1;
-        text-align: center;
-      }
-      .toolbar-actions .btn,
-      .toolbar-actions label.btn {
-        width: 100%;
-        text-align: center;
-        justify-content: center;
-        padding: 6px 8px;
-        font-size: 12px;
-      }
-      .kpi-summary-bar {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 4px;
-        font-size: 12px;
-      }
-      .kpi-panel { padding: 8px; }
-      .kpi-row-4 {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 5px;
-      }
-      .kpi-card { min-width: 0; padding: 6px 4px; }
-      .filter-card {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 6px;
-      }
-      #searchName { grid-column: 1 / -1; width: 100%; }
-      .filter-card select { width: 100%; max-width: 100%; min-width: 0; font-size: 12px; padding: 0 6px; }
-      .clear-filter-btn { grid-column: 1 / -1; width: 100%; }
-      .m-card { width: 100%; max-width: 100%; overflow: hidden; }
-      .m-grid-3 { grid-template-columns: 92px minmax(0, 1fr); }
-      .m-box-left { padding: 0 6px; font-size: 11.5px; }
-      .m-info-table .yr-table th { padding: 4px 2px; font-size: 11.5px; }
-      .m-info-table .yr-table td { padding: 5px 2px; font-size: 13.5px; font-weight: 900; }
+      border-left: 3px solid #94a3b8;
+      padding: 6px 9px;
+      border-radius: 0 7px 7px 0;
     }
 
-    /* v2.6.3 手機版緊湊表格化（紅框區塊整合為高密度表格，減少空白與高度） */
     .m-info-table {
       width: 100%;
       border-collapse: collapse;
@@ -1571,147 +1148,289 @@
       text-align: center;
       font-size: 10px;
     }
-    .m-info-inline {
+    .m-info-inline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .m-info-table .yr-table { margin-top: 0; font-size: 12px; }
+
+    /* 抽屜樣式 */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      justify-content: flex-end;
+      z-index: 50;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: 100%;
+      max-width: 520px;
+      background: #fff;
+      height: 100%;
+      padding: 20px;
+      overflow-y: auto;
+      box-shadow: -8px 0 24px rgba(15, 23, 42, 0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .drawer h2 { margin: 0; font-size: 18px; font-weight: 900; color: #0f172a; }
+    .member-profile-card {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+    }
+    .member-profile-row { line-height: 1.45; }
+
+    .history-filter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .history-filter-row select {
+      height: 34px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0 9px;
+      font-size: 12.5px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .history-list { display: flex; flex-direction: column; gap: 9px; }
+    .history-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 11px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .history-item-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .history-meta { font-size: 12px; color: var(--muted); font-weight: 800; }
+    .history-sub {
+      font-size: 12px;
+      color: #475569;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-weight: 700;
+    }
+    .history-note {
+      font-size: 12.5px;
+      color: #1e293b;
+      line-height: 1.5;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 7px 10px;
+    }
+
+    /* 批次審核快速勾選列 */
+    .batch-quick-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 6px;
+      padding: 7px 9px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      margin-bottom: 4px;
     }
-    .m-info-table .yr-table {
-      margin-top: 0;
+    .batch-quick-label { font-size: 11.5px; font-weight: 900; color: #334155; white-space: nowrap; }
+    .batch-chip {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #0f172a;
+      padding: 4px 9px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .batch-chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .batch-score-group { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .batch-score-input, .batch-score-unit { display: none; }
+    .batch-score-group.open .batch-score-input {
+      display: inline-block;
+      width: 68px;
+      height: 27px;
+      border: 1px solid #93c5fd;
+      border-radius: 7px;
+      padding: 0 6px;
       font-size: 12px;
+      font-weight: 800;
+      text-align: right;
+      background: #fff;
+      color: #0f172a;
     }
-    @media (max-width: 900px) {
-      .m-card { padding: 9px 10px; gap: 6px; border-radius: 10px; }
-      .m-card-head { padding-bottom: 5px; }
-      .m-card-title { font-size: 14px; }
-      .m-card-actions .btn, .m-card-actions .btn.sm { width: 68px; height: 26px; font-size: 11px; }
-      .m-grid-3 { grid-template-columns: 84px minmax(0, 1fr); grid-template-rows: 34px 34px; gap: 4px; }
-      .m-box-left { height: 34px; font-size: 11.5px; padding: 0 5px; }
-      .m-box-right { padding: 6px 8px; gap: 6px; }
-      .m-score-panel { min-width: 58px; padding: 4px 8px; }
-      .m-score-val { font-size: 17px; }
-      .m-card-note { padding: 5px 8px; font-size: 11.5px; }
+    .batch-score-group.open .batch-score-unit {
+      display: inline;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #334155;
+      white-space: nowrap;
     }
+    .batch-quick-hint { font-size: 11px; font-weight: 800; color: #1d4ed8; margin-left: auto; white-space: nowrap; }
 
-    /* v2.6.4 桌機版版面優化：解決紅框區擠壓、評語換行過窄、站場／適性／近三年欄位視覺平衡 */
-    @media (min-width: 901px) {
-      .table-card .table-wrap {
-        overflow-x: visible;
-      }
-      .table-card table {
-        table-layout: fixed;
-        width: 100%;
-      }
-      .table-card th, .table-card td {
-        padding: 8px 8px;
-        vertical-align: top;
-      }
-      /* 7 欄精準寬度分配（合計 100%） */
-      .table-card th:nth-child(1), .table-card td:nth-child(1) { width: 9.0%; }
-      .table-card th:nth-child(2), .table-card td:nth-child(2) { width: 9.5%; }
-      .table-card th:nth-child(3), .table-card td:nth-child(3) { width: 11.0%; }
-      .table-card th:nth-child(4), .table-card td:nth-child(4) { width: 20.5%; }
-      .table-card th:nth-child(5), .table-card td:nth-child(5) { width: 23.0%; }
-      .table-card th:nth-child(6), .table-card td:nth-child(6) { width: 19.0%; }
-      .table-card th:nth-child(7), .table-card td:nth-child(7) { width: 6.5%; }
+    .batch-check-list {
+      border: 1px solid #94a3b8;
+      border-radius: 10px;
+      padding: 8px 10px;
+      max-height: 145px;
+      overflow-y: auto;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .batch-check-item {
+      display: grid;
+      grid-template-columns: 16px minmax(0, 1fr);
+      align-items: center;
+      column-gap: 8px;
+      padding: 4px 6px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1e293b;
+      cursor: pointer;
+      line-height: 1.4;
+    }
+    .batch-check-item:hover { background: #eff6ff; }
+    .batch-check-item input[type="checkbox"] { width: 15px; height: 15px; margin: 0; cursor: pointer; accent-color: var(--primary); }
+    .batch-check-text { min-width: 0; word-break: break-word; }
 
-      .table-card .grade-stack {
-        min-width: 0;
-        width: 100%;
-      }
-      .table-card .ac-list {
-        gap: 4px;
-      }
-      .table-card .ac-line {
-        grid-template-columns: 32px minmax(0, 1fr);
-        font-size: 11.5px;
-        gap: 3px;
-      }
-      .table-card .station-list {
-        max-width: none;
-        width: 100%;
-        gap: 2px;
-        font-size: 11px;
-      }
-      .table-card .station-line {
-        grid-template-columns: 42px minmax(0, 1fr);
-        gap: 4px;
-        white-space: nowrap;
-      }
-      .table-card .station-val {
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .table-card .station-pos-row {
-        gap: 3px;
-        font-size: 10px;
-        flex-wrap: wrap;
-      }
-      .table-card .pos-chip {
-        padding: 0 4px;
-      }
-      .table-card .suit-score-line {
-        gap: 4px;
-        margin-bottom: 4px;
-        align-items: center;
-      }
-      .table-card .status-text {
-        font-size: 12px;
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .table-card .score-pill {
-        font-size: 14px;
-        padding: 2px 8px;
-        margin-top: 0;
-        border-radius: 8px;
-      }
-      .table-card .ref-badge {
-        font-size: 10.5px;
-        padding: 1px 5px;
-        margin-top: 0;
-      }
-      .table-card .yr-table {
-        margin-top: 4px;
-        font-size: 10.5px;
-      }
-      .table-card .yr-table th {
-        font-size: 9.5px;
-        padding: 2px 2px;
-      }
-      .table-card .yr-table td {
-        padding: 2px 2px;
-      }
-      .table-card .eval-note {
-        max-width: none;
-        font-size: 11.5px;
-        line-height: 1.45;
-        margin-top: 4px;
-        word-break: break-word;
-      }
-      .table-card th.sticky-action,
-      .table-card td.sticky-action {
-        position: static;
-        box-shadow: none;
-        vertical-align: middle;
-      }
-      .table-card .action-group {
-        width: 100%;
-        gap: 5px;
-      }
-      .table-card .action-group .btn,
-      .table-card .action-group .btn.sm {
-        height: 28px;
-        font-size: 11px;
-        padding: 0 4px;
-      }
-    .m-station-matrix .m-total-row th.m-total-ump {
+    .batch-individual-list { display: flex; flex-direction: column; gap: 14px; }
+    .batch-person-card {
+      background: #ffffff;
+      border: 1.5px solid #94a3b8;
+      border-left: 5px solid #2563eb;
+      border-radius: 12px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.07);
+    }
+    .batch-person-card.is-rec { border-left-color: #d97706; background: #fffdf7; }
+    .batch-person-card.is-ref { border-left-color: #2563eb; }
+    .batch-person-head { display: flex; flex-direction: column; gap: 7px; padding-bottom: 8px; border-bottom: 1.5px solid #cbd5e1; }
+    .batch-person-identity { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; min-width: 0; }
+    .batch-person-title { font-size: 15px; font-weight: 900; color: #0f172a; white-space: nowrap; }
+    .batch-person-meta { font-size: 12px; color: #475569; font-weight: 700; line-height: 1.35; }
+    .batch-head-right { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
+    .batch-score-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 9px;
       background: #eff6ff;
-      color: #1d4ed8;
+      border: 1.5px solid #93c5fd;
+      color: #1e3a8a;
+      line-height: 1.1;
+      white-space: nowrap;
     }
+    .batch-score-box.promote { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+    .batch-score-caption { font-size: 10.5px; font-weight: 800; opacity: 0.85; }
+    .batch-score-num { font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: -0.3px; }
+    .batch-score-flag { font-size: 11px; font-weight: 900; padding: 2px 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.85); border: 1px solid currentColor; }
+    .batch-person-grid, .batch-person-grid-3 { display: grid; grid-template-columns: 1fr 1fr 90px; gap: 8px; }
+    .batch-empty-hint {
+      text-align: center;
+      padding: 18px 12px;
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
     }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .form-group label { font-size: 12px; font-weight: 800; color: #334155; line-height: 1.4; }
+    .form-group select,
+    .form-group textarea,
+    .form-group input[type="number"],
+    .form-group input[type="text"] {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 12.5px;
+      font-family: inherit;
+      background: #fff;
+      color: #0f172a;
+    }
+    .drawer-footer {
+      margin-top: auto;
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    @media (max-width: 900px) {
+      .layout { display: block; width: 100%; min-height: 100vh; }
+      .sidebar { display: none; }
+      .main { padding: 8px 10px 24px; width: 100%; max-width: 100%; }
+      .topbar { flex-direction: column; align-items: stretch; padding: 10px 12px; gap: 8px; }
+      .topbar h1 { font-size: 16px; line-height: 1.3; }
+      .topbar p { font-size: 11.5px; }
+      .toolbar-actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        align-items: stretch;
+      }
+      .view-tabs { grid-column: 1 / -1; width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+      .view-tab-btn { width: 100%; text-align: center; padding: 6px 8px; }
+      .toolbar-actions > label[for="demoRole"],
+      .toolbar-actions > label:has(#demoRole) { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; }
+      #demoRole { grid-column: 1 / -1; width: 100%; }
+      #lockedScopeBadge { grid-column: 1 / -1; text-align: center; }
+      .toolbar-actions .btn, .toolbar-actions label.btn { width: 100%; text-align: center; justify-content: center; padding: 6px 8px; font-size: 12px; }
+      .kpi-wrap { padding: 8px; gap: 6px; margin-bottom: 8px; }
+      .kpi-summary-bar { flex-direction: column; align-items: flex-start; gap: 4px; font-size: 12px; }
+      .kpi-split-grid { grid-template-columns: 1fr; gap: 8px; }
+      .kpi-panel { padding: 8px; }
+      .kpi-row-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+      .kpi-card { min-width: 0; padding: 6px 4px; min-height: 48px; }
+      .kpi-num { font-size: 17px; }
+      .filter-card { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px 10px; }
+      #searchName { grid-column: 1 / -1; width: 100%; }
+      .filter-card select { width: 100%; max-width: 100%; min-width: 0; font-size: 12px; padding: 0 6px; }
+      .clear-filter-btn { grid-column: 1 / -1; width: 100%; }
+      .table-card { display: none; }
+      .mobile-card-list { display: flex; flex-direction: column; gap: 10px; }
+      .m-info-table .yr-table th { padding: 4px 2px; font-size: 11.5px; }
+      .m-info-table .yr-table td { padding: 5px 2px; font-size: 13.5px; font-weight: 900; }
+      .batch-person-grid, .batch-person-grid-3 { grid-template-columns: 1fr; }
+      .batch-head-right { width: 100%; justify-content: space-between; margin-left: 0; }
+      .station-line { white-space: normal; }
+    }
+
+    .toast-msg {
+      position: fixed; right: 18px; bottom: 18px; z-index: 120;
+      background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 10px;
+      font-size: 12.5px; font-weight: 700; box-shadow: 0 8px 24px rgba(15,23,42,0.22);
+      opacity: 0; transform: translateY(8px); transition: 0.2s ease; pointer-events: none;
+    }
+    .toast-msg.show { opacity: 1; transform: translateY(0); }
   </style>
 </head>
 <body>
@@ -1910,12 +1629,10 @@
   <div id="historyBackdrop" class="drawer-backdrop" onclick="if(event.target===this) closeHistoryModal()">
     <div class="drawer">
       <h2 id="historyTitle">歷年升降及評語：林志豪</h2>
-
       <div class="member-profile-card">
         <div id="historyMemberMeta" class="member-profile-row">身分：裁判員（背號 #18）・目前等級：聯盟：銀・棒協：B</div>
         <div id="historyCountSummary" class="member-profile-row">歷年紀錄：0 筆</div>
       </div>
-
       <div class="history-filter-row">
         <select id="hFilterYear" onchange="renderHistoryList()">
           <option value="">年度：全部</option>
@@ -1930,9 +1647,7 @@
           <option value="維持">僅維持</option>
         </select>
       </div>
-
       <div id="historyList" class="history-list"></div>
-
       <div class="drawer-footer">
         <button class="btn primary" onclick="closeHistoryModal()">關閉</button>
       </div>
@@ -1943,40 +1658,22 @@
   <div id="drawerBackdrop" class="drawer-backdrop" onclick="if(event.target===this) closeEvalModal()">
     <div class="drawer">
       <h2 id="drawerTitle">考核與判定：林志豪</h2>
-
       <div class="member-profile-card">
         <div id="profileRoleNumber" class="member-profile-row">身分：裁判員（背號 #18）</div>
         <div id="profileSysGrade" class="member-profile-row">目前等級：聯盟：銀・棒協：B</div>
         <div id="profileTargetGrade" class="member-profile-row">此次指定結果：維持現有銀級</div>
       </div>
-
       <div class="score-breakdown-box">
-        <div class="score-breakdown-row">
-          <span>上課完成度（10%）</span>
-          <b id="sbCourse">0 / 10</b>
-        </div>
-        <div class="score-breakdown-row">
-          <span>證照等級（10%，聯盟＋棒協）</span>
-          <b id="sbCert">0 / 10</b>
-        </div>
-        <div class="score-breakdown-row">
-          <span>出勤與站場經歷（60%，含遲到／缺席扣分）</span>
-          <b id="sbAtt">0 / 60</b>
-        </div>
+        <div class="score-breakdown-row"><span>上課完成度（10%）</span><b id="sbCourse">0 / 10</b></div>
+        <div class="score-breakdown-row"><span>證照等級（10%，聯盟＋棒協）</span><b id="sbCert">0 / 10</b></div>
+        <div class="score-breakdown-row"><span>出勤與站場經歷（60%，含遲到／缺席扣分）</span><b id="sbAtt">0 / 60</b></div>
         <div class="score-breakdown-row">
           <label for="fChiefScore" style="font-size:12px;font-weight:800;color:#1e293b;">裁判長／紀錄長評分（20%，0～20）</label>
           <input id="fChiefScore" type="number" min="0" max="20" step="0.5" style="width:92px;text-align:right;font-weight:900;border:1px solid #cbd5e1;border-radius:7px;padding:4px 8px;" oninput="onCriteriaChange()" />
         </div>
-        <div class="score-breakdown-row">
-          <span>遲到／缺席扣分合計</span>
-          <b id="sbPenalty" style="color:#b91c1c;">-0 分</b>
-        </div>
-        <div class="score-breakdown-total">
-          <span>年度評鑑總分（100%）</span>
-          <span id="sbTotalWrap"><b id="sbTotal">0</b> 分</span>
-        </div>
+        <div class="score-breakdown-row"><span>遲到／缺席扣分合計</span><b id="sbPenalty" style="color:#b91c1c;">-0 分</b></div>
+        <div class="score-breakdown-total"><span>年度評鑑總分（100%）</span><span id="sbTotalWrap"><b id="sbTotal">0</b> 分</span></div>
       </div>
-
       <div class="form-group">
         <label for="fAssessor">考核主責（裁判長／紀錄長）</label>
         <select id="fAssessor">
@@ -1984,7 +1681,6 @@
           <option value="紀錄長">紀錄長</option>
         </select>
       </div>
-
       <div class="form-group">
         <label for="fSuitability">盃賽強度適性</label>
         <select id="fSuitability" onchange="onCriteriaChange()">
@@ -1993,12 +1689,10 @@
           <option value="可排高強度賽事">可排高強度賽事（可支援高強度盃賽／關鍵戰役）</option>
         </select>
       </div>
-
       <div class="form-group">
         <label for="fAdj">手動給予升／降級（金 ＞ 銀 ＞ 銅 ＞ 育成・立即生效）</label>
         <select id="fAdj" onchange="onCriteriaChange()"></select>
       </div>
-
       <div class="form-group">
         <div class="form-group-header">
           <label for="fNote">考核觀察重點／評語（改選單自動帶入，可自行修改）</label>
@@ -2006,7 +1700,6 @@
         </div>
         <textarea id="fNote" rows="4" oninput="userEditedNote = true" placeholder="填寫判決／紀錄觀察重點或升／降級理由..."></textarea>
       </div>
-
       <div class="drawer-footer">
         <button class="btn" onclick="closeEvalModal()">取消</button>
         <button class="btn primary" onclick="saveEval()">儲存判定（立即生效）</button>
@@ -2018,12 +1711,10 @@
   <div id="batchBackdrop" class="drawer-backdrop" onclick="if(event.target===this) closeBatchModal()">
     <div class="drawer">
       <h2>☑️ 批次審核</h2>
-
       <div class="member-profile-card">
         <div id="batchScopeInfo" class="member-profile-row">適用範圍：目前篩選清單人員</div>
         <div id="batchSelectedCount" class="member-profile-row">已勾選：0 人（下方逐人獨立設定，最後一次送出更新）</div>
       </div>
-
       <div class="form-group">
         <div class="form-group-header">
           <label>1. 勾選要處理的人員</label>
@@ -2046,12 +1737,10 @@
         </div>
         <div id="batchCheckList" class="batch-check-list"></div>
       </div>
-
       <div class="form-group">
         <label>2. 已勾選人員各自獨立設定（適性／升、降級／裁判長或紀錄長評分 0～20／評語）</label>
         <div id="batchIndividualList" class="batch-individual-list"></div>
       </div>
-
       <div class="drawer-footer">
         <button class="btn" onclick="closeBatchModal()">取消</button>
         <button class="btn primary" onclick="saveBatchEval()">送出更新（立即生效）</button>
@@ -2059,10 +1748,51 @@
     </div>
   </div>
 
+  <!-- 新增人員抽屜 -->
+  <div id="addMemberBackdrop" class="drawer-backdrop" onclick="if(event.target===this) closeAddMemberModal()">
+    <div class="drawer">
+      <h2>+ 新增考核人員</h2>
+      <div class="form-group"><label for="nmName">姓名</label><input id="nmName" type="text" placeholder="例如：王大明" /></div>
+      <div class="form-group"><label for="nmNumber">背號／編號</label><input id="nmNumber" type="text" placeholder="例如：#42 或 R15" /></div>
+      <div class="form-group">
+        <label for="nmRole">角色</label>
+        <select id="nmRole">
+          <option value="UMPIRE">裁判員</option>
+          <option value="SCORER">紀錄員</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="nmSysGrade">聯盟級別</label>
+        <select id="nmSysGrade">
+          <option value="育成">育成</option>
+          <option value="銅">銅</option>
+          <option value="銀">銀</option>
+          <option value="金">金</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="nmCtba">中華民國棒球協會證照</label>
+        <select id="nmCtba">
+          <option value="">無</option>
+          <option value="C">C</option>
+          <option value="B">B</option>
+          <option value="A">A</option>
+        </select>
+      </div>
+      <div class="form-group"><label for="nmChief">初始主管自評分數（0～20）</label><input id="nmChief" type="number" min="0" max="20" step="0.5" value="12" /></div>
+      <div class="form-group"><label for="nmTenure">考核年資（年，未滿3年不套用連3年升降）</label><input id="nmTenure" type="number" min="0" max="30" step="1" value="1" /></div>
+      <div class="drawer-footer">
+        <button class="btn" onclick="closeAddMemberModal()">取消</button>
+        <button class="btn primary" onclick="saveNewMember()">新增並儲存</button>
+      </div>
+    </div>
+  </div>
+  <div id="toastMsg" class="toast-msg"></div>
+
   <script>
     const GRADE_RANK = { '金': 3, '銀': 2, '銅': 1, '育成': 0 };
-    const REF_PROMOTE_THRESHOLD = 80; // >= 80 分可參考晉級
-    const PROMOTE_THRESHOLD = 85;     // >= 85 分可推薦晉級
+    const REF_PROMOTE_THRESHOLD = 80;
+    const PROMOTE_THRESHOLD = 85;
 
     function formatGradeLabel(grade) { return grade === '育成' ? '育成' : `${grade}級`; }
     function formatLeagueShort(grade) { return `聯盟：${grade}`; }
@@ -2093,12 +1823,10 @@
       `;
     }
 
-    // 第 1 點：出勤／上課只顯示完成數，有遲到／缺席才用括號呈現
     function formatAttCourseHtml(member) {
       const attDone = member.attendanceDone ?? member.attendanceTotal ?? 0;
       const attLate = member.attendanceLate ?? 0;
       const attAbsent = member.attendanceAbsent ?? member.absentCount ?? 0;
-
       const attFlags = [];
       if (attLate > 0) attFlags.push(`遲${attLate}`);
       if (attAbsent > 0) attFlags.push(`缺${attAbsent}`);
@@ -2107,7 +1835,6 @@
       const courseDone = member.courseDone ?? member.courseCount ?? 0;
       const courseLate = member.courseLate ?? 0;
       const courseAbsent = member.courseAbsent ?? member.courseMissed ?? 0;
-
       const courseFlags = [];
       if (courseLate > 0) courseFlags.push(`遲${courseLate}`);
       if (courseAbsent > 0) courseFlags.push(`缺${courseAbsent}`);
@@ -2115,51 +1842,32 @@
 
       return `
         <div class="ac-list">
-          <div class="ac-line">
-            <span class="ac-label">出勤</span>
-            <span><b>${attDone} 場</b>${attSuffix}</span>
-          </div>
-          <div class="ac-line">
-            <span class="ac-label">上課</span>
-            <span><b>${courseDone} 堂</b>${courseSuffix}</span>
-          </div>
+          <div class="ac-line"><span class="ac-label">出勤</span><span><b>${attDone} 場</b>${attSuffix}</span></div>
+          <div class="ac-line"><span class="ac-label">上課</span><span><b>${courseDone} 堂</b>${courseSuffix}</span></div>
         </div>
       `;
     }
 
-    // 第 2 點：站場經歷（緊湊省空間、不撐寬，含各組與裁判＋紀錄兼任站位數據）
     function formatStationExpHtml(member) {
       const m = member.cupExp?.major || { regular: 0, post: 0, season: 0, total: 0 };
       const n = member.cupExp?.minor || { regular: 0, post: 0, season: 0, total: 0 };
       const dev = member.cupExp?.dev ?? 0;
       const pos = normalizePosExp(member);
-
       const chip = (l, v, extra = '') => `<span class="pos-chip ${extra} ${v === 0 ? 'zero' : ''}">${l} <b>${v}</b></span>`;
       const posChips = `
         ${chip('PU', pos.PU)}${chip('1B', pos.B1)}${chip('2B', pos.B2)}${chip('3B', pos.B3)}
         ${chip('主紀', pos.MAIN, 'scorer-chip')}${chip('影像', pos.VIDEO, 'scorer-chip')}${chip('見習', pos.TRAINEE, 'scorer-chip')}
       `;
-
       return `
         <div class="station-list">
-          <div class="station-line">
-            <span class="station-name">大聯盟</span>
-            <span class="station-val">例<b>${m.regular}</b><span class="station-sep">·</span>季後<b>${m.post}</b><span class="station-sep">·</span>季軍<b>${m.season}</b><span class="station-sep">·</span>總冠<b>${m.total}</b></span>
-          </div>
-          <div class="station-line">
-            <span class="station-name">小聯盟</span>
-            <span class="station-val">例<b>${n.regular}</b><span class="station-sep">·</span>季後<b>${n.post}</b><span class="station-sep">·</span>季軍<b>${n.season}</b><span class="station-sep">·</span>總冠<b>${n.total}</b></span>
-          </div>
-          <div class="station-line">
-            <span class="station-name">育成組</span>
-            <span class="station-val">例<b>${dev}</b></span>
-          </div>
+          <div class="station-line"><span class="station-name">大聯盟</span><span class="station-val">例<b>${m.regular}</b><span class="station-sep">·</span>季後<b>${m.post}</b><span class="station-sep">·</span>季軍<b>${m.season}</b><span class="station-sep">·</span>總冠<b>${m.total}</b></span></div>
+          <div class="station-line"><span class="station-name">小聯盟</span><span class="station-val">例<b>${n.regular}</b><span class="station-sep">·</span>季後<b>${n.post}</b><span class="station-sep">·</span>季軍<b>${n.season}</b><span class="station-sep">·</span>總冠<b>${n.total}</b></span></div>
+          <div class="station-line"><span class="station-name">育成組</span><span class="station-val">例<b>${dev}</b></span></div>
           <div class="station-pos-row">${posChips}</div>
         </div>
       `;
     }
 
-    // 手機版站場經歷矩陣表格（依圖示格式＋同類字色一致）
     function formatMobileStationMatrixHtml(member) {
       const m = member.cupExp?.major || { regular: 0, post: 0, season: 0, total: 0 };
       const n = member.cupExp?.minor || { regular: 0, post: 0, season: 0, total: 0 };
@@ -2188,7 +1896,6 @@
         { label: '見習', val: pos.TRAINEE },
         { label: '影像', val: pos.VIDEO }
       ];
-
       const rowDefs = [
         { lbl: '例行', vals: [mReg, nReg, dev], isTotal: false },
         { lbl: '季後', vals: [mPost, nPost, null], isTotal: false },
@@ -2197,14 +1904,9 @@
       ];
 
       const bodyHtml = rowDefs.map((r, idx) => {
-        const leagueCells = r.vals.map(v => {
-          if (v === null) return `<td class="m-na">—</td>`;
-          return cell(v, 'm-val-hi');
-        }).join('');
-
+        const leagueCells = r.vals.map(v => v === null ? `<td class="m-na">—</td>` : cell(v, 'm-val-hi')).join('');
         const u = umpRows[idx];
         const umpCells = `<th class="m-hdr-ump ${r.isTotal ? 'm-total-ump' : ''}">${u.label}</th>${cell(u.val, 'm-pos-val')}`;
-
         let scCells = '';
         if (idx < scRows.length) {
           const s = scRows[idx];
@@ -2212,32 +1914,19 @@
         } else {
           scCells = `<th class="m-empty-cell"></th><td class="m-empty-cell"></td>`;
         }
-
         return `<tr class="${r.isTotal ? 'm-total-row' : ''}"><th class="m-lbl-col">${r.lbl}</th>${leagueCells}${umpCells}${scCells}</tr>`;
       }).join('');
 
       return `
         <table class="m-station-matrix" aria-label="${member.name} 站場經歷矩陣">
           <colgroup>
-            <col style="width:10%;">
-            <col style="width:12%;">
-            <col style="width:12%;">
-            <col style="width:10%;">
-            <col style="width:11%;">
-            <col style="width:11%;">
-            <col style="width:12.5%;">
-            <col style="width:12.5%;">
+            <col style="width:10%;"><col style="width:12%;"><col style="width:12%;"><col style="width:10%;">
+            <col style="width:11%;"><col style="width:11%;"><col style="width:12.5%;"><col style="width:12.5%;">
           </colgroup>
           <thead>
             <tr>
-              <th></th>
-              <th>大聯盟</th>
-              <th>小聯盟</th>
-              <th>育成</th>
-              <th></th>
-              <th class="m-hdr-ump">裁判</th>
-              <th></th>
-              <th class="m-hdr-sc">紀錄</th>
+              <th></th><th>大聯盟</th><th>小聯盟</th><th>育成</th>
+              <th></th><th class="m-hdr-ump">裁判</th><th></th><th class="m-hdr-sc">紀錄</th>
             </tr>
           </thead>
           <tbody>${bodyHtml}</tbody>
@@ -2245,7 +1934,6 @@
       `;
     }
 
-    // 證照等級分數（10%：聯盟 6 分 + 棒協 4 分）
     function calcCertScore(member) {
       const leagueMap = { '金': 6, '銀': 4.5, '銅': 3, '育成': 1.5 };
       const ctbaMap = { 'A': 4, 'B': 3, 'C': 2, '': 0 };
@@ -2254,7 +1942,6 @@
       return Number(Math.min(10, lScore + cScore).toFixed(1));
     }
 
-    // 100 分制評分計算（上課 10% + 證照 10% + 出勤與站場 60% + 裁判長／紀錄長 20%，遲到／缺席扣分）
     function calcMemberScore(member, chiefScoreOverride = null) {
       const attDone = Number(member.attendanceDone ?? 0);
       const attLate = Number(member.attendanceLate ?? 0);
@@ -2267,14 +1954,9 @@
       const attPenalty = attLate * 1.5 + attAbsent * 4.0;
       const totalPenalty = Number((coursePenalty + attPenalty).toFixed(1));
 
-      // 上課完成度（10%）
-      const courseRaw = Math.min(10, courseDone * 2.0 - coursePenalty);
-      const courseScore = Math.max(0, Number(courseRaw.toFixed(1)));
-
-      // 證照等級（10%）
+      const courseScore = Math.max(0, Number(Math.min(10, courseDone * 2.0 - coursePenalty).toFixed(1)));
       const certScore = calcCertScore(member);
 
-      // 出勤與站場經歷（60%）
       const major = member.cupExp?.major || { regular: 0, post: 0, season: 0, total: 0 };
       const minor = member.cupExp?.minor || { regular: 0, post: 0, season: 0, total: 0 };
       const dev = Number(member.cupExp?.dev ?? 0);
@@ -2293,30 +1975,22 @@
         attPenalty;
       const attScore = Math.min(60, Math.max(0, Number(attRaw.toFixed(1))));
 
-      // 裁判長／紀錄長評分（20%）
       const defaultChief = member.chiefScore !== undefined ? member.chiefScore : 16;
       const rawChief = chiefScoreOverride !== null && chiefScoreOverride !== undefined && chiefScoreOverride !== ''
         ? Number(chiefScoreOverride)
         : Number(defaultChief);
       const chiefScore = Math.min(20, Math.max(0, Number((isNaN(rawChief) ? 0 : rawChief).toFixed(1))));
-
       const total = Number((courseScore + certScore + attScore + chiefScore).toFixed(1));
-      const canRecommendPromote = total >= PROMOTE_THRESHOLD;
-      const canRefPromote = total >= REF_PROMOTE_THRESHOLD;
 
       return {
-        courseScore,
-        certScore,
-        attScore,
-        chiefScore,
-        totalPenalty,
-        total,
-        canRefPromote,
-        canRecommendPromote
+        courseScore, certScore, attScore, chiefScore, totalPenalty, total,
+        canRefPromote: total >= REF_PROMOTE_THRESHOLD,
+        canRecommendPromote: total >= PROMOTE_THRESHOLD
       };
     }
 
     function formatKeepLabel(grade) { return grade === '育成' ? '維持育成' : `維持現有${grade}級`; }
+    function isKeepAction(adj) { return !adj || adj.startsWith('維持'); }
     function parseTargetGrade(adj) {
       if (!adj || isKeepAction(adj)) return null;
       const target = adj.replace(/^(升級為|降級為)\s*/, '').trim();
@@ -2328,141 +2002,11 @@
     }
 
     const sampleMembers = [
-      {
-        id: 1,
-        role: 'UMPIRE',
-        roleLabel: '裁判員',
-        name: '林志豪',
-        number: '#18',
-        ctbaGrade: 'B',
-        sysGrade: '銀',
-        attendanceTotal: 28,
-        attendanceDone: 27,
-        attendanceLate: 1,
-        attendanceAbsent: 0,
-        courseCount: 4,
-        courseLate: 0,
-        courseAbsent: 0,
-        chiefScore: 11.5,
-        cupExp: {
-          major: { regular: 1, post: 0, season: 1, total: 2 },
-          minor: { regular: 11, post: 1, season: 12, total: 24 },
-          dev: 14
-        },
-        posExp: { PU: 7, B1: 8, B2: 6, B3: 6, MAIN: 0, VIDEO: 0, TRAINEE: 0 },
-        suitability: '累積經驗中',
-        adj: '維持現有銀級',
-        assessor: '裁判長',
-        note: '場數夠但大聯盟與季後經驗少，建議先安排小聯盟與育成組場次練場。'
-      },
-      {
-        id: 2,
-        role: 'UMPIRE',
-        roleLabel: '裁判員',
-        name: '陳冠宇',
-        number: '#07',
-        ctbaGrade: 'A',
-        sysGrade: '銀',
-        attendanceTotal: 46,
-        attendanceDone: 46,
-        attendanceLate: 0,
-        attendanceAbsent: 0,
-        courseCount: 6,
-        courseLate: 0,
-        courseAbsent: 0,
-        chiefScore: 14,
-        cupExp: {
-          major: { regular: 14, post: 5, season: 19, total: 38 },
-          minor: { regular: 18, post: 3, season: 21, total: 42 },
-          dev: 6
-        },
-        posExp: { PU: 18, B1: 10, B2: 9, B3: 9, MAIN: 0, VIDEO: 0, TRAINEE: 0 },
-        suitability: '可排高強度賽事',
-        adj: '升級為 金',
-        assessor: '裁判長',
-        note: '大聯盟季後與例行賽事抗壓穩定，手動核定升級為金。'
-      },
-      {
-        id: 3,
-        role: 'SCORER',
-        roleLabel: '紀錄員',
-        name: '張雅婷',
-        number: 'R03',
-        ctbaGrade: 'B',
-        sysGrade: '銀',
-        attendanceTotal: 31,
-        attendanceDone: 30,
-        attendanceLate: 1,
-        attendanceAbsent: 0,
-        courseCount: 5,
-        courseLate: 0,
-        courseAbsent: 0,
-        chiefScore: 13.5,
-        cupExp: {
-          major: { regular: 8, post: 2, season: 10, total: 20 },
-          minor: { regular: 14, post: 2, season: 16, total: 32 },
-          dev: 5
-        },
-        posExp: { PU: 0, B1: 0, B2: 0, B3: 0, MAIN: 19, VIDEO: 7, TRAINEE: 4 },
-        suitability: '可排高強度賽事',
-        adj: '升級為 金',
-        assessor: '紀錄長',
-        note: '守備失誤與投手自責分認定精準，可扛大聯盟盃賽，手動核定升級為金。'
-      },
-      {
-        id: 4,
-        role: 'SCORER',
-        roleLabel: '紀錄員',
-        name: '黃柏翰',
-        number: 'R11',
-        ctbaGrade: '',
-        sysGrade: '銅',
-        attendanceTotal: 12,
-        attendanceDone: 10,
-        attendanceLate: 2,
-        attendanceAbsent: 1,
-        courseCount: 2,
-        courseLate: 0,
-        courseAbsent: 1,
-        chiefScore: 8,
-        cupExp: {
-          major: { regular: 0, post: 0, season: 0, total: 0 },
-          minor: { regular: 4, post: 0, season: 4, total: 8 },
-          dev: 8
-        },
-        posExp: { PU: 0, B1: 0, B2: 0, B3: 0, MAIN: 4, VIDEO: 3, TRAINEE: 3 },
-        suitability: '適合一般賽事',
-        adj: '降級為 育成',
-        assessor: '紀錄長',
-        note: '近期出勤異動較多且缺一堂紀錄課程，手動調整為育成。'
-      },
-      {
-        id: 5,
-        role: 'UMPIRE',
-        roleLabel: '裁判員',
-        name: '周宇軒',
-        number: '#29',
-        ctbaGrade: 'C',
-        sysGrade: '育成',
-        attendanceTotal: 6,
-        attendanceDone: 6,
-        attendanceLate: 0,
-        attendanceAbsent: 0,
-        courseCount: 2,
-        courseLate: 0,
-        courseAbsent: 0,
-        chiefScore: 11,
-        cupExp: {
-          major: { regular: 0, post: 0, season: 0, total: 0 },
-          minor: { regular: 0, post: 0, season: 0, total: 0 },
-          dev: 6
-        },
-        posExp: { PU: 2, B1: 2, B2: 1, B3: 1, MAIN: 0, VIDEO: 0, TRAINEE: 0 },
-        suitability: '累積經驗中',
-        adj: '升級為 銅',
-        assessor: '裁判長',
-        note: '育成組場次與講習皆達標，核定升級為銅級。'
-      }
+      { id: 1, role: 'UMPIRE', roleLabel: '裁判員', name: '林志豪', number: '#18', ctbaGrade: 'B', sysGrade: '銀', attendanceTotal: 28, attendanceDone: 27, attendanceLate: 1, attendanceAbsent: 0, courseCount: 4, courseLate: 0, courseAbsent: 0, chiefScore: 11.5, cupExp: { major: { regular: 1, post: 0, season: 1, total: 2 }, minor: { regular: 11, post: 1, season: 12, total: 24 }, dev: 14 }, posExp: { PU: 7, B1: 8, B2: 6, B3: 6, MAIN: 0, VIDEO: 0, TRAINEE: 0 }, suitability: '累積經驗中', adj: '維持現有銀級', assessor: '裁判長', note: '場數夠但大聯盟與季後經驗少，建議先安排小聯盟與育成組場次練場。' },
+      { id: 2, role: 'UMPIRE', roleLabel: '裁判員', name: '陳冠宇', number: '#07', ctbaGrade: 'A', sysGrade: '銀', attendanceTotal: 46, attendanceDone: 46, attendanceLate: 0, attendanceAbsent: 0, courseCount: 6, courseLate: 0, courseAbsent: 0, chiefScore: 14, cupExp: { major: { regular: 14, post: 5, season: 19, total: 38 }, minor: { regular: 18, post: 3, season: 21, total: 42 }, dev: 6 }, posExp: { PU: 18, B1: 10, B2: 9, B3: 9, MAIN: 0, VIDEO: 0, TRAINEE: 0 }, suitability: '可排高強度賽事', adj: '升級為 金', assessor: '裁判長', note: '大聯盟季後與例行賽事抗壓穩定，手動核定升級為金。' },
+      { id: 3, role: 'SCORER', roleLabel: '紀錄員', name: '張雅婷', number: 'R03', ctbaGrade: 'B', sysGrade: '銀', attendanceTotal: 31, attendanceDone: 30, attendanceLate: 1, attendanceAbsent: 0, courseCount: 5, courseLate: 0, courseAbsent: 0, chiefScore: 13.5, cupExp: { major: { regular: 8, post: 2, season: 10, total: 20 }, minor: { regular: 14, post: 2, season: 16, total: 32 }, dev: 5 }, posExp: { PU: 0, B1: 0, B2: 0, B3: 0, MAIN: 19, VIDEO: 7, TRAINEE: 4 }, suitability: '可排高強度賽事', adj: '升級為 金', assessor: '紀錄長', note: '守備失誤與投手自責分認定精準，可扛大聯盟盃賽，手動核定升級為金。' },
+      { id: 4, role: 'SCORER', roleLabel: '紀錄員', name: '黃柏翰', number: 'R11', ctbaGrade: '', sysGrade: '銅', attendanceTotal: 12, attendanceDone: 10, attendanceLate: 2, attendanceAbsent: 1, courseCount: 2, courseLate: 0, courseAbsent: 1, chiefScore: 8, cupExp: { major: { regular: 0, post: 0, season: 0, total: 0 }, minor: { regular: 4, post: 0, season: 4, total: 8 }, dev: 8 }, posExp: { PU: 0, B1: 0, B2: 0, B3: 0, MAIN: 4, VIDEO: 3, TRAINEE: 3 }, suitability: '適合一般賽事', adj: '降級為 育成', assessor: '紀錄長', note: '近期出勤異動較多且缺一堂紀錄課程，手動調整為育成。' },
+      { id: 5, role: 'UMPIRE', roleLabel: '裁判員', name: '周宇軒', number: '#29', ctbaGrade: 'C', sysGrade: '育成', attendanceTotal: 6, attendanceDone: 6, attendanceLate: 0, attendanceAbsent: 0, courseCount: 2, courseLate: 0, courseAbsent: 0, chiefScore: 11, cupExp: { major: { regular: 0, post: 0, season: 0, total: 0 }, minor: { regular: 0, post: 0, season: 0, total: 0 }, dev: 6 }, posExp: { PU: 2, B1: 2, B2: 1, B3: 1, MAIN: 0, VIDEO: 0, TRAINEE: 0 }, suitability: '累積經驗中', adj: '升級為 銅', assessor: '裁判長', note: '育成組場次與講習皆達標，核定升級為銅級。' }
     ];
     sampleMembers.forEach((m, idx) => {
       if (m.tenureYears === undefined) m.tenureYears = [4, 5, 4, 3, 1][idx] ?? 3;
@@ -2491,20 +2035,14 @@
     let activeKpiFilter = { group: null, val: null };
 
     function toggleKpiFilter(group, val) {
-      if (activeKpiFilter.group === group && activeKpiFilter.val === val) {
-        activeKpiFilter = { group: null, val: null };
-      } else {
-        activeKpiFilter = { group, val };
-      }
+      activeKpiFilter = (activeKpiFilter.group === group && activeKpiFilter.val === val) ? { group: null, val: null } : { group, val };
       syncKpiActiveStates();
       applyFilters();
     }
 
     function syncKpiActiveStates() {
       document.querySelectorAll('.kpi-card').forEach(card => {
-        const g = card.getAttribute('data-kpi-group');
-        const v = card.getAttribute('data-kpi-val');
-        card.classList.toggle('active', activeKpiFilter.group === g && activeKpiFilter.val === v);
+        card.classList.toggle('active', activeKpiFilter.group === card.getAttribute('data-kpi-group') && activeKpiFilter.val === card.getAttribute('data-kpi-val'));
       });
     }
 
@@ -2530,17 +2068,9 @@
       const mm = String(now.getMonth() + 1).padStart(2, '0');
       const dd = String(now.getDate()).padStart(2, '0');
       historyRecords.unshift({
-        id: `h_${Date.now()}_${member.id}`,
-        year: yyyy,
-        date: `${yyyy}-${mm}-${dd}`,
-        memberId: member.id,
-        fromGrade: prevGrade,
-        toGrade: nextGrade,
-        adj: nextAdj,
-        suitability: nextSuit,
-        assessor: nextAssessor,
-        score: totalScore,
-        note: nextNote
+        id: `h_${Date.now()}_${member.id}`, year: yyyy, date: `${yyyy}-${mm}-${dd}`,
+        memberId: member.id, fromGrade: prevGrade, toGrade: nextGrade, adj: nextAdj,
+        suitability: nextSuit, assessor: nextAssessor, score: totalScore, note: nextNote
       });
     }
 
@@ -2556,29 +2086,24 @@
       document.getElementById('historyBackdrop').classList.add('open');
     }
 
-    function closeHistoryModal() {
-      document.getElementById('historyBackdrop').classList.remove('open');
-    }
+    function closeHistoryModal() { document.getElementById('historyBackdrop').classList.remove('open'); }
 
     function renderHistoryList() {
       if (historyMemberId === null) return;
       const yearVal = document.getElementById('hFilterYear').value;
       const typeVal = document.getElementById('hFilterType').value;
-
       const filtered = historyRecords.filter(rec => {
         if (Number(rec.memberId) !== Number(historyMemberId)) return false;
         if (yearVal && rec.year !== yearVal) return false;
         if (typeVal && !String(rec.adj || '').startsWith(typeVal)) return false;
         return true;
       });
-
       document.getElementById('historyCountSummary').textContent = `符合條件紀錄：${filtered.length} 筆`;
       const listEl = document.getElementById('historyList');
       if (!filtered.length) {
         listEl.innerHTML = `<div class="batch-empty-hint">該員在此篩選條件下尚無歷年紀錄。</div>`;
         return;
       }
-
       listEl.innerHTML = filtered.map(rec => `
         <div class="history-item">
           <div class="history-item-top">
@@ -2595,38 +2120,24 @@
       `).join('');
     }
 
-    function getCurrentMember() {
-      return sampleMembers.find(x => Number(x.id) === Number(editingId)) || null;
-    }
-
-    function isKeepAction(adj) {
-      return !adj || adj.startsWith('維持');
-    }
+    function getCurrentMember() { return sampleMembers.find(x => Number(x.id) === Number(editingId)) || null; }
 
     function getAdjOptionsHtmlForGrade(grade, selectedAdj) {
       const rank = GRADE_RANK[grade] ?? 2;
       const keepVal = formatKeepLabel(grade);
-
       const upOptions = [];
       if (rank < 3) upOptions.push('升級為 金');
       if (rank < 2) upOptions.push('升級為 銀');
       if (rank < 1) upOptions.push('升級為 銅');
-
       const downOptions = [];
       if (rank > 2) downOptions.push('降級為 銀');
       if (rank > 1) downOptions.push('降級為 銅');
       if (rank > 0) downOptions.push('降級為 育成');
-
       const allValid = [keepVal, ...upOptions, ...downOptions];
       const finalValue = (selectedAdj && allValid.includes(selectedAdj)) ? selectedAdj : keepVal;
-
       let html = `<optgroup label="維持"><option value="${keepVal}" ${finalValue === keepVal ? 'selected' : ''}>${keepVal}</option></optgroup>`;
-      if (upOptions.length) {
-        html += `<optgroup label="手動升級">${upOptions.map(o => `<option value="${o}" ${finalValue === o ? 'selected' : ''}>${o}</option>`).join('')}</optgroup>`;
-      }
-      if (downOptions.length) {
-        html += `<optgroup label="手動降級">${downOptions.map(o => `<option value="${o}" ${finalValue === o ? 'selected' : ''}>${o}</option>`).join('')}</optgroup>`;
-      }
+      if (upOptions.length) html += `<optgroup label="手動升級">${upOptions.map(o => `<option value="${o}" ${finalValue === o ? 'selected' : ''}>${o}</option>`).join('')}</optgroup>`;
+      if (downOptions.length) html += `<optgroup label="手動降級">${downOptions.map(o => `<option value="${o}" ${finalValue === o ? 'selected' : ''}>${o}</option>`).join('')}</optgroup>`;
       return { html, value: finalValue };
     }
 
@@ -2641,19 +2152,12 @@
       const isScorer = role === 'SCORER';
       const domainFocus = isScorer ? '紀錄精準度與臨場應變' : '判決節奏與臨場抗壓';
       const practiceAction = isScorer ? '累積實戰紀錄經驗' : '累積實戰判決與站位輪轉經驗';
-
-      let suitPhrase = '';
-      if (suitability === '可排高強度賽事') {
-        suitPhrase = `目前${domainFocus}已達高強度賽事需求，可排高強度賽事與關鍵戰役`;
-      } else if (suitability === '累積經驗中') {
-        suitPhrase = `目前仍在${practiceAction}階段，建議先安排一般或中低強度場次累積經驗`;
-      } else {
-        suitPhrase = `目前適合一般賽事，可依賽事強度與場次需求妥善排班`;
-      }
-
-      if (isKeepAction(adj)) {
-        return `${suitPhrase}，${grade === '育成' ? '本次維持育成' : `本次維持現有${grade}級`}。`;
-      }
+      let suitPhrase = suitability === '可排高強度賽事'
+        ? `目前${domainFocus}已達高強度賽事需求，可排高強度賽事與關鍵戰役`
+        : suitability === '累積經驗中'
+          ? `目前仍在${practiceAction}階段，建議先安排一般或中低強度場次累積經驗`
+          : `目前適合一般賽事，可依賽事強度與場次需求妥善排班`;
+      if (isKeepAction(adj)) return `${suitPhrase}，${grade === '育成' ? '本次維持育成' : `本次維持現有${grade}級`}。`;
       const target = parseTargetGrade(adj);
       const targetText = target === '育成' ? '育成' : `${target}級`;
       if (adj.startsWith('升級為')) return `${suitPhrase}，經考核核定升級為${targetText}。`;
@@ -2687,26 +2191,17 @@
 
     function onCriteriaChange() {
       const m = getCurrentMember();
-      const role = m ? m.role : 'UMPIRE';
-      const grade = m ? m.sysGrade : '銀';
       const suitability = document.getElementById('fSuitability').value;
       const adj = document.getElementById('fAdj').value;
       updateMemberProfileCard(m, adj);
       refreshDrawerScoreUI(m);
-      if (!userEditedNote) {
-        document.getElementById('fNote').value = generatePresetNote(role, suitability, adj, grade);
-      }
+      if (!userEditedNote) document.getElementById('fNote').value = generatePresetNote(m ? m.role : 'UMPIRE', suitability, adj, m ? m.sysGrade : '銀');
     }
 
     function resetPresetNote() {
       userEditedNote = false;
       const m = getCurrentMember();
-      document.getElementById('fNote').value = generatePresetNote(
-        m ? m.role : 'UMPIRE',
-        document.getElementById('fSuitability').value,
-        document.getElementById('fAdj').value,
-        m ? m.sysGrade : '銀'
-      );
+      document.getElementById('fNote').value = generatePresetNote(m ? m.role : 'UMPIRE', document.getElementById('fSuitability').value, document.getElementById('fAdj').value, m ? m.sysGrade : '銀');
     }
 
     function getAllowedRoleFilter() {
@@ -2720,16 +2215,9 @@
       const demoRole = document.getElementById('demoRole').value;
       const descEl = document.getElementById('roleScopeDesc');
       const badgeEl = document.getElementById('lockedScopeBadge');
-      if (demoRole === 'CHIEF_UMPIRE') {
-        descEl.textContent = '目前身分：裁判長（僅顯示裁判員資料）';
-        badgeEl.textContent = '範圍：僅裁判員';
-      } else if (demoRole === 'CHIEF_SCORER') {
-        descEl.textContent = '目前身分：紀錄長（僅顯示紀錄員資料）';
-        badgeEl.textContent = '範圍：僅紀錄員';
-      } else {
-        descEl.textContent = '目前身分：管理員（顯示全部人員）';
-        badgeEl.textContent = '範圍：裁判＋紀錄';
-      }
+      if (demoRole === 'CHIEF_UMPIRE') { descEl.textContent = '目前身分：裁判長（僅顯示裁判員資料）'; badgeEl.textContent = '範圍：僅裁判員'; }
+      else if (demoRole === 'CHIEF_SCORER') { descEl.textContent = '目前身分：紀錄長（僅顯示紀錄員資料）'; badgeEl.textContent = '範圍：僅紀錄員'; }
+      else { descEl.textContent = '目前身分：管理員（顯示全部人員）'; badgeEl.textContent = '範圍：裁判＋紀錄'; }
       applyFilters();
     }
 
@@ -2754,27 +2242,19 @@
       const roleFilter = getAllowedRoleFilter();
       const summaryLabelEl = document.getElementById('kpiSummaryLabel');
       const breakdownEl = document.getElementById('kpiRoleBreakdown');
-
-      if (roleFilter === 'UMPIRE') {
-        summaryLabelEl.textContent = '目前裁判員人數';
-        breakdownEl.style.display = 'none';
-      } else if (roleFilter === 'SCORER') {
-        summaryLabelEl.textContent = '目前紀錄員人數';
-        breakdownEl.style.display = 'none';
-      } else {
+      if (roleFilter === 'UMPIRE') { summaryLabelEl.textContent = '目前裁判員人數'; breakdownEl.style.display = 'none'; }
+      else if (roleFilter === 'SCORER') { summaryLabelEl.textContent = '目前紀錄員人數'; breakdownEl.style.display = 'none'; }
+      else {
         summaryLabelEl.textContent = '目前清單總計';
         breakdownEl.style.display = '';
         document.getElementById('kpiUmpire').textContent = baseList.filter(x => x.role === 'UMPIRE').length;
         document.getElementById('kpiScorer').textContent = baseList.filter(x => x.role === 'SCORER').length;
       }
-
       document.getElementById('kpiTotal').textContent = baseList.length;
       document.getElementById('kpiRefPromote').textContent = baseList.filter(x => calcMemberScore(x).canRefPromote).length;
       document.getElementById('kpiPromote').textContent = baseList.filter(x => calcMemberScore(x).canRecommendPromote).length;
-
       [{ key: '金', countId: 'kpiGold' }, { key: '銀', countId: 'kpiSilver' }, { key: '銅', countId: 'kpiBronze' }, { key: '育成', countId: 'kpiDev' }]
         .forEach(g => { document.getElementById(g.countId).textContent = baseList.filter(x => x.sysGrade === g.key).length; });
-
       [{ key: 'A', countId: 'kpiCtbaA' }, { key: 'B', countId: 'kpiCtbaB' }, { key: 'C', countId: 'kpiCtbaC' }, { key: '', countId: 'kpiCtbaNone' }]
         .forEach(c => { document.getElementById(c.countId).textContent = baseList.filter(x => (x.ctbaGrade || '') === c.key).length; });
     }
@@ -2790,8 +2270,7 @@
     function getTenureYears(member) {
       const t = Number(member.tenureYears);
       if (!isNaN(t) && t >= 0) return t;
-      const cnt = historyRecords.filter(r => Number(r.memberId) === Number(member.id)).length;
-      return Math.max(1, cnt);
+      return Math.max(1, historyRecords.filter(r => Number(r.memberId) === Number(member.id)).length);
     }
 
     function getThreeYearScores(member) {
@@ -2810,28 +2289,12 @@
       const allRec = !insufficientTenure && scores.every(v => v >= 85);
       const allRef = !insufficientTenure && scores.every(v => v >= 80);
       const allLow = !insufficientTenure && scores.every(v => v <= 59);
-      const fastTrack85 = cur >= 85;
-
       let code = 'KEEP', label = '維持現有等級', cls = 'ref-keep';
-      if (insufficientTenure) {
-        code = 'KEEP';
-        label = `年資未滿3年（${tenureYears}年）・維持現有等級`;
-        cls = 'ref-keep';
-      } else if (allRec) {
-        code = 'REC';
-        label = '★ 推薦晉級（連3年≥85）';
-        cls = 'ref-rec';
-      } else if (allRef) {
-        code = 'REF';
-        label = '◆ 可參考晉級（連3年≥80）';
-        cls = 'ref-ref';
-      } else if (allLow) {
-        code = 'DOWN';
-        label = '▼ 參考降級或維持（連3年≤59）';
-        cls = 'ref-down';
-      }
-
-      return { scores, tenureYears, insufficientTenure, code, label, cls, fastTrack85 };
+      if (insufficientTenure) label = `年資未滿3年（${tenureYears}年）・維持現有等級`;
+      else if (allRec) { code = 'REC'; label = '★ 推薦晉級（連3年≥85）'; cls = 'ref-rec'; }
+      else if (allRef) { code = 'REF'; label = '◆ 可參考晉級（連3年≥80）'; cls = 'ref-ref'; }
+      else if (allLow) { code = 'DOWN'; label = '▼ 參考降級或維持（連3年≤59）'; cls = 'ref-down'; }
+      return { scores, tenureYears, insufficientTenure, code, label, cls, fastTrack85: cur >= 85 };
     }
 
     function formatStreakChipsHtml(member) {
@@ -2842,11 +2305,7 @@
         const cls = v >= 85 ? 'hi' : (v >= 80 ? 'mid' : (v <= 59 ? 'lo' : ''));
         return `<td class="${cls}">${v}</td>`;
       }).join('');
-      return `
-        <table class="yr-table" aria-label="近三年考核成績">
-          <thead><tr>${headCells}</tr></thead>
-          <tbody><tr>${valCells}</tr></tbody>
-        </table>`;
+      return `<table class="yr-table" aria-label="近三年考核成績"><thead><tr>${headCells}</tr></thead><tbody><tr>${valCells}</tr></tbody></table>`;
     }
 
     function switchViewMode(mode) {
@@ -2856,16 +2315,12 @@
       document.querySelector('.table-card').style.display = isSummary ? 'none' : '';
       document.getElementById('mobileCardList').style.display = isSummary ? 'none' : '';
       document.getElementById('summaryBoard').classList.toggle('active', isSummary);
-      if (document.getElementById('summaryBoard').classList.contains('active')) renderSummaryBoard(currentFilteredList.length ? currentFilteredList : getScopedMembers());
+      if (isSummary) renderSummaryBoard(currentFilteredList.length ? currentFilteredList : getScopedMembers());
     }
 
     function renderSummaryBoard(list) {
       const rec = [], ref = [], keep = [];
-      const stat = {
-        rec: { total: 0, u: 0, s: 0 },
-        ref: { total: 0, u: 0, s: 0 },
-        keep: { total: 0, u: 0, s: 0 }
-      };
+      const stat = { rec: { total: 0, u: 0, s: 0 }, ref: { total: 0, u: 0, s: 0 }, keep: { total: 0, u: 0, s: 0 } };
       list.forEach(m => {
         const s = calcMemberScore(m);
         const st = evalStreakRecommendation(m);
@@ -2876,9 +2331,7 @@
               <span class="ref-badge ${st.cls}">${st.label}</span>
             </div>
             <div class="summary-person-meta">
-              <span>${formatCombinedGrade(m)}</span>
-              <span>本年 <b>${s.total}</b></span>
-              <span>連3年 [${st.scores.join(' / ')}]</span>
+              <span>${formatCombinedGrade(m)}</span><span>本年 <b>${s.total}</b></span><span>連3年 [${st.scores.join(' / ')}]</span>
               ${st.fastTrack85 ? '<span style="color:#b45309;">⚡當年度≥85可升級參考</span>' : ''}
             </div>
             <div style="display:flex;gap:6px;margin-top:4px;">
@@ -2889,9 +2342,7 @@
         const bucket = st.code === 'REC' ? 'rec' : (st.code === 'REF' ? 'ref' : 'keep');
         stat[bucket].total++;
         if (m.role === 'SCORER') stat[bucket].s++; else stat[bucket].u++;
-        if (bucket === 'rec') rec.push(card);
-        else if (bucket === 'ref') ref.push(card);
-        else keep.push(card);
+        if (bucket === 'rec') rec.push(card); else if (bucket === 'ref') ref.push(card); else keep.push(card);
       });
       const fmtMeta = b => `${b.total}人（裁${b.u}／記${b.s}）`;
       document.getElementById('sumRecMeta').textContent = fmtMeta(stat.rec);
@@ -2906,7 +2357,6 @@
       const q = document.getElementById('searchName').value.trim().toLowerCase();
       const suit = document.getElementById('filterSuitability').value;
       const adj = document.getElementById('filterAdj').value;
-
       const scoped = getScopedMembers();
       updateKpis(scoped);
       syncKpiActiveStates();
@@ -2920,17 +2370,14 @@
         if (suit && m.suitability !== suit) return false;
         if (adj) {
           const st = evalStreakRecommendation(m);
-          if (adj === 'STREAK_REC') { if (st.code !== 'REC') return false; }
-          else if (adj === 'STREAK_REF') { if (st.code !== 'REF') return false; }
-          else if (adj === 'STREAK_DOWN') { if (st.code !== 'DOWN') return false; }
-          else if (adj === 'YEAR_85_FAST') { if (!st.fastTrack85) return false; }
-          else if (adj === 'REF_PROMOTE') { if (!s.canRefPromote) return false; }
-          else if (adj === 'RECOMMEND_PROMOTE') { if (!s.canRecommendPromote) return false; }
-          else if (adj === '維持現有級別') {
-            if (!isKeepAction(m.adj)) return false;
-          } else if (m.adj !== adj) {
-            return false;
-          }
+          if (adj === 'STREAK_REC' && st.code !== 'REC') return false;
+          else if (adj === 'STREAK_REF' && st.code !== 'REF') return false;
+          else if (adj === 'STREAK_DOWN' && st.code !== 'DOWN') return false;
+          else if (adj === 'YEAR_85_FAST' && !st.fastTrack85) return false;
+          else if (adj === 'REF_PROMOTE' && !s.canRefPromote) return false;
+          else if (adj === 'RECOMMEND_PROMOTE' && !s.canRecommendPromote) return false;
+          else if (adj === '維持現有級別' && !isKeepAction(m.adj)) return false;
+          else if (!['STREAK_REC','STREAK_REF','STREAK_DOWN','YEAR_85_FAST','REF_PROMOTE','RECOMMEND_PROMOTE','維持現有級別'].includes(adj) && m.adj !== adj) return false;
         }
         return true;
       });
@@ -2938,29 +2385,20 @@
 
       document.getElementById('evalTbody').innerHTML = list.map(m => {
         const s = calcMemberScore(m);
+        const st = evalStreakRecommendation(m);
+        const roleCls = m.role === 'SCORER' ? 'is-scorer' : '';
         return `
-        <tr>
-          <td class="nowrap">
-            <b>${m.name}</b> <span style="color:#64748b; font-size:12px;">${m.number}</span>
-            <span class="sub-stat">${m.roleLabel}</span>
-          </td>
+        <tr class="${roleCls}">
+          <td class="nowrap"><b>${m.name}</b> <span style="color:#64748b; font-size:12px;">${m.number}</span><span class="sub-stat">${m.roleLabel}</span></td>
           <td class="nowrap">${formatDesktopGradeStack(m)}</td>
           <td class="nowrap">${formatAttCourseHtml(m)}</td>
           <td class="nowrap">${formatStationExpHtml(m)}</td>
           <td>
-            <div class="suit-score-line">
-              ${badgeSuit(m.suitability)}
-              <span class="score-pill ${s.canRecommendPromote ? 'promote' : ''}">${s.total} 分</span>
-            </div>
-            <div class="ref-badge-row">
-              <span class="ref-badge ${evalStreakRecommendation(m).cls}" title="${evalStreakRecommendation(m).label}">${evalStreakRecommendation(m).label}</span>
-            </div>
+            <div class="suit-score-line">${badgeSuit(m.suitability)}<span class="score-pill ${s.canRecommendPromote ? 'promote' : ''}">${s.total} 分</span></div>
+            <div class="ref-badge-row"><span class="ref-badge ${st.cls}" title="${st.label}">${st.label}</span></div>
             ${formatStreakChipsHtml(m)}
           </td>
-          <td>
-            <div>${badgeAdj(m.adj)}</div>
-            <div class="eval-note">由${m.assessor}評：${m.note}</div>
-          </td>
+          <td><div>${badgeAdj(m.adj)}</div><div class="eval-note">由${m.assessor}評：${m.note}</div></td>
           <td class="sticky-action">
             <div class="action-group">
               <button class="btn" onclick="openEvalModal(${m.id})">考核／判定</button>
@@ -2973,25 +2411,18 @@
       document.getElementById('mobileCardList').innerHTML = list.map(m => {
         const s = calcMemberScore(m);
         const st = evalStreakRecommendation(m);
+        const roleCls = m.role === 'SCORER' ? 'is-scorer' : '';
         const attDone = m.attendanceDone ?? m.attendanceTotal ?? 0;
-        const attLate = m.attendanceLate ?? 0;
-        const attAbsent = m.attendanceAbsent ?? m.absentCount ?? 0;
-        const attFlags = [attLate > 0 ? `遲${attLate}` : '', attAbsent > 0 ? `缺${attAbsent}` : ''].filter(Boolean);
+        const attFlags = [m.attendanceLate > 0 ? `遲${m.attendanceLate}` : '', (m.attendanceAbsent ?? m.absentCount ?? 0) > 0 ? `缺${m.attendanceAbsent ?? m.absentCount}` : ''].filter(Boolean);
         const attSuffix = attFlags.length ? `<span class="ac-detail">（${attFlags.join(' / ')}）</span>` : '';
-
         const courseDone = m.courseDone ?? m.courseCount ?? 0;
-        const courseLate = m.courseLate ?? 0;
-        const courseAbsent = m.courseAbsent ?? m.courseMissed ?? 0;
-        const courseFlags = [courseLate > 0 ? `遲${courseLate}` : '', courseAbsent > 0 ? `缺${courseAbsent}` : ''].filter(Boolean);
+        const courseFlags = [m.courseLate > 0 ? `遲${m.courseLate}` : '', (m.courseAbsent ?? m.courseMissed ?? 0) > 0 ? `缺${m.courseAbsent ?? m.courseMissed}` : ''].filter(Boolean);
         const courseSuffix = courseFlags.length ? `<span class="ac-detail">（${courseFlags.join(' / ')}）</span>` : '';
 
         return `
-        <div class="m-card">
+        <div class="m-card ${roleCls}">
           <div class="m-card-head">
-            <div>
-              <span class="m-card-title">${m.name}</span>
-              <span class="m-card-sub">${m.number}・${m.roleLabel}</span>
-            </div>
+            <div><span class="m-card-title">${m.name}</span><span class="m-card-sub">${m.number}・${m.roleLabel}</span></div>
             <div class="m-card-actions">
               <button class="btn sm" onclick="openHistoryModal(${m.id})">歷年紀錄</button>
               <button class="btn sm" onclick="openEvalModal(${m.id})">考核／判定</button>
@@ -3001,40 +2432,18 @@
             <div class="m-box-left league ${getLeagueClass(m.sysGrade)}">${formatLeagueShort(m.sysGrade)}</div>
             <div class="m-box-left ctba ${getCtbaClass(m.ctbaGrade)}">${formatCtbaShort(m.ctbaGrade)}</div>
             <div class="m-box-right">
-              <div class="m-right-info">
-                ${badgeSuit(m.suitability)}
-                <span class="ref-badge ${st.cls}">${st.label}</span>
-              </div>
-              <div class="m-score-panel ${s.canRecommendPromote ? 'promote' : ''}">
-                <span class="m-score-lbl">總分</span>
-                <span class="m-score-val">${s.total}</span>
-              </div>
+              <div class="m-right-info">${badgeSuit(m.suitability)}<span class="ref-badge ${st.cls}">${st.label}</span></div>
+              <div class="m-score-panel ${s.canRecommendPromote ? 'promote' : ''}"><span class="m-score-lbl">總分</span><span class="m-score-val">${s.total}</span></div>
             </div>
           </div>
           <table class="m-info-table" aria-label="${m.name} 考核明細">
             <tbody>
-              <tr>
-                <th>出勤／課</th>
-                <td>
-                  <div class="m-info-inline">
-                    <span>出勤 <b>${attDone}</b>${attSuffix}</span>
-                    <span>上課 <b>${courseDone}</b>${courseSuffix}</span>
-                  </div>
-                </td>
-              </tr>
-              <tr>
-                <th>站場</th>
-                <td>${formatMobileStationMatrixHtml(m)}</td>
-              </tr>
-              <tr>
-                <th>近三年</th>
-                <td>${formatStreakChipsHtml(m)}</td>
-              </tr>
+              <tr><th>出勤／課</th><td><div class="m-info-inline"><span>出勤 <b>${attDone}</b>${attSuffix}</span><span>上課 <b>${courseDone}</b>${courseSuffix}</span></div></td></tr>
+              <tr><th>站場</th><td>${formatMobileStationMatrixHtml(m)}</td></tr>
+              <tr><th>近三年</th><td>${formatStreakChipsHtml(m)}</td></tr>
             </tbody>
           </table>
-          <div class="m-card-note">
-            ${badgeAdj(m.adj)} <b>${m.assessor}：</b>${m.note}
-          </div>
+          <div class="m-card-note">${badgeAdj(m.adj)} <b>${m.assessor}：</b>${m.note}</div>
         </div>`;
       }).join('');
 
@@ -3047,7 +2456,6 @@
       const m = scoped.find(x => Number(x.id) === Number(id)) || scoped[0];
       editingId = m.id;
       userEditedNote = false;
-
       document.getElementById('drawerTitle').textContent = `考核與判定：${m.name}`;
       document.getElementById('fAssessor').value = m.assessor || (m.role === 'SCORER' ? '紀錄長' : '裁判長');
       document.getElementById('fSuitability').value = m.suitability;
@@ -3060,9 +2468,7 @@
       document.getElementById('drawerBackdrop').classList.add('open');
     }
 
-    function closeEvalModal() {
-      document.getElementById('drawerBackdrop').classList.remove('open');
-    }
+    function closeEvalModal() { document.getElementById('drawerBackdrop').classList.remove('open'); }
 
     function saveEval() {
       const m = getCurrentMember();
@@ -3074,45 +2480,30 @@
         const nextSuit = document.getElementById('fSuitability').value;
         const nextChief = Math.min(20, Math.max(0, Number(document.getElementById('fChiefScore').value) || 0));
         const nextNote = document.getElementById('fNote').value.trim();
-
-        m.assessor = nextAssessor;
-        m.suitability = nextSuit;
-        m.adj = nextAdj;
-        m.chiefScore = nextChief;
-        m.sysGrade = nextGrade;
-        m.note = nextNote;
-
+        m.assessor = nextAssessor; m.suitability = nextSuit; m.adj = nextAdj; m.chiefScore = nextChief; m.sysGrade = nextGrade; m.note = nextNote;
         const scoreObj = calcMemberScore(m, nextChief);
         const prevThree = getThreeYearScores(m);
         m.threeYearScores = [scoreObj.total, prevThree[1], prevThree[2]];
         appendHistoryRecord(m, prevGrade, nextGrade, nextAdj, nextSuit, nextAssessor, nextNote, scoreObj.total);
       }
-      closeEvalModal();
-      applyFilters();
+      closeEvalModal(); applyFilters(); persistV23(); showToast('已儲存考核判定並寫入歷年紀錄');
     }
 
     function ensureBatchDraft(member) {
       if (!batchDraftMap[member.id]) {
         const built = getAdjOptionsHtmlForGrade(member.sysGrade, member.adj);
         batchDraftMap[member.id] = {
-          suitability: member.suitability,
-          adj: built.value,
-          chiefScore: member.chiefScore ?? 12,
-          note: member.note || generatePresetNote(member.role, member.suitability, built.value, member.sysGrade),
-          customNote: false
+          suitability: member.suitability, adj: built.value, chiefScore: member.chiefScore ?? 12,
+          note: member.note || generatePresetNote(member.role, member.suitability, built.value, member.sysGrade), customNote: false
         };
       }
       return batchDraftMap[member.id];
     }
 
     function syncBatchQuickChipStates() {
-      document.querySelectorAll('#batchQuickBar .batch-chip').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-batch-mode') === currentBatchQuickMode);
-      });
+      document.querySelectorAll('#batchQuickBar .batch-chip').forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-batch-mode') === currentBatchQuickMode));
       const scoreGroup = document.getElementById('batchScoreGroup');
-      if (scoreGroup) {
-        scoreGroup.classList.toggle('open', currentBatchQuickMode === 'score');
-      }
+      if (scoreGroup) scoreGroup.classList.toggle('open', currentBatchQuickMode === 'score');
     }
 
     function applyBatchQuickSelect(mode) {
@@ -3122,54 +2513,29 @@
       const hintEl = document.getElementById('batchQuickHint');
       const inputEl = document.getElementById('batchScoreThreshold');
       const threshold = Number.parseFloat(inputEl?.value ?? '0');
-
-      const matchedIds = new Set(
-        batchCandidateList.filter(m => {
-          const s = calcMemberScore(m);
-          const st = evalStreakRecommendation(m);
-          if (mode === 'all') return true;
-          if (mode === 'recommend') return st.code === 'REC' || s.canRecommendPromote;
-          if (mode === 'suggest') return st.code === 'REF' || s.canRefPromote || (!isKeepAction(m.adj));
-          if (mode === 'score') return !Number.isNaN(threshold) && s.total >= threshold;
-          return false;
-        }).map(m => Number(m.id))
-      );
-
-      document.querySelectorAll('.batch-member-cb').forEach(cb => {
-        cb.checked = matchedIds.has(Number(cb.value));
-      });
-
-      if (hintEl) {
-        if (mode === 'score' && Number.isNaN(threshold)) hintEl.textContent = '請輸入有效分數';
-        else hintEl.textContent = matchedIds.size ? `已勾選 ${matchedIds.size} 人` : '無符合條件人員';
-      }
-      if (mode === 'score' && !wasScoreOpen && inputEl) {
-        setTimeout(() => { inputEl.focus(); inputEl.select(); }, 0);
-      }
+      const matchedIds = new Set(batchCandidateList.filter(m => {
+        const s = calcMemberScore(m); const st = evalStreakRecommendation(m);
+        if (mode === 'all') return true;
+        if (mode === 'recommend') return st.code === 'REC' || s.canRecommendPromote;
+        if (mode === 'suggest') return st.code === 'REF' || s.canRefPromote || !isKeepAction(m.adj);
+        if (mode === 'score') return !Number.isNaN(threshold) && s.total >= threshold;
+        return false;
+      }).map(m => Number(m.id)));
+      document.querySelectorAll('.batch-member-cb').forEach(cb => { cb.checked = matchedIds.has(Number(cb.value)); });
+      if (hintEl) hintEl.textContent = mode === 'score' && Number.isNaN(threshold) ? '請輸入有效分數' : (matchedIds.size ? `已勾選 ${matchedIds.size} 人` : '無符合條件人員');
+      if (mode === 'score' && !wasScoreOpen && inputEl) setTimeout(() => { inputEl.focus(); inputEl.select(); }, 0);
       renderBatchIndividualCards();
     }
 
     function openBatchModal() {
       const candidates = currentFilteredList.length ? currentFilteredList : getScopedMembers();
       const roleFilter = getAllowedRoleFilter();
-      batchCandidateList = candidates;
-      batchDraftMap = {};
-      currentBatchQuickMode = 'all';
-
-      document.getElementById('batchScopeInfo').textContent =
-        roleFilter === 'UMPIRE' ? '適用範圍：裁判員（目前篩選清單）' :
-        roleFilter === 'SCORER' ? '適用範圍：紀錄員（目前篩選清單）' :
-        '適用範圍：目前篩選清單人員';
-
+      batchCandidateList = candidates; batchDraftMap = {}; currentBatchQuickMode = 'all';
+      document.getElementById('batchScopeInfo').textContent = roleFilter === 'UMPIRE' ? '適用範圍：裁判員（目前篩選清單）' : roleFilter === 'SCORER' ? '適用範圍：紀錄員（目前篩選清單）' : '適用範圍：目前篩選清單人員';
       document.getElementById('batchCheckList').innerHTML = candidates.map(m => {
         const s = calcMemberScore(m);
-        return `
-        <label class="batch-check-item">
-          <input type="checkbox" class="batch-member-cb" value="${m.id}" checked onchange="onBatchCheckToggle()" />
-          <span class="batch-check-text">${m.name}（${m.number}・${m.roleLabel}・${formatCombinedGrade(m)}・總分 ${s.total}${s.canRecommendPromote ? ' ★' : ''}）</span>
-        </label>`;
+        return `<label class="batch-check-item"><input type="checkbox" class="batch-member-cb" value="${m.id}" checked onchange="onBatchCheckToggle()" /><span class="batch-check-text">${m.name}（${m.number}・${m.roleLabel}・${formatCombinedGrade(m)}・總分 ${s.total}${s.canRecommendPromote ? ' ★' : ''}）</span></label>`;
       }).join('');
-
       syncBatchQuickChipStates();
       const hintEl = document.getElementById('batchQuickHint');
       if (hintEl) hintEl.textContent = `已勾選 ${candidates.length} 人`;
@@ -3177,27 +2543,19 @@
       document.getElementById('batchBackdrop').classList.add('open');
     }
 
-    function closeBatchModal() {
-      document.getElementById('batchBackdrop').classList.remove('open');
-    }
-
-    function getCheckedBatchMembers() {
-      return Array.from(document.querySelectorAll('.batch-member-cb:checked'))
-        .map(cb => sampleMembers.find(m => Number(m.id) === Number(cb.value)))
-        .filter(Boolean);
-    }
+    function closeBatchModal() { document.getElementById('batchBackdrop').classList.remove('open'); }
+    function getCheckedBatchMembers() { return Array.from(document.querySelectorAll('.batch-member-cb:checked')).map(cb => sampleMembers.find(m => Number(m.id) === Number(cb.value))).filter(Boolean); }
 
     function onBatchCheckToggle() {
-      currentBatchQuickMode = null;
-      syncBatchQuickChipStates();
+      currentBatchQuickMode = null; syncBatchQuickChipStates();
       const checkedCount = document.querySelectorAll('.batch-member-cb:checked').length;
       const hintEl = document.getElementById('batchQuickHint');
       if (hintEl) hintEl.textContent = `已勾選 ${checkedCount} 人`;
       renderBatchIndividualCards();
     }
+
     function setAllBatchChecks(checked) {
-      currentBatchQuickMode = checked ? 'all' : null;
-      syncBatchQuickChipStates();
+      currentBatchQuickMode = checked ? 'all' : null; syncBatchQuickChipStates();
       document.querySelectorAll('.batch-member-cb').forEach(cb => { cb.checked = checked; });
       const hintEl = document.getElementById('batchQuickHint');
       if (hintEl) hintEl.textContent = checked ? `已勾選 ${batchCandidateList.length} 人` : '已全不選';
@@ -3206,14 +2564,9 @@
 
     function renderBatchIndividualCards() {
       const checkedMembers = getCheckedBatchMembers();
-      document.getElementById('batchSelectedCount').textContent =
-        `已勾選：${checkedMembers.length} 人（下方逐人獨立設定，最後一次送出更新）`;
-
+      document.getElementById('batchSelectedCount').textContent = `已勾選：${checkedMembers.length} 人（下方逐人獨立設定，最後一次送出更新）`;
       const container = document.getElementById('batchIndividualList');
-      if (!checkedMembers.length) {
-        container.innerHTML = `<div class="batch-empty-hint">尚未勾選人員，請先在上方勾選要處理的成員。</div>`;
-        return;
-      }
+      if (!checkedMembers.length) { container.innerHTML = `<div class="batch-empty-hint">尚未勾選人員，請先在上方勾選要處理的成員。</div>`; return; }
 
       container.innerHTML = checkedMembers.map(m => {
         const draft = ensureBatchDraft(m);
@@ -3221,53 +2574,24 @@
         draft.adj = adjBuilt.value;
         const s = calcMemberScore(m, draft.chiefScore);
         const cardStateClass = s.canRecommendPromote ? 'is-rec' : (s.canRefPromote ? 'is-ref' : '');
-        const flagHtml = s.canRecommendPromote
-          ? `<span class="batch-score-flag">★ 推薦晉級</span>`
-          : (s.canRefPromote ? `<span class="batch-score-flag">◆ 參考晉級</span>` : '');
-
+        const flagHtml = s.canRecommendPromote ? `<span class="batch-score-flag">★ 推薦晉級</span>` : (s.canRefPromote ? `<span class="batch-score-flag">◆ 參考晉級</span>` : '');
         return `
           <div class="batch-person-card ${cardStateClass}" data-member-id="${m.id}">
             <div class="batch-person-head">
-              <div class="batch-person-identity">
-                <span class="batch-person-title">${m.name}</span>
-                <span class="batch-person-meta">${m.number}・${m.roleLabel}・${formatCombinedGrade(m)}</span>
-              </div>
+              <div class="batch-person-identity"><span class="batch-person-title">${m.name}</span><span class="batch-person-meta">${m.number}・${m.roleLabel}・${formatCombinedGrade(m)}</span></div>
               <div class="batch-head-right">
-                <div id="bScoreTag_${m.id}" class="batch-score-box ${s.canRecommendPromote ? 'promote' : ''}">
-                  <span class="batch-score-caption">總分</span>
-                  <span id="bScoreNum_${m.id}" class="batch-score-num">${s.total}</span>
-                  ${flagHtml}
-                </div>
+                <div id="bScoreTag_${m.id}" class="batch-score-box ${s.canRecommendPromote ? 'promote' : ''}"><span class="batch-score-caption">總分</span><span id="bScoreNum_${m.id}" class="batch-score-num">${s.total}</span>${flagHtml}</div>
                 <button type="button" class="btn sm" onclick="resetBatchPersonPreset(${m.id})">重設預設句</button>
               </div>
             </div>
             <div class="batch-person-grid-3">
-              <div class="form-group">
-                <label for="bSuit_${m.id}">盃賽適性</label>
-                <select id="bSuit_${m.id}" onchange="onBatchPersonChange(${m.id})">
-                  <option value="累積經驗中" ${draft.suitability === '累積經驗中' ? 'selected' : ''}>累積經驗中</option>
-                  <option value="適合一般賽事" ${draft.suitability === '適合一般賽事' ? 'selected' : ''}>適合一般賽事</option>
-                  <option value="可排高強度賽事" ${draft.suitability === '可排高強度賽事' ? 'selected' : ''}>可排高強度賽事</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="bAdj_${m.id}">升／降級判定</label>
-                <select id="bAdj_${m.id}" onchange="onBatchPersonChange(${m.id})">${adjBuilt.html}</select>
-              </div>
-              <div class="form-group">
-                <label for="bChief_${m.id}">主管(0~15)</label>
-                <input id="bChief_${m.id}" type="number" min="0" max="20" step="0.5" value="${draft.chiefScore}" oninput="onBatchPersonChange(${m.id})" />
-              </div>
+              <div class="form-group"><label for="bSuit_${m.id}">盃賽適性</label><select id="bSuit_${m.id}" onchange="onBatchPersonChange(${m.id})"><option value="累積經驗中" ${draft.suitability === '累積經驗中' ? 'selected' : ''}>累積經驗中</option><option value="適合一般賽事" ${draft.suitability === '適合一般賽事' ? 'selected' : ''}>適合一般賽事</option><option value="可排高強度賽事" ${draft.suitability === '可排高強度賽事' ? 'selected' : ''}>可排高強度賽事</option></select></div>
+              <div class="form-group"><label for="bAdj_${m.id}">升／降級判定</label><select id="bAdj_${m.id}" onchange="onBatchPersonChange(${m.id})">${adjBuilt.html}</select></div>
+              <div class="form-group"><label for="bChief_${m.id}">主管(0~20)</label><input id="bChief_${m.id}" type="number" min="0" max="20" step="0.5" value="${draft.chiefScore}" oninput="onBatchPersonChange(${m.id})" /></div>
             </div>
-            <div style="font-size:11.5px; color:#64748b; font-weight:700;">
-              上課 <b>${s.courseScore}</b>/10 ＋ 證照 <b>${s.certScore}</b>/10 ＋ 出勤站場 <b>${s.attScore}</b>/60 ＋ 評分 <b id="bChiefLbl_${m.id}">${s.chiefScore}</b>/20（扣 <b>-${s.totalPenalty}</b>）
-            </div>
-            <div class="form-group">
-              <label for="bNote_${m.id}">考核評語</label>
-              <textarea id="bNote_${m.id}" rows="2" oninput="onBatchPersonNoteInput(${m.id})" placeholder="填寫該員觀察重點或評語...">${draft.note}</textarea>
-            </div>
-          </div>
-        `;
+            <div style="font-size:11.5px; color:#64748b; font-weight:700;">上課 <b>${s.courseScore}</b>/10 ＋ 證照 <b>${s.certScore}</b>/10 ＋ 出勤站場 <b>${s.attScore}</b>/60 ＋ 評分 <b id="bChiefLbl_${m.id}">${s.chiefScore}</b>/20（扣 <b>-${s.totalPenalty}</b>）</div>
+            <div class="form-group"><label for="bNote_${m.id}">考核評語</label><textarea id="bNote_${m.id}" rows="2" oninput="onBatchPersonNoteInput(${m.id})" placeholder="填寫該員觀察重點或評語...">${draft.note}</textarea></div>
+          </div>`;
       }).join('');
     }
 
@@ -3275,118 +2599,71 @@
       const m = sampleMembers.find(x => Number(x.id) === Number(id));
       if (!m) return;
       const draft = ensureBatchDraft(m);
-      const suitEl = document.getElementById(`bSuit_${id}`);
-      const adjEl = document.getElementById(`bAdj_${id}`);
-      const chiefEl = document.getElementById(`bChief_${id}`);
-      const noteEl = document.getElementById(`bNote_${id}`);
-
-      draft.suitability = suitEl.value;
-      draft.adj = adjEl.value;
-      draft.chiefScore = chiefEl ? chiefEl.value : draft.chiefScore;
-
+      draft.suitability = document.getElementById(`bSuit_${id}`).value;
+      draft.adj = document.getElementById(`bAdj_${id}`).value;
+      draft.chiefScore = document.getElementById(`bChief_${id}`).value;
       const s = calcMemberScore(m, draft.chiefScore);
       const tag = document.getElementById(`bScoreTag_${id}`);
       if (tag) {
-        const flagHtml = s.canRecommendPromote
-          ? `<span class="batch-score-flag">★ 推薦晉級</span>`
-          : (s.canRefPromote ? `<span class="batch-score-flag">◆ 參考晉級</span>` : '');
+        const flagHtml = s.canRecommendPromote ? `<span class="batch-score-flag">★ 推薦晉級</span>` : (s.canRefPromote ? `<span class="batch-score-flag">◆ 參考晉級</span>` : '');
         tag.className = `batch-score-box ${s.canRecommendPromote ? 'promote' : ''}`;
         tag.innerHTML = `<span class="batch-score-caption">總分</span><span id="bScoreNum_${id}" class="batch-score-num">${s.total}</span>${flagHtml}`;
       }
       const card = tag ? tag.closest('.batch-person-card') : null;
-      if (card) {
-        card.classList.remove('is-rec', 'is-ref');
-        if (s.canRecommendPromote) card.classList.add('is-rec');
-        else if (s.canRefPromote) card.classList.add('is-ref');
-      }
+      if (card) { card.classList.remove('is-rec', 'is-ref'); if (s.canRecommendPromote) card.classList.add('is-rec'); else if (s.canRefPromote) card.classList.add('is-ref'); }
       const lbl = document.getElementById(`bChiefLbl_${id}`);
       if (lbl) lbl.textContent = s.chiefScore;
-
-      if (!draft.customNote) {
-        draft.note = generatePresetNote(m.role, draft.suitability, draft.adj, m.sysGrade);
-        noteEl.value = draft.note;
-      }
+      if (!draft.customNote) { draft.note = generatePresetNote(m.role, draft.suitability, draft.adj, m.sysGrade); document.getElementById(`bNote_${id}`).value = draft.note; }
     }
 
     function onBatchPersonNoteInput(id) {
       const m = sampleMembers.find(x => Number(x.id) === Number(id));
       if (!m) return;
-      const draft = ensureBatchDraft(m);
-      draft.customNote = true;
-      draft.note = document.getElementById(`bNote_${id}`).value;
+      const draft = ensureBatchDraft(m); draft.customNote = true; draft.note = document.getElementById(`bNote_${id}`).value;
     }
 
     function resetBatchPersonPreset(id) {
       const m = sampleMembers.find(x => Number(x.id) === Number(id));
       if (!m) return;
-      const draft = ensureBatchDraft(m);
-      draft.customNote = false;
-      draft.note = generatePresetNote(m.role, draft.suitability, draft.adj, m.sysGrade);
-      const noteEl = document.getElementById(`bNote_${id}`);
-      if (noteEl) noteEl.value = draft.note;
+      const draft = ensureBatchDraft(m); draft.customNote = false; draft.note = generatePresetNote(m.role, draft.suitability, draft.adj, m.sysGrade);
+      const noteEl = document.getElementById(`bNote_${id}`); if (noteEl) noteEl.value = draft.note;
     }
 
     function saveBatchEval() {
       const checkedMembers = getCheckedBatchMembers();
-      if (!checkedMembers.length) {
-        alert('請至少勾選一位人員');
-        return;
-      }
-
+      if (!checkedMembers.length) { alert('請至少勾選一位人員'); return; }
       checkedMembers.forEach(m => {
         const draft = ensureBatchDraft(m);
-        const suitEl = document.getElementById(`bSuit_${m.id}`);
-        const adjEl = document.getElementById(`bAdj_${m.id}`);
-        const chiefEl = document.getElementById(`bChief_${m.id}`);
-        const noteEl = document.getElementById(`bNote_${m.id}`);
-
         const prevGrade = m.sysGrade;
-        const nextSuit = suitEl ? suitEl.value : draft.suitability;
-        const nextAdj = adjEl ? adjEl.value : draft.adj;
-        const nextChief = Math.min(20, Math.max(0, Number(chiefEl ? chiefEl.value : draft.chiefScore) || 0));
-        const nextNote = (noteEl ? noteEl.value.trim() : draft.note.trim()) || generatePresetNote(m.role, nextSuit, nextAdj, m.sysGrade);
+        const nextSuit = document.getElementById(`bSuit_${m.id}`)?.value ?? draft.suitability;
+        const nextAdj = document.getElementById(`bAdj_${m.id}`)?.value ?? draft.adj;
+        const nextChief = Math.min(20, Math.max(0, Number(document.getElementById(`bChief_${m.id}`)?.value ?? draft.chiefScore) || 0));
+        const nextNote = (document.getElementById(`bNote_${m.id}`)?.value.trim() ?? draft.note.trim()) || generatePresetNote(m.role, nextSuit, nextAdj, m.sysGrade);
         const nextGrade = resolveNewGrade(m.sysGrade, nextAdj);
         const nextAssessor = m.role === 'SCORER' ? '紀錄長' : '裁判長';
-
-        m.suitability = nextSuit;
-        m.adj = nextAdj;
-        m.chiefScore = nextChief;
-        m.sysGrade = nextGrade;
-        m.assessor = nextAssessor;
-        m.note = nextNote;
-
+        m.suitability = nextSuit; m.adj = nextAdj; m.chiefScore = nextChief; m.sysGrade = nextGrade; m.assessor = nextAssessor; m.note = nextNote;
         const scoreObj = calcMemberScore(m, nextChief);
         const prevThree = getThreeYearScores(m);
         m.threeYearScores = [scoreObj.total, prevThree[1], prevThree[2]];
         appendHistoryRecord(m, prevGrade, nextGrade, nextAdj, nextSuit, nextAssessor, nextNote, scoreObj.total);
       });
-
-      closeBatchModal();
-      applyFilters();
+      closeBatchModal(); applyFilters(); persistV23(); showToast('批次審核已更新並儲存');
     }
 
-    applyFilters();
-
-    const STORAGE_KEY_V23 = 'BBT_ATT_EVAL_V2_6_5_FULL_STATE';
+    const STORAGE_KEY_V23 = 'BBT_ATT_EVAL_V2_6_10_6_FULL_STATE';
     const DEFAULT_MEMBERS_V23 = structuredClone(sampleMembers);
     const DEFAULT_HISTORY_V23 = structuredClone(historyRecords);
 
     function showToast(msg) {
       const el = document.getElementById('toastMsg');
       if (!el) return;
-      el.textContent = msg;
-      el.classList.add('show');
+      el.textContent = msg; el.classList.add('show');
       clearTimeout(window.__toastTimer);
       window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
     }
 
     function persistV23() {
-      try {
-        localStorage.setItem(STORAGE_KEY_V23, JSON.stringify({
-          members: sampleMembers,
-          history: historyRecords
-        }));
-      } catch (e) {}
+      try { localStorage.setItem(STORAGE_KEY_V23, JSON.stringify({ members: sampleMembers, history: historyRecords })); } catch (e) {}
     }
 
     function restoreV23() {
@@ -3394,33 +2671,16 @@
         const raw = localStorage.getItem(STORAGE_KEY_V23);
         if (!raw) return;
         const data = JSON.parse(raw);
-        if (Array.isArray(data.members) && data.members.length) {
-          sampleMembers.splice(0, sampleMembers.length, ...data.members.map(m => ({ ...m, posExp: normalizePosExp(m) })));
-        }
-        if (Array.isArray(data.history)) {
-          historyRecords.splice(0, historyRecords.length, ...data.history);
-        }
+        if (Array.isArray(data.members) && data.members.length) sampleMembers.splice(0, sampleMembers.length, ...data.members.map(m => ({ ...m, posExp: normalizePosExp(m) })));
+        if (Array.isArray(data.history)) historyRecords.splice(0, historyRecords.length, ...data.history);
       } catch (e) {}
     }
 
-    if (typeof saveEval === 'function') {
-      const __origSaveEval = saveEval;
-      saveEval = function() { __origSaveEval(); persistV23(); showToast('已儲存考核判定並寫入歷年紀錄'); };
-    }
-    if (typeof saveBatchEval === 'function') {
-      const __origSaveBatchEval = saveBatchEval;
-      saveBatchEval = function() { __origSaveBatchEval(); persistV23(); showToast('批次審核已更新並儲存'); };
-    }
-
     function openAddMemberModal() {
-      document.getElementById('nmName').value = '';
-      document.getElementById('nmNumber').value = '';
-      document.getElementById('nmChief').value = '12';
+      document.getElementById('nmName').value = ''; document.getElementById('nmNumber').value = ''; document.getElementById('nmChief').value = '12';
       document.getElementById('addMemberBackdrop').classList.add('open');
     }
-    function closeAddMemberModal() {
-      document.getElementById('addMemberBackdrop').classList.remove('open');
-    }
+    function closeAddMemberModal() { document.getElementById('addMemberBackdrop').classList.remove('open'); }
     function saveNewMember() {
       const name = document.getElementById('nmName').value.trim();
       if (!name) { alert('請輸入姓名'); return; }
@@ -3432,37 +2692,14 @@
       const number = document.getElementById('nmNumber').value.trim() || `#${Math.floor(Math.random() * 89 + 10)}`;
       const nextId = sampleMembers.reduce((max, x) => Math.max(max, Number(x.id) || 0), 0) + 1;
       sampleMembers.push({
-        id: nextId,
-        role,
-        roleLabel: role === 'SCORER' ? '紀錄員' : '裁判員',
-        name,
-        number,
-        ctbaGrade,
-        sysGrade,
-        attendanceTotal: 0,
-        attendanceDone: 0,
-        attendanceLate: 0,
-        attendanceAbsent: 0,
-        courseCount: 0,
-        courseLate: 0,
-        courseAbsent: 0,
-        chiefScore,
-        tenureYears,
-        cupExp: {
-          major: { regular: 0, post: 0, season: 0, total: 0 },
-          minor: { regular: 0, post: 0, season: 0, total: 0 },
-          dev: 0
-        },
+        id: nextId, role, roleLabel: role === 'SCORER' ? '紀錄員' : '裁判員', name, number, ctbaGrade, sysGrade,
+        attendanceTotal: 0, attendanceDone: 0, attendanceLate: 0, attendanceAbsent: 0, courseCount: 0, courseLate: 0, courseAbsent: 0,
+        chiefScore, tenureYears, cupExp: { major: { regular: 0, post: 0, season: 0, total: 0 }, minor: { regular: 0, post: 0, season: 0, total: 0 }, dev: 0 },
         posExp: { PU: 0, B1: 0, B2: 0, B3: 0, MAIN: 0, VIDEO: 0, TRAINEE: 0 },
-        suitability: '累積經驗中',
-        adj: formatKeepLabel(sysGrade),
-        assessor: role === 'SCORER' ? '紀錄長' : '裁判長',
+        suitability: '累積經驗中', adj: formatKeepLabel(sysGrade), assessor: role === 'SCORER' ? '紀錄長' : '裁判長',
         note: '新加入人員，建議先安排一般或育成組場次累積經驗。'
       });
-      persistV23();
-      closeAddMemberModal();
-      applyFilters();
-      showToast(`已新增 ${name}`);
+      persistV23(); closeAddMemberModal(); applyFilters(); showToast(`已新增 ${name}`);
     }
 
     function exportCsv() {
@@ -3473,10 +2710,7 @@
         lines.push([m.name, m.number, m.roleLabel, m.sysGrade, m.ctbaGrade || '無', m.attendanceDone ?? 0, m.courseCount ?? 0, m.chiefScore ?? 0, s.total, m.suitability, m.adj].join(','));
       });
       const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'bbt_eval_v2_3_full.csv';
-      a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'bbt_eval_v2_6_10_6.csv'; a.click();
       showToast('已匯出 CSV');
     }
 
@@ -3485,54 +2719,11 @@
       localStorage.removeItem(STORAGE_KEY_V23);
       sampleMembers.splice(0, sampleMembers.length, ...structuredClone(DEFAULT_MEMBERS_V23));
       historyRecords.splice(0, historyRecords.length, ...structuredClone(DEFAULT_HISTORY_V23));
-      applyFilters();
-      showToast('已重設為預設資料');
+      applyFilters(); showToast('已重設為預設資料');
     }
 
     restoreV23();
     applyFilters();
   </script>
-
-  <!-- 新增人員抽屜（v2.3） -->
-  <div id="addMemberBackdrop" class="drawer-backdrop" onclick="if(event.target===this) closeAddMemberModal()">
-    <div class="drawer">
-      <h2>+ 新增考核人員</h2>
-      <div class="form-group"><label for="nmName">姓名</label><input id="nmName" type="text" placeholder="例如：王大明" /></div>
-      <div class="form-group"><label for="nmNumber">背號／編號</label><input id="nmNumber" type="text" placeholder="例如：#42 或 R15" /></div>
-      <div class="form-group">
-        <label for="nmRole">角色</label>
-        <select id="nmRole">
-          <option value="UMPIRE">裁判員</option>
-          <option value="SCORER">紀錄員</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label for="nmSysGrade">聯盟級別</label>
-        <select id="nmSysGrade">
-          <option value="育成">育成</option>
-          <option value="銅">銅</option>
-          <option value="銀">銀</option>
-          <option value="金">金</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label for="nmCtba">中華民國棒球協會證照</label>
-        <select id="nmCtba">
-          <option value="">無</option>
-          <option value="C">C</option>
-          <option value="B">B</option>
-          <option value="A">A</option>
-        </select>
-      </div>
-      <div class="form-group"><label for="nmChief">初始主管自評分數（0～15）</label><input id="nmChief" type="number" min="0" max="20" step="0.5" value="12" /></div>
-      <div class="form-group"><label for="nmTenure">考核年資（年，未滿3年不套用連3年升降）</label><input id="nmTenure" type="number" min="0" max="30" step="1" value="1" /></div>
-      <div class="drawer-footer">
-        <button class="btn" onclick="closeAddMemberModal()">取消</button>
-        <button class="btn primary" onclick="saveNewMember()">新增並儲存</button>
-      </div>
-    </div>
-  </div>
-  <div id="toastMsg" class="toast-msg"></div>
-
 </body>
 </html>
