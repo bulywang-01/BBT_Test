@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BBT 出勤管理 - 裁判／紀錄考核及評鑑（v2.6.10.3 站場矩陣對齊＋兼任紀錄版）</title>
+  <title>BBT 出勤管理 - 裁判／紀錄考核及評鑑（v2.6.10.4 自訂站場矩陣版）</title>
   <style>
     :root {
       --bg: #eef2f7;
@@ -526,51 +526,57 @@
       color: #0f766e;
     }
 
-    /* 手機版站場經歷矩陣表格（固定欄數、不跑位、兼任紀錄全顯示） */
-    .m-station-scroll {
-      width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      background: #fff;
-    }
+    /* 手機版站場經歷矩陣表格（依圖片格式：左 4x4 賽事、中 4x2 裁判、右 3x2 紀錄） */
     .m-station-matrix {
       width: 100%;
-      min-width: 500px;
       border-collapse: collapse;
       table-layout: fixed;
-      font-size: 9.5px;
+      font-size: 10px;
       background: #fff;
+      border: 1.5px solid #334155;
       font-variant-numeric: tabular-nums;
     }
     .m-station-matrix th,
     .m-station-matrix td {
-      border: 1px solid #e2e8f0;
-      padding: 3px 2px;
+      border: 1px solid #475569;
+      padding: 2.5px 2px;
       text-align: center;
       line-height: 1.25;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .m-station-matrix thead th {
       background: #f1f5f9;
-      color: #1e293b;
+      color: #0f172a;
       font-weight: 900;
-      border-bottom: 1px solid #cbd5e1;
+      font-size: 9.5px;
     }
-    .m-station-matrix thead th.m-pos-hdr {
+    .m-station-matrix .m-lbl-col {
+      background: #f8fafc;
+      color: #0f172a;
+      font-weight: 900;
+      font-size: 9.5px;
+    }
+    .m-station-matrix .m-hdr-ump {
       background: #eff6ff;
       color: #1d4ed8;
+      font-weight: 900;
     }
-    .m-station-matrix thead th.m-sc-hdr {
+    .m-station-matrix .m-hdr-sc {
       background: #f0fdfa;
       color: #0f766e;
+      font-weight: 900;
     }
-    .m-station-matrix tbody th {
-      width: 38px;
+    .m-station-matrix .m-total-row th,
+    .m-station-matrix .m-total-row td {
       background: #f8fafc;
-      color: #334155;
-      font-weight: 800;
+      font-weight: 900;
+      color: #0f172a;
+    }
+    .m-station-matrix .m-empty-cell {
+      border-color: transparent !important;
+      background: transparent !important;
     }
     .m-station-matrix td.m-val-hi {
       font-weight: 800;
@@ -588,7 +594,7 @@
     }
     .m-station-matrix td.m-na,
     .m-station-matrix td.m-zero {
-      color: #cbd5e1;
+      color: #94a3b8;
       font-weight: 400;
     }
 
@@ -1547,7 +1553,7 @@
       word-break: break-word;
     }
     .m-info-table th {
-      width: 56px;
+      width: 52px;
       background: #f1f5f9;
       color: #334155;
       font-weight: 800;
@@ -2138,49 +2144,89 @@
       `;
     }
 
-    // 手機版站場經歷矩陣表格：固定 16 欄（組別 + 大3 + 小3 + 育1 + 裁4 + 紀3），不再用 colspan 錯位，兼任紀錄全顯示
+    // 手機版站場經歷矩陣表格（依圖示格式：左 4x4 賽事、中 4x2 裁判、右 3x2 紀錄）
     function formatMobileStationMatrixHtml(member) {
       const m = member.cupExp?.major || { regular: 0, post: 0, season: 0, total: 0 };
       const n = member.cupExp?.minor || { regular: 0, post: 0, season: 0, total: 0 };
       const dev = Number(member.cupExp?.dev ?? 0);
       const pos = normalizePosExp(member);
 
+      const mReg = Number(m.regular ?? 0);
+      const mPost = Number(m.post ?? 0);
       const mFour = Number(m.season ?? 0) + Number(m.total ?? 0);
+      const mSum = mReg + mPost + mFour;
+
+      const nReg = Number(n.regular ?? 0);
+      const nPost = Number(n.post ?? 0);
       const nFour = Number(n.season ?? 0) + Number(n.total ?? 0);
+      const nSum = nReg + nPost + nFour;
+
       const cell = (v, cls = 'm-val-hi') => `<td class="${v > 0 ? cls : 'm-zero'}">${v}</td>`;
+      const umpRows = [
+        { label: '主審', val: pos.PU },
+        { label: '一壘', val: pos.B1 },
+        { label: '二壘', val: pos.B2 },
+        { label: '三壘', val: pos.B3 }
+      ];
+      const scRows = [
+        { label: '紀錄', val: pos.MAIN },
+        { label: '見習', val: pos.TRAINEE },
+        { label: '影像', val: pos.VIDEO }
+      ];
+
+      const rowDefs = [
+        { lbl: '例行', vals: [mReg, nReg, dev], isTotal: false },
+        { lbl: '季後', vals: [mPost, nPost, null], isTotal: false },
+        { lbl: '四強', vals: [mFour, nFour, null], isTotal: false },
+        { lbl: '總計', vals: [mSum, nSum, dev], isTotal: true }
+      ];
+
+      const bodyHtml = rowDefs.map((r, idx) => {
+        const leagueCells = r.vals.map(v => {
+          if (v === null) return `<td class="m-na">—</td>`;
+          return cell(v, r.isTotal ? 'm-val-hi' : 'm-val-hi');
+        }).join('');
+
+        const u = umpRows[idx];
+        const umpCells = `<th class="m-hdr-ump">${u.label}</th>${cell(u.val, 'm-pos-val')}`;
+
+        let scCells = '';
+        if (idx < scRows.length) {
+          const s = scRows[idx];
+          scCells = `<th class="m-hdr-sc">${s.label}</th>${cell(s.val, 'm-sc-val')}`;
+        } else {
+          scCells = `<th class="m-empty-cell"></th><td class="m-empty-cell"></td>`;
+        }
+
+        return `<tr class="${r.isTotal ? 'm-total-row' : ''}"><th class="m-lbl-col">${r.lbl}</th>${leagueCells}${umpCells}${scCells}</tr>`;
+      }).join('');
 
       return `
-        <div class="m-station-scroll">
-          <table class="m-station-matrix" aria-label="${member.name} 站場經歷矩陣">
-            <thead>
-              <tr>
-                <th rowspan="2">組別</th>
-                <th colspan="3">大聯盟</th>
-                <th colspan="3">小聯盟</th>
-                <th>育成</th>
-                <th colspan="4" class="m-pos-hdr">裁判（兼任）</th>
-                <th colspan="3" class="m-sc-hdr">紀錄（兼任）</th>
-              </tr>
-              <tr>
-                <th>例</th><th>後</th><th>四</th>
-                <th>例</th><th>後</th><th>四</th>
-                <th>例</th>
-                <th class="m-pos-hdr">主</th><th class="m-pos-hdr">一</th><th class="m-pos-hdr">二</th><th class="m-pos-hdr">三</th>
-                <th class="m-sc-hdr">紀</th><th class="m-sc-hdr">影</th><th class="m-sc-hdr">見</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th>場次</th>
-                ${cell(m.regular)}${cell(m.post)}${cell(mFour)}
-                ${cell(n.regular)}${cell(n.post)}${cell(nFour)}
-                ${cell(dev)}
-                ${cell(pos.PU, 'm-pos-val')}${cell(pos.B1, 'm-pos-val')}${cell(pos.B2, 'm-pos-val')}${cell(pos.B3, 'm-pos-val')}
-                ${cell(pos.MAIN, 'm-sc-val')}${cell(pos.VIDEO, 'm-sc-val')}${cell(pos.TRAINEE, 'm-sc-val')}
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <table class="m-station-matrix" aria-label="${member.name} 站場經歷矩陣">
+          <colgroup>
+            <col style="width:10%;">
+            <col style="width:12%;">
+            <col style="width:12%;">
+            <col style="width:10%;">
+            <col style="width:11%;">
+            <col style="width:11%;">
+            <col style="width:12.5%;">
+            <col style="width:12.5%;">
+          </colgroup>
+          <thead>
+            <tr>
+              <th></th>
+              <th>大聯盟</th>
+              <th>小聯盟</th>
+              <th>育成</th>
+              <th></th>
+              <th class="m-hdr-ump">裁判</th>
+              <th></th>
+              <th class="m-hdr-sc">紀錄</th>
+            </tr>
+          </thead>
+          <tbody>${bodyHtml}</tbody>
+        </table>
       `;
     }
 
