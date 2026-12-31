@@ -1610,7 +1610,7 @@
         • 遲到／缺席皆列入扣分<br/>
         • 連3年 &ge;85：<b>推薦晉級</b><br/>
         • 連3年 &ge;80：<b>可參考晉級</b><br/>
-        • 連3年 &le;59：<b>參考降級／維持</b><br/>
+        • 連3年 &le;59：<b>參考降級或維持</b><br/>
         • 其餘：<b>維持現有等級</b><br/>
         • 當年度 &ge;85 亦可供裁判長／紀錄長直接升級參考<br/>
         • 紀錄員另有獨立站位加權
@@ -1720,7 +1720,7 @@
           <option value="">升／降級判定：全部</option>
           <option value="STREAK_REC">★ 連3年 &ge;85 推薦晉級</option>
           <option value="STREAK_REF">◆ 連3年 &ge;80 可參考晉級</option>
-          <option value="STREAK_DOWN">▼ 連3年 &le;59 參考降級／維持</option>
+          <option value="STREAK_DOWN">▼ 連3年 &le;59 參考降級或維持</option>
           <option value="YEAR_85_FAST">⚡ 當年度 &ge;85 可直接升級參考</option>
           <option value="REF_PROMOTE">◆ 當年度 &ge;80 分</option>
           <option value="RECOMMEND_PROMOTE">★ 當年度 &ge;85 分</option>
@@ -1773,7 +1773,7 @@
             <div id="sumRefList" class="history-list"></div>
           </div>
           <div class="summary-col">
-            <div class="summary-col-head"><span>▼ 參考降級／維持／未滿3年</span><span id="sumKeepMeta" style="font-size:11.5px;color:#64748b;">0人</span></div>
+            <div class="summary-col-head"><span>▼ 參考降級或維持／未滿3年</span><span id="sumKeepMeta" style="font-size:11.5px;color:#64748b;">0人</span></div>
             <div id="sumKeepList" class="history-list"></div>
           </div>
         </div>
@@ -2604,7 +2604,7 @@
         cls = 'ref-ref';
       } else if (allLow) {
         code = 'DOWN';
-        label = '▼ 參考降級／維持（連3年≤59）';
+        label = '▼ 參考降級或維持（連3年≤59）';
         cls = 'ref-down';
       }
 
@@ -2730,7 +2730,6 @@
             </div>
             <div class="ref-badge-row">
               <span class="ref-badge ${evalStreakRecommendation(m).cls}" title="${evalStreakRecommendation(m).label}">${evalStreakRecommendation(m).label}</span>
-              ${evalStreakRecommendation(m).fastTrack85 ? '<span class="fast-pill" title="當年度總分 ≥ 85 可供主管升級參考">⚡≥85</span>' : ''}
             </div>
             ${formatStreakChipsHtml(m)}
           </td>
