@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BBT 出勤管理 - 裁判／紀錄考核及評鑑（v2.6.1 整合判定＋近三年表格版）</title>
+  <title>BBT 出勤管理 - 裁判／紀錄考核及評鑑（v2.6.2 手機版面修復版）</title>
   <style>
     :root {
       --bg: #eef2f7;
@@ -1166,6 +1166,99 @@
     .yr-table td.mid { background: #dbeafe; color: #1d4ed8; }
     .yr-table td.lo { background: #fee2e2; color: #b91c1c; }
     .yr-table td.fast-flag { font-size: 9.5px; }
+
+
+    /* v2.6.2 手機版面修復：防止右側留白、工具列橫向捲動、下拉選單截斷 */
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    .layout, .main, .topbar, .kpi-wrap, .kpi-split-grid, .kpi-panel, .filter-card, .table-card, .mobile-card-list {
+      min-width: 0;
+      max-width: 100%;
+    }
+    @media (max-width: 900px) {
+      .layout {
+        display: block;
+        width: 100%;
+        min-height: 100vh;
+      }
+      .sidebar { display: none; }
+      .main {
+        padding: 8px 10px 24px;
+        width: 100%;
+        max-width: 100%;
+      }
+      .topbar {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 10px 12px;
+        gap: 8px;
+      }
+      .topbar h1 { font-size: 16px; line-height: 1.3; }
+      .topbar p { font-size: 11.5px; }
+      .toolbar-actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        align-items: stretch;
+      }
+      .view-tabs {
+        grid-column: 1 / -1;
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      .view-tab-btn { width: 100%; text-align: center; padding: 6px 8px; }
+      .toolbar-actions > label[for="demoRole"],
+      .toolbar-actions > label:has(#demoRole) {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      #demoRole {
+        grid-column: 1 / -1;
+        width: 100%;
+      }
+      #lockedScopeBadge {
+        grid-column: 1 / -1;
+        text-align: center;
+      }
+      .toolbar-actions .btn,
+      .toolbar-actions label.btn {
+        width: 100%;
+        text-align: center;
+        justify-content: center;
+        padding: 6px 8px;
+        font-size: 12px;
+      }
+      .kpi-summary-bar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        font-size: 12px;
+      }
+      .kpi-panel { padding: 8px; }
+      .kpi-row-4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 5px;
+      }
+      .kpi-card { min-width: 0; padding: 6px 4px; }
+      .filter-card {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+      #searchName { grid-column: 1 / -1; width: 100%; }
+      .filter-card select { width: 100%; max-width: 100%; min-width: 0; font-size: 12px; padding: 0 6px; }
+      .clear-filter-btn { grid-column: 1 / -1; width: 100%; }
+      .m-card { width: 100%; max-width: 100%; overflow: hidden; }
+      .m-grid-3 { grid-template-columns: 92px minmax(0, 1fr); }
+      .m-box-left { padding: 0 6px; font-size: 11.5px; }
+      .yr-table th, .yr-table td { padding: 2px 2px; font-size: 10px; }
+    }
 
   </style>
 </head>
@@ -2598,7 +2691,7 @@
 
     applyFilters();
   
-    const STORAGE_KEY_V23 = 'BBT_ATT_EVAL_V2_6_1_FULL_STATE';
+    const STORAGE_KEY_V23 = 'BBT_ATT_EVAL_V2_6_2_FULL_STATE';
     const DEFAULT_MEMBERS_V23 = structuredClone(sampleMembers);
     const DEFAULT_HISTORY_V23 = structuredClone(historyRecords);
 
