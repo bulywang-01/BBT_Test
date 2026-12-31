@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BBT 出勤管理 - 裁判／紀錄考核及評鑑（v2.6.10.4 自訂站場矩陣版）</title>
+  <title>BBT 出勤管理 - 裁判／紀錄考核及評鑑（v2.6.10.5 色調一致＋年度分數加大版）</title>
   <style>
     :root {
       --bg: #eef2f7;
@@ -526,7 +526,7 @@
       color: #0f766e;
     }
 
-    /* 手機版站場經歷矩陣表格（依圖片格式：左 4x4 賽事、中 4x2 裁判、右 3x2 紀錄） */
+    /* 手機版站場經歷矩陣表格（依圖片格式＋同類字色一致） */
     .m-station-matrix {
       width: 100%;
       border-collapse: collapse;
@@ -545,16 +545,18 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      color: #334155;
+      font-weight: 800;
     }
     .m-station-matrix thead th {
       background: #f1f5f9;
-      color: #0f172a;
+      color: #1e293b;
       font-weight: 900;
       font-size: 9.5px;
     }
     .m-station-matrix .m-lbl-col {
       background: #f8fafc;
-      color: #0f172a;
+      color: #1e293b;
       font-weight: 900;
       font-size: 9.5px;
     }
@@ -572,7 +574,7 @@
     .m-station-matrix .m-total-row td {
       background: #f8fafc;
       font-weight: 900;
-      color: #0f172a;
+      color: #1e293b;
     }
     .m-station-matrix .m-empty-cell {
       border-color: transparent !important;
@@ -580,22 +582,30 @@
     }
     .m-station-matrix td.m-val-hi {
       font-weight: 800;
-      color: #0f172a;
+      color: #1e293b;
     }
     .m-station-matrix td.m-pos-val {
       font-weight: 800;
       color: #1d4ed8;
-      background: #fafdff;
+      background: #eff6ff;
     }
     .m-station-matrix td.m-sc-val {
       font-weight: 800;
       color: #0f766e;
-      background: #f7fdfa;
+      background: #f0fdfa;
     }
     .m-station-matrix td.m-na,
     .m-station-matrix td.m-zero {
-      color: #94a3b8;
-      font-weight: 400;
+      color: #64748b;
+      font-weight: 700;
+    }
+    .m-station-matrix td.m-pos-val.m-zero {
+      color: #1d4ed8;
+      background: #eff6ff;
+    }
+    .m-station-matrix td.m-sc-val.m-zero {
+      color: #0f766e;
+      background: #f0fdfa;
     }
 
     /* 總分與晉級推薦徽章 */
@@ -1531,7 +1541,8 @@
       .m-card { width: 100%; max-width: 100%; overflow: hidden; }
       .m-grid-3 { grid-template-columns: 92px minmax(0, 1fr); }
       .m-box-left { padding: 0 6px; font-size: 11.5px; }
-      .yr-table th, .yr-table td { padding: 2px 2px; font-size: 10px; }
+      .m-info-table .yr-table th { padding: 4px 2px; font-size: 11.5px; }
+      .m-info-table .yr-table td { padding: 5px 2px; font-size: 13.5px; font-weight: 900; }
     }
 
     /* v2.6.3 手機版緊湊表格化（紅框區塊整合為高密度表格，減少空白與高度） */
@@ -1568,7 +1579,7 @@
     }
     .m-info-table .yr-table {
       margin-top: 0;
-      font-size: 10px;
+      font-size: 12px;
     }
     @media (max-width: 900px) {
       .m-card { padding: 9px 10px; gap: 6px; border-radius: 10px; }
@@ -2144,7 +2155,7 @@
       `;
     }
 
-    // 手機版站場經歷矩陣表格（依圖示格式：左 4x4 賽事、中 4x2 裁判、右 3x2 紀錄）
+    // 手機版站場經歷矩陣表格（依圖示格式＋同類字色一致）
     function formatMobileStationMatrixHtml(member) {
       const m = member.cupExp?.major || { regular: 0, post: 0, season: 0, total: 0 };
       const n = member.cupExp?.minor || { regular: 0, post: 0, season: 0, total: 0 };
@@ -2161,7 +2172,7 @@
       const nFour = Number(n.season ?? 0) + Number(n.total ?? 0);
       const nSum = nReg + nPost + nFour;
 
-      const cell = (v, cls = 'm-val-hi') => `<td class="${v > 0 ? cls : 'm-zero'}">${v}</td>`;
+      const cell = (v, cls = 'm-val-hi') => `<td class="${cls} ${v === 0 ? 'm-zero' : ''}">${v}</td>`;
       const umpRows = [
         { label: '主審', val: pos.PU },
         { label: '一壘', val: pos.B1 },
@@ -2184,7 +2195,7 @@
       const bodyHtml = rowDefs.map((r, idx) => {
         const leagueCells = r.vals.map(v => {
           if (v === null) return `<td class="m-na">—</td>`;
-          return cell(v, r.isTotal ? 'm-val-hi' : 'm-val-hi');
+          return cell(v, 'm-val-hi');
         }).join('');
 
         const u = umpRows[idx];
