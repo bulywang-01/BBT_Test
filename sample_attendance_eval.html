@@ -1707,6 +1707,10 @@
         font-size: 11px;
         padding: 0 4px;
       }
+    .m-station-matrix .m-total-row th.m-total-ump {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
     }
   </style>
 </head>
@@ -2199,7 +2203,7 @@
         }).join('');
 
         const u = umpRows[idx];
-        const umpCells = `<th class="m-hdr-ump">${u.label}</th>${cell(u.val, 'm-pos-val')}`;
+        const umpCells = `<th class="m-hdr-ump ${r.isTotal ? 'm-total-ump' : ''}">${u.label}</th>${cell(u.val, 'm-pos-val')}`;
 
         let scCells = '';
         if (idx < scRows.length) {
