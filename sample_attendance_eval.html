@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BBT 出勤管理 - 裁判／紀錄考核及評鑑（v2.3 完整保留版）</title>
+  <title>BBT 出勤管理 - 裁判／紀錄考核及評鑑（v2.4 權重扣分更新版）</title>
   <style>
     :root {
       --bg: #eef2f7;
@@ -976,10 +976,12 @@
       </div>
       <div style="font-size:11.5px; color:#94a3b8; line-height:1.6; padding:10px; background:#1e293b; border-radius:10px;">
         <b>評鑑分數佔比（總分 100）：</b><br/>
-        • 上課完成度：<b>15%</b><br/>
-        • 出勤與站場經歷：<b>70%</b><br/>
-        • 主管自評分數：<b>15%</b><br/>
-        • <b>超過 85 分</b>可推薦晉級
+        • 上課完成度：<b>10%</b><br/>
+        • 證照等級（聯盟＋棒協）：<b>10%</b><br/>
+        • 出勤與站場經歷：<b>60%</b><br/>
+        • 裁判長／紀錄長評分：<b>20%</b><br/>
+        • 遲到／缺席皆列入扣分<br/>
+        • <b>&ge; 80 分</b>可參考晉級｜<b>&ge; 85 分</b>可推薦晉級
       </div>
       <div style="font-size:11.5px; color:#94a3b8; line-height:1.6; padding:10px; background:#1e293b; border-radius:10px;">
         <b>級別與判定原則：</b><br/>
@@ -1015,7 +1017,7 @@
 
       <div class="kpi-wrap">
         <div class="kpi-summary-bar">
-          <span><span id="kpiSummaryLabel">目前清單總計</span>：<b id="kpiTotal">0</b> 人｜超過 85 分推薦晉級：<b id="kpiPromote" style="color:#b45309;">0</b> 人</span>
+          <span><span id="kpiSummaryLabel">目前清單總計</span>：<b id="kpiTotal">0</b> 人｜&ge;80 參考晉級：<b id="kpiRefPromote" style="color:#1d4ed8;">0</b> 人｜&ge;85 推薦晉級：<b id="kpiPromote" style="color:#b45309;">0</b> 人</span>
           <span id="kpiRoleBreakdown">裁判：<b id="kpiUmpire">0</b> 人｜紀錄：<b id="kpiScorer">0</b> 人</span>
         </div>
 
@@ -1082,7 +1084,8 @@
         </select>
         <select id="filterAdj" onchange="applyFilters()">
           <option value="">升／降級判定：全部</option>
-          <option value="RECOMMEND_PROMOTE">★ 超過 85 分可推薦晉級</option>
+          <option value="REF_PROMOTE">◆ &ge;80 分可參考晉級</option>
+          <option value="RECOMMEND_PROMOTE">★ &ge;85 分可推薦晉級</option>
           <option value="升級為 金">升級為 金</option>
           <option value="升級為 銀">升級為 銀</option>
           <option value="升級為 銅">升級為 銅</option>
@@ -1163,16 +1166,24 @@
 
       <div class="score-breakdown-box">
         <div class="score-breakdown-row">
-          <span>上課完成度（15%）</span>
-          <b id="sbCourse">0 / 15</b>
+          <span>上課完成度（10%）</span>
+          <b id="sbCourse">0 / 10</b>
         </div>
         <div class="score-breakdown-row">
-          <span>出勤與站場經歷（70%）</span>
-          <b id="sbAtt">0 / 70</b>
+          <span>證照等級（10%，聯盟＋棒協）</span>
+          <b id="sbCert">0 / 10</b>
         </div>
         <div class="score-breakdown-row">
-          <label for="fChiefScore" style="font-size:12px;font-weight:800;color:#1e293b;">主管自評分數（15%，0～15）</label>
-          <input id="fChiefScore" type="number" min="0" max="15" step="0.5" style="width:92px;text-align:right;font-weight:900;border:1px solid #cbd5e1;border-radius:7px;padding:4px 8px;" oninput="onCriteriaChange()" />
+          <span>出勤與站場經歷（60%，含遲到／缺席扣分）</span>
+          <b id="sbAtt">0 / 60</b>
+        </div>
+        <div class="score-breakdown-row">
+          <label for="fChiefScore" style="font-size:12px;font-weight:800;color:#1e293b;">裁判長／紀錄長評分（20%，0～20）</label>
+          <input id="fChiefScore" type="number" min="0" max="20" step="0.5" style="width:92px;text-align:right;font-weight:900;border:1px solid #cbd5e1;border-radius:7px;padding:4px 8px;" oninput="onCriteriaChange()" />
+        </div>
+        <div class="score-breakdown-row">
+          <span>遲到／缺席扣分合計</span>
+          <b id="sbPenalty" style="color:#b91c1c;">-0 分</b>
         </div>
         <div class="score-breakdown-total">
           <span>年度評鑑總分（100%）</span>
@@ -1239,7 +1250,7 @@
       </div>
 
       <div class="form-group">
-        <label>2. 已勾選人員各自獨立設定（適性／升、降級／主管自評 0～15／評語）</label>
+        <label>2. 已勾選人員各自獨立設定（適性／升、降級／裁判長或紀錄長評分 0～20／評語）</label>
         <div id="batchIndividualList" class="batch-individual-list"></div>
       </div>
 
@@ -1252,7 +1263,8 @@
 
   <script>
     const GRADE_RANK = { '金': 3, '銀': 2, '銅': 1, '育成': 0 };
-    const PROMOTE_THRESHOLD = 85; // 超過 85 分可推薦晉級
+    const REF_PROMOTE_THRESHOLD = 80; // >= 80 分可參考晉級
+    const PROMOTE_THRESHOLD = 85;     // >= 85 分可推薦晉級
 
     function formatGradeLabel(grade) { return grade === '育成' ? '育成' : `${grade}級`; }
     function formatLeagueShort(grade) { return `聯盟：${grade}`; }
@@ -1336,7 +1348,16 @@
       `;
     }
 
-    // 第 3 & 4 點：100 分制評分計算（上課 15% + 出勤與站場 70% + 主管自評 15%），超過 85 分可推薦晉級
+    // 證照等級分數（10%：聯盟 6 分 + 棒協 4 分）
+    function calcCertScore(member) {
+      const leagueMap = { '金': 6, '銀': 4.5, '銅': 3, '育成': 1.5 };
+      const ctbaMap = { 'A': 4, 'B': 3, 'C': 2, '': 0 };
+      const lScore = leagueMap[member.sysGrade] ?? 1.5;
+      const cScore = ctbaMap[member.ctbaGrade || ''] ?? 0;
+      return Number(Math.min(10, lScore + cScore).toFixed(1));
+    }
+
+    // 100 分制評分計算（上課 10% + 證照 10% + 出勤與站場 60% + 裁判長／紀錄長 20%，遲到／缺席扣分）
     function calcMemberScore(member, chiefScoreOverride = null) {
       const attDone = Number(member.attendanceDone ?? 0);
       const attLate = Number(member.attendanceLate ?? 0);
@@ -1345,11 +1366,18 @@
       const courseLate = Number(member.courseLate ?? 0);
       const courseAbsent = Number(member.courseAbsent ?? 0);
 
-      // 上課完成度（15%）
-      const courseRaw = Math.min(15, courseDone * 2.5 - courseLate * 0.5 - courseAbsent * 1.5);
+      const coursePenalty = courseLate * 0.5 + courseAbsent * 1.5;
+      const attPenalty = attLate * 1.5 + attAbsent * 4.0;
+      const totalPenalty = Number((coursePenalty + attPenalty).toFixed(1));
+
+      // 上課完成度（10%）
+      const courseRaw = Math.min(10, courseDone * 2.0 - coursePenalty);
       const courseScore = Math.max(0, Number(courseRaw.toFixed(1)));
 
-      // 出勤與站場經歷（70%）
+      // 證照等級（10%）
+      const certScore = calcCertScore(member);
+
+      // 出勤與站場經歷（60%）
       const major = member.cupExp?.major || { regular: 0, post: 0, season: 0, total: 0 };
       const minor = member.cupExp?.minor || { regular: 0, post: 0, season: 0, total: 0 };
       const dev = Number(member.cupExp?.dev ?? 0);
@@ -1360,27 +1388,34 @@
         Number(pos.B2 ?? pos.B3 ?? pos.TRAINEE ?? 0) * 0.9;
 
       const attRaw =
-        attDone * 0.8 +
-        major.post * 1.5 + major.total * 2.0 +
-        minor.post * 0.8 + minor.total * 1.0 +
-        dev * 0.3 +
-        posWeighted * 0.35 -
-        attLate * 1.2 - attAbsent * 3.0;
-      const attScore = Math.min(70, Math.max(0, Number(attRaw.toFixed(1))));
+        attDone * 0.7 +
+        major.post * 1.2 + major.total * 1.6 +
+        minor.post * 0.7 + minor.total * 0.9 +
+        dev * 0.25 +
+        posWeighted * 0.3 -
+        attPenalty;
+      const attScore = Math.min(60, Math.max(0, Number(attRaw.toFixed(1))));
 
-      // 主管自評分數（15%）
+      // 裁判長／紀錄長評分（20%）
+      const defaultChief = member.chiefScore !== undefined ? member.chiefScore : 16;
       const rawChief = chiefScoreOverride !== null && chiefScoreOverride !== undefined && chiefScoreOverride !== ''
         ? Number(chiefScoreOverride)
-        : Number(member.chiefScore ?? 12);
-      const chiefScore = Math.min(15, Math.max(0, Number((isNaN(rawChief) ? 0 : rawChief).toFixed(1))));
+        : Number(defaultChief);
+      const chiefScore = Math.min(20, Math.max(0, Number((isNaN(rawChief) ? 0 : rawChief).toFixed(1))));
 
-      const total = Number((courseScore + attScore + chiefScore).toFixed(1));
+      const total = Number((courseScore + certScore + attScore + chiefScore).toFixed(1));
+      const canRecommendPromote = total >= PROMOTE_THRESHOLD;
+      const canRefPromote = total >= REF_PROMOTE_THRESHOLD;
+
       return {
         courseScore,
+        certScore,
         attScore,
         chiefScore,
+        totalPenalty,
         total,
-        canRecommendPromote: total > PROMOTE_THRESHOLD
+        canRefPromote,
+        canRecommendPromote
       };
     }
 
@@ -1737,10 +1772,14 @@
       if (!member) return;
       const chiefInput = document.getElementById('fChiefScore');
       const s = calcMemberScore(member, chiefInput ? chiefInput.value : member.chiefScore);
-      document.getElementById('sbCourse').textContent = `${s.courseScore} / 15`;
-      document.getElementById('sbAtt').textContent = `${s.attScore} / 70`;
-      const badge = s.canRecommendPromote ? `<span class="promote-tag">★ 可推薦晉級</span>` : '';
-      document.getElementById('sbTotalWrap').innerHTML = `<b style="color:${s.canRecommendPromote ? '#b45309' : '#0f172a'};">${s.total}</b> 分${badge}`;
+      document.getElementById('sbCourse').textContent = `${s.courseScore} / 10`;
+      document.getElementById('sbCert').textContent = `${s.certScore} / 10`;
+      document.getElementById('sbAtt').textContent = `${s.attScore} / 60`;
+      document.getElementById('sbPenalty').textContent = `-${s.totalPenalty} 分`;
+      let badge = '';
+      if (s.canRecommendPromote) badge = `<span class="promote-tag">★ 可推薦晉級</span>`;
+      else if (s.canRefPromote) badge = `<span class="promote-tag" style="background:#dbeafe;color:#1d4ed8;border-color:#60a5fa;">◆ 可參考晉級</span>`;
+      document.getElementById('sbTotalWrap').innerHTML = `<b style="color:${s.canRecommendPromote ? '#b45309' : (s.canRefPromote ? '#1d4ed8' : '#0f172a')};">${s.total}</b> 分${badge}`;
     }
 
     function onCriteriaChange() {
@@ -1827,6 +1866,7 @@
       }
 
       document.getElementById('kpiTotal').textContent = baseList.length;
+      document.getElementById('kpiRefPromote').textContent = baseList.filter(x => calcMemberScore(x).canRefPromote).length;
       document.getElementById('kpiPromote').textContent = baseList.filter(x => calcMemberScore(x).canRecommendPromote).length;
 
       [{ key: '金', countId: 'kpiGold' }, { key: '銀', countId: 'kpiSilver' }, { key: '銅', countId: 'kpiBronze' }, { key: '育成', countId: 'kpiDev' }]
@@ -1853,7 +1893,9 @@
         if (q && !(`${m.name}${m.number}`.toLowerCase().includes(q))) return false;
         if (suit && m.suitability !== suit) return false;
         if (adj) {
-          if (adj === 'RECOMMEND_PROMOTE') {
+          if (adj === 'REF_PROMOTE') {
+            if (!s.canRefPromote) return false;
+          } else if (adj === 'RECOMMEND_PROMOTE') {
             if (!s.canRecommendPromote) return false;
           } else if (adj === '維持現有級別') {
             if (!isKeepAction(m.adj)) return false;
@@ -1879,7 +1921,7 @@
           <td class="nowrap">
             <div>${badgeSuit(m.suitability)}</div>
             <div class="score-pill ${s.canRecommendPromote ? 'promote' : ''}">
-              總分 ${s.total}${s.canRecommendPromote ? ' ★可推薦晉級' : ''}
+              總分 ${s.total}${s.canRecommendPromote ? ' ★可推薦晉級' : (s.canRefPromote ? ' ◆可參考晉級' : '')}
             </div>
           </td>
           <td>
@@ -1960,7 +2002,7 @@
         const nextGrade = resolveNewGrade(m.sysGrade, nextAdj);
         const nextAssessor = document.getElementById('fAssessor').value;
         const nextSuit = document.getElementById('fSuitability').value;
-        const nextChief = Math.min(15, Math.max(0, Number(document.getElementById('fChiefScore').value) || 0));
+        const nextChief = Math.min(20, Math.max(0, Number(document.getElementById('fChiefScore').value) || 0));
         const nextNote = document.getElementById('fNote').value.trim();
 
         m.assessor = nextAssessor;
@@ -2054,7 +2096,7 @@
                 <span class="batch-person-title">${m.name}</span>
                 <span class="batch-person-meta">${m.number}・${m.roleLabel}・${formatCombinedGrade(m)}</span>
                 <span id="bScoreTag_${m.id}" class="score-pill ${s.canRecommendPromote ? 'promote' : ''}">
-                  總分 ${s.total}${s.canRecommendPromote ? ' ★可推薦晉級' : ''}
+                  總分 ${s.total}${s.canRecommendPromote ? ' ★可推薦晉級' : (s.canRefPromote ? ' ◆可參考晉級' : '')}
                 </span>
               </div>
               <button type="button" class="btn sm" onclick="resetBatchPersonPreset(${m.id})">重設預設句</button>
@@ -2074,11 +2116,11 @@
               </div>
               <div class="form-group">
                 <label for="bChief_${m.id}">主管(0~15)</label>
-                <input id="bChief_${m.id}" type="number" min="0" max="15" step="0.5" value="${draft.chiefScore}" oninput="onBatchPersonChange(${m.id})" />
+                <input id="bChief_${m.id}" type="number" min="0" max="20" step="0.5" value="${draft.chiefScore}" oninput="onBatchPersonChange(${m.id})" />
               </div>
             </div>
             <div style="font-size:11.5px; color:#64748b; font-weight:700;">
-              上課 <b>${s.courseScore}</b>/15 ＋ 出勤與站場 <b>${s.attScore}</b>/70 ＋ 主管自評 <b id="bChiefLbl_${m.id}">${s.chiefScore}</b>/15
+              上課 <b>${s.courseScore}</b>/10 ＋ 證照 <b>${s.certScore}</b>/10 ＋ 出勤站場 <b>${s.attScore}</b>/60 ＋ 評分 <b id="bChiefLbl_${m.id}">${s.chiefScore}</b>/20（扣 <b>-${s.totalPenalty}</b>）
             </div>
             <div class="form-group">
               <label for="bNote_${m.id}">考核評語</label>
@@ -2106,7 +2148,7 @@
       const tag = document.getElementById(`bScoreTag_${id}`);
       if (tag) {
         tag.className = `score-pill ${s.canRecommendPromote ? 'promote' : ''}`;
-        tag.textContent = `總分 ${s.total}${s.canRecommendPromote ? ' ★可推薦晉級' : ''}`;
+        tag.textContent = `總分 ${s.total}${s.canRecommendPromote ? ' ★可推薦晉級' : (s.canRefPromote ? ' ◆可參考晉級' : '')}`;
       }
       const lbl = document.getElementById(`bChiefLbl_${id}`);
       if (lbl) lbl.textContent = s.chiefScore;
@@ -2152,7 +2194,7 @@
         const prevGrade = m.sysGrade;
         const nextSuit = suitEl ? suitEl.value : draft.suitability;
         const nextAdj = adjEl ? adjEl.value : draft.adj;
-        const nextChief = Math.min(15, Math.max(0, Number(chiefEl ? chiefEl.value : draft.chiefScore) || 0));
+        const nextChief = Math.min(20, Math.max(0, Number(chiefEl ? chiefEl.value : draft.chiefScore) || 0));
         const nextNote = (noteEl ? noteEl.value.trim() : draft.note.trim()) || generatePresetNote(m.role, nextSuit, nextAdj, m.sysGrade);
         const nextGrade = resolveNewGrade(m.sysGrade, nextAdj);
         const nextAssessor = m.role === 'SCORER' ? '紀錄長' : '裁判長';
@@ -2174,7 +2216,7 @@
 
     applyFilters();
   
-    const STORAGE_KEY_V23 = 'BBT_ATT_EVAL_V2_3_FULL_STATE';
+    const STORAGE_KEY_V23 = 'BBT_ATT_EVAL_V2_4_FULL_STATE';
     const DEFAULT_MEMBERS_V23 = structuredClone(sampleMembers);
     const DEFAULT_HISTORY_V23 = structuredClone(historyRecords);
 
@@ -2356,7 +2398,7 @@
           <option value="A">A</option>
         </select>
       </div>
-      <div class="form-group"><label for="nmChief">初始主管自評分數（0～15）</label><input id="nmChief" type="number" min="0" max="15" step="0.5" value="12" /></div>
+      <div class="form-group"><label for="nmChief">初始主管自評分數（0～15）</label><input id="nmChief" type="number" min="0" max="20" step="0.5" value="12" /></div>
       <div class="drawer-footer">
         <button class="btn" onclick="closeAddMemberModal()">取消</button>
         <button class="btn primary" onclick="saveNewMember()">新增並儲存</button>
