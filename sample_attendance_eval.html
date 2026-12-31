@@ -943,20 +943,27 @@
     }
     .batch-person-head {
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
+      flex-direction: column;
+      gap: 7px;
       padding-bottom: 8px;
       border-bottom: 1.5px solid #cbd5e1;
     }
-    .batch-person-title { font-size: 15px; font-weight: 900; color: #0f172a; }
-    .batch-person-meta { font-size: 12px; color: #475569; font-weight: 700; }
+    .batch-person-identity {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px;
+      min-width: 0;
+    }
+    .batch-person-title { font-size: 15px; font-weight: 900; color: #0f172a; white-space: nowrap; }
+    .batch-person-meta { font-size: 12px; color: #475569; font-weight: 700; line-height: 1.35; }
     .batch-head-right {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
-      margin-left: auto;
+      width: 100%;
     }
     .batch-score-box {
       display: flex;
@@ -1071,7 +1078,7 @@
       .batch-head-right { width: 100%; justify-content: space-between; margin-left: 0; }
       .station-line { white-space: normal; }
     }
-  
+
     .z-dim { color: #cbd5e1; font-weight: 400; }
     .pos-chip.zero { opacity: 0.48; }
     .pos-chip.zero b { color: #94a3b8; font-weight: 400; }
@@ -1087,7 +1094,6 @@
       padding: 7px 9px; font-size: 12.5px; font-family: inherit; background: #fff; color: #0f172a;
     }
 
-  
     .view-tabs {
       display: inline-flex;
       gap: 6px;
@@ -1194,7 +1200,6 @@
       .summary-grid-3 { grid-template-columns: 1fr; }
     }
 
-  
     /* v2.6.0 緊湊高密度儀表板外觀覆蓋（保留全部原有結構與功能） */
     :root {
       --bg: #eef2f6;
@@ -1241,7 +1246,6 @@
     .eval-note { font-size: 11.5px; margin-top: 2px; line-height: 1.35; max-width: 300px; }
     .action-group { width: 88px; gap: 4px; }
     .action-group .btn, .action-group .btn.sm { height: 26px; font-size: 11.5px; }
-
 
     /* v2.6.1 整合判定徽章與近三年考核成績表格 */
     .suit-score-line {
@@ -1322,7 +1326,6 @@
     .yr-table td.hi { background: #fffbeb; color: #92400e; }
     .yr-table td.mid { background: #eff6ff; color: #1d4ed8; }
     .yr-table td.lo { background: #fef2f2; color: #b91c1c; }
-
 
     /* v2.6.2 手機版面修復：防止右側留白、工具列橫向捲動、下拉選單截斷 */
     html, body {
@@ -1416,7 +1419,6 @@
       .yr-table th, .yr-table td { padding: 2px 2px; font-size: 10px; }
     }
 
-
     /* v2.6.3 手機版緊湊表格化（紅框區塊整合為高密度表格，減少空白與高度） */
     .m-info-table {
       width: 100%;
@@ -1479,7 +1481,6 @@
       .m-box-right { padding: 4px 7px; gap: 2px; }
       .m-card-note { padding: 5px 8px; font-size: 11.5px; }
     }
-
 
     /* v2.6.4 桌機版版面優化：解決紅框區擠壓、評語換行過窄、站場／適性／近三年欄位視覺平衡 */
     @media (min-width: 901px) {
@@ -1586,7 +1587,6 @@
         padding: 0 4px;
       }
     }
-
   </style>
 </head>
 <body>
@@ -2555,7 +2555,6 @@
         .forEach(c => { document.getElementById(c.countId).textContent = baseList.filter(x => (x.ctbaGrade || '') === c.key).length; });
     }
 
-
     const DEFAULT_STREAKS_V25 = {
       1: [81.6, 86.2, 82.5], // 連3年 >=80 可參考晉級
       2: [92.5, 87.5, 86.0], // 連3年 >=85 推薦晉級
@@ -2702,7 +2701,8 @@
           else if (adj === 'STREAK_DOWN') { if (st.code !== 'DOWN') return false; }
           else if (adj === 'YEAR_85_FAST') { if (!st.fastTrack85) return false; }
           else if (adj === 'REF_PROMOTE') { if (!s.canRefPromote) return false; }
-          else if (adj === 'RECOMMEND_PROMOTE') { if (!s.canRecommendPromote) return false; } else if (adj === '維持現有級別') {
+          else if (adj === 'RECOMMEND_PROMOTE') { if (!s.canRecommendPromote) return false; }
+          else if (adj === '維持現有級別') {
             if (!isKeepAction(m.adj)) return false;
           } else if (m.adj !== adj) {
             return false;
@@ -3001,9 +3001,9 @@
         return `
           <div class="batch-person-card ${cardStateClass}" data-member-id="${m.id}">
             <div class="batch-person-head">
-              <div>
-                <div class="batch-person-title">${m.name}</div>
-                <div class="batch-person-meta">${m.number}・${m.roleLabel}・${formatCombinedGrade(m)}</div>
+              <div class="batch-person-identity">
+                <span class="batch-person-title">${m.name}</span>
+                <span class="batch-person-meta">${m.number}・${m.roleLabel}・${formatCombinedGrade(m)}</span>
               </div>
               <div class="batch-head-right">
                 <div id="bScoreTag_${m.id}" class="batch-score-box ${s.canRecommendPromote ? 'promote' : ''}">
@@ -3139,7 +3139,7 @@
     }
 
     applyFilters();
-  
+
     const STORAGE_KEY_V23 = 'BBT_ATT_EVAL_V2_6_5_FULL_STATE';
     const DEFAULT_MEMBERS_V23 = structuredClone(sampleMembers);
     const DEFAULT_HISTORY_V23 = structuredClone(historyRecords);
@@ -3264,7 +3264,6 @@
 
     restoreV23();
     applyFilters();
-
   </script>
 
   <!-- 新增人員抽屜（v2.3） -->
