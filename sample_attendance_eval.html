@@ -1131,41 +1131,82 @@
     /* v2.6.1 整合判定徽章與近三年考核成績表格 */
     .suit-score-line {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
+      justify-content: space-between;
       gap: 6px;
-      margin-bottom: 4px;
+      margin-bottom: 5px;
+      flex-wrap: nowrap;
     }
-    .suit-score-line .score-pill { margin-top: 0; }
+    .suit-score-line .score-pill {
+      margin-top: 0;
+      flex-shrink: 0;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .ref-badge-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 5px;
+      flex-wrap: nowrap;
+    }
+    .ref-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 800;
+      border-radius: 6px;
+      padding: 2px 6px;
+      margin-top: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .fast-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 5px;
+      border-radius: 6px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
     .yr-table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 4px;
-      font-size: 11px;
+      margin-top: 2px;
+      font-size: 10.5px;
       table-layout: fixed;
       background: #fff;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
+      border: 1px solid #dbe3ee;
+      border-radius: 7px;
       overflow: hidden;
     }
     .yr-table th, .yr-table td {
-      padding: 2px 4px;
+      padding: 3px 2px;
       border: 1px solid #e2e8f0;
       text-align: center;
       font-weight: 800;
       line-height: 1.25;
       white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
     .yr-table th {
-      background: #f1f5f9;
-      color: #475569;
-      font-size: 10px;
+      background: #f8fafc;
+      color: #64748b;
+      font-size: 9.5px;
       border-bottom: 1px solid #cbd5e1;
     }
-    .yr-table td.hi { background: #fef3c7; color: #92400e; }
-    .yr-table td.mid { background: #dbeafe; color: #1d4ed8; }
-    .yr-table td.lo { background: #fee2e2; color: #b91c1c; }
-    .yr-table td.fast-flag { font-size: 9.5px; }
+    .yr-table td.hi { background: #fffbeb; color: #92400e; }
+    .yr-table td.mid { background: #eff6ff; color: #1d4ed8; }
+    .yr-table td.lo { background: #fef2f2; color: #b91c1c; }
 
 
     /* v2.6.2 手機版面修復：防止右側留白、工具列橫向捲動、下拉選單截斷 */
@@ -1339,13 +1380,13 @@
         vertical-align: top;
       }
       /* 7 欄精準寬度分配（合計 100%） */
-      .table-card th:nth-child(1), .table-card td:nth-child(1) { width: 9.5%; }
+      .table-card th:nth-child(1), .table-card td:nth-child(1) { width: 9.0%; }
       .table-card th:nth-child(2), .table-card td:nth-child(2) { width: 9.5%; }
-      .table-card th:nth-child(3), .table-card td:nth-child(3) { width: 11.5%; }
-      .table-card th:nth-child(4), .table-card td:nth-child(4) { width: 22.5%; }
-      .table-card th:nth-child(5), .table-card td:nth-child(5) { width: 20.5%; }
-      .table-card th:nth-child(6), .table-card td:nth-child(6) { width: 19.5%; }
-      .table-card th:nth-child(7), .table-card td:nth-child(7) { width: 7.0%; }
+      .table-card th:nth-child(3), .table-card td:nth-child(3) { width: 11.0%; }
+      .table-card th:nth-child(4), .table-card td:nth-child(4) { width: 21.0%; }
+      .table-card th:nth-child(5), .table-card td:nth-child(5) { width: 22.5%; }
+      .table-card th:nth-child(6), .table-card td:nth-child(6) { width: 19.0%; }
+      .table-card th:nth-child(7), .table-card td:nth-child(7) { width: 6.5%; }
 
       .table-card .grade-stack {
         min-width: 0;
@@ -2444,11 +2485,11 @@
     function formatStreakChipsHtml(member) {
       const st = evalStreakRecommendation(member);
       const years = ['2026', '2025', '2024'];
-      const headCells = years.map(y => `<th>${y}</th>`).join('') + (st.fastTrack85 ? `<th>本年</th>` : '');
+      const headCells = years.map(y => `<th>${y}</th>`).join('');
       const valCells = st.scores.map(v => {
         const cls = v >= 85 ? 'hi' : (v >= 80 ? 'mid' : (v <= 59 ? 'lo' : ''));
         return `<td class="${cls}">${v}</td>`;
-      }).join('') + (st.fastTrack85 ? `<td class="hi fast-flag">⚡≥85</td>` : '');
+      }).join('');
       return `
         <table class="yr-table" aria-label="近三年考核成績">
           <thead><tr>${headCells}</tr></thead>
@@ -2553,12 +2594,15 @@
           <td class="nowrap">${formatDesktopGradeStack(m)}</td>
           <td class="nowrap">${formatAttCourseHtml(m)}</td>
           <td class="nowrap">${formatStationExpHtml(m)}</td>
-          <td class="nowrap">
+          <td>
             <div class="suit-score-line">
               ${badgeSuit(m.suitability)}
-              <span class="score-pill ${s.canRecommendPromote ? 'promote' : ''}">總分 ${s.total}</span>
+              <span class="score-pill ${s.canRecommendPromote ? 'promote' : ''}">${s.total} 分</span>
             </div>
-            <div><span class="ref-badge ${evalStreakRecommendation(m).cls}">${evalStreakRecommendation(m).label}</span></div>
+            <div class="ref-badge-row">
+              <span class="ref-badge ${evalStreakRecommendation(m).cls}" title="${evalStreakRecommendation(m).label}">${evalStreakRecommendation(m).label}</span>
+              ${evalStreakRecommendation(m).fastTrack85 ? '<span class="fast-pill" title="當年度總分 ≥ 85 可供主管升級參考">⚡≥85</span>' : ''}
+            </div>
             ${formatStreakChipsHtml(m)}
           </td>
           <td>
