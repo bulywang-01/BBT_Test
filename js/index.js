@@ -60,7 +60,8 @@ function applyLeagueLevelKpi(rawLevel) {
   if (!badge) return;
   badge.className = 'league-badge ' + info.cls;
   badge.dataset.leagueLevel = info.code;
-  badge.textContent = `${info.icon} ${info.label} · ${info.code}`;
+  // badge.textContent = `${info.icon} ${info.label} · ${info.code}`;
+  badge.textContent = `${info.icon}`;
 }
 
 function cleanLeagueLevelBadge_() {
@@ -1771,7 +1772,8 @@ function cardMini(label, value, subText = '') {
 function renderLevel(lv) {
   const code = normalizeLeagueLevel_(lv);
   const info = LEAGUE_LEVEL_META_[code] || LEAGUE_LEVEL_META_.N;
-  return `<span class="league-badge ${info.cls}" style="color:${info.color};font-weight:800">${info.icon} ${info.label} · ${info.code}</span>`;
+  // return `<span class="league-badge ${info.cls}" style="color:${info.color};font-weight:800">${info.icon} ${info.label} · ${info.code}</span>`;
+  return `<span class="league-badge ${info.cls}" style="color:${info.color};font-weight:800">${info.icon}</span>`;
 }
 
 function closeUserModal() {
