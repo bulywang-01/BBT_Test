@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BBT 出勤管理 - 裁判／紀錄考核及評鑑（v2.6.3 手機緊湊表格版）</title>
+  <title>BBT 出勤管理 - 裁判／紀錄考核及評鑑（v2.6.4 桌機＋手機緊湊儀表板版）</title>
   <style>
     :root {
       --bg: #eef2f7;
@@ -1322,6 +1322,113 @@
       .m-box-left { height: 28px; font-size: 11px; padding: 0 4px; }
       .m-box-right { padding: 4px 7px; gap: 2px; }
       .m-card-note { padding: 5px 8px; font-size: 11.5px; }
+    }
+
+
+    /* v2.6.4 桌機版版面優化：解決紅框區擠壓、評語換行過窄、站場／適性／近三年欄位視覺平衡 */
+    @media (min-width: 901px) {
+      .table-card .table-wrap {
+        overflow-x: visible;
+      }
+      .table-card table {
+        table-layout: fixed;
+        width: 100%;
+      }
+      .table-card th, .table-card td {
+        padding: 8px 8px;
+        vertical-align: top;
+      }
+      /* 7 欄精準寬度分配（合計 100%） */
+      .table-card th:nth-child(1), .table-card td:nth-child(1) { width: 9.5%; }
+      .table-card th:nth-child(2), .table-card td:nth-child(2) { width: 9.5%; }
+      .table-card th:nth-child(3), .table-card td:nth-child(3) { width: 11.5%; }
+      .table-card th:nth-child(4), .table-card td:nth-child(4) { width: 22.5%; }
+      .table-card th:nth-child(5), .table-card td:nth-child(5) { width: 20.5%; }
+      .table-card th:nth-child(6), .table-card td:nth-child(6) { width: 19.5%; }
+      .table-card th:nth-child(7), .table-card td:nth-child(7) { width: 7.0%; }
+
+      .table-card .grade-stack {
+        min-width: 0;
+        width: 100%;
+      }
+      .table-card .ac-list {
+        gap: 4px;
+      }
+      .table-card .ac-line {
+        grid-template-columns: 32px minmax(0, 1fr);
+        font-size: 11.5px;
+        gap: 3px;
+      }
+      .table-card .station-list {
+        max-width: none;
+        width: 100%;
+        gap: 2px;
+        font-size: 11px;
+      }
+      .table-card .station-line {
+        grid-template-columns: 42px minmax(0, 1fr);
+        gap: 4px;
+        white-space: nowrap;
+      }
+      .table-card .station-val {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .table-card .station-pos-row {
+        gap: 3px;
+        font-size: 10px;
+        flex-wrap: nowrap;
+      }
+      .table-card .pos-chip {
+        padding: 0 4px;
+      }
+      .table-card .suit-score-line {
+        gap: 4px;
+        margin-bottom: 3px;
+      }
+      .table-card .status-text {
+        font-size: 12px;
+      }
+      .table-card .score-pill,
+      .table-card .ref-badge {
+        font-size: 10.5px;
+        padding: 1px 5px;
+        margin-top: 0;
+      }
+      .table-card .yr-table {
+        margin-top: 4px;
+        font-size: 10.5px;
+      }
+      .table-card .yr-table th {
+        font-size: 9.5px;
+        padding: 2px 2px;
+      }
+      .table-card .yr-table td {
+        padding: 2px 2px;
+      }
+      .table-card .eval-note {
+        max-width: none;
+        font-size: 11.5px;
+        line-height: 1.45;
+        margin-top: 4px;
+        word-break: break-word;
+      }
+      .table-card th.sticky-action,
+      .table-card td.sticky-action {
+        position: static;
+        box-shadow: none;
+        vertical-align: middle;
+      }
+      .table-card .action-group {
+        width: 100%;
+        gap: 5px;
+      }
+      .table-card .action-group .btn,
+      .table-card .action-group .btn.sm {
+        height: 28px;
+        font-size: 11px;
+        padding: 0 4px;
+      }
     }
 
   </style>
@@ -2784,7 +2891,7 @@
 
     applyFilters();
   
-    const STORAGE_KEY_V23 = 'BBT_ATT_EVAL_V2_6_3_FULL_STATE';
+    const STORAGE_KEY_V23 = 'BBT_ATT_EVAL_V2_6_4_FULL_STATE';
     const DEFAULT_MEMBERS_V23 = structuredClone(sampleMembers);
     const DEFAULT_HISTORY_V23 = structuredClone(historyRecords);
 
