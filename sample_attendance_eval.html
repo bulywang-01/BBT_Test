@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BBT 出勤管理 - 裁判／紀錄考核及評鑑（v2.6.10 手機站場矩陣表版）</title>
+  <title>BBT 出勤管理 - 裁判／紀錄考核及評鑑（v2.6.10.3 站場矩陣對齊＋兼任紀錄版）</title>
   <style>
     :root {
       --bg: #eef2f7;
@@ -507,8 +507,8 @@
       border-top: 1px dashed #e2e8f0;
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      font-size: 11px;
+      gap: 4px;
+      font-size: 10.5px;
       color: #334155;
       font-weight: 700;
     }
@@ -522,44 +522,55 @@
       color: var(--primary);
       font-weight: 900;
     }
+    .pos-chip.scorer-chip b {
+      color: #0f766e;
+    }
 
-    /* 手機版站場經歷矩陣表格 */
-    .m-station-matrix {
+    /* 手機版站場經歷矩陣表格（固定欄數、不跑位、兼任紀錄全顯示） */
+    .m-station-scroll {
       width: 100%;
-      border-collapse: collapse;
-      table-layout: fixed;
-      font-size: 10px;
-      background: #fff;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
-      overflow: hidden;
+      background: #fff;
+    }
+    .m-station-matrix {
+      width: 100%;
+      min-width: 500px;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 9.5px;
+      background: #fff;
       font-variant-numeric: tabular-nums;
     }
     .m-station-matrix th,
     .m-station-matrix td {
       border: 1px solid #e2e8f0;
-      padding: 3px 1px;
+      padding: 3px 2px;
       text-align: center;
-      line-height: 1.2;
+      line-height: 1.25;
       white-space: nowrap;
     }
     .m-station-matrix thead th {
       background: #f1f5f9;
       color: #1e293b;
       font-weight: 900;
-      font-size: 9.5px;
       border-bottom: 1px solid #cbd5e1;
     }
     .m-station-matrix thead th.m-pos-hdr {
       background: #eff6ff;
       color: #1d4ed8;
     }
+    .m-station-matrix thead th.m-sc-hdr {
+      background: #f0fdfa;
+      color: #0f766e;
+    }
     .m-station-matrix tbody th {
-      width: 34px;
+      width: 38px;
       background: #f8fafc;
       color: #334155;
       font-weight: 800;
-      font-size: 9.5px;
     }
     .m-station-matrix td.m-val-hi {
       font-weight: 800;
@@ -569,6 +580,11 @@
       font-weight: 800;
       color: #1d4ed8;
       background: #fafdff;
+    }
+    .m-station-matrix td.m-sc-val {
+      font-weight: 800;
+      color: #0f766e;
+      background: #f7fdfa;
     }
     .m-station-matrix td.m-na,
     .m-station-matrix td.m-zero {
@@ -1613,7 +1629,7 @@
       .table-card .station-pos-row {
         gap: 3px;
         font-size: 10px;
-        flex-wrap: nowrap;
+        flex-wrap: wrap;
       }
       .table-card .pos-chip {
         padding: 0 4px;
@@ -2034,6 +2050,19 @@
     function getCtbaClass(ctbaGrade) { return `ctba-${ctbaGrade || '無'}`; }
     function formatCombinedGrade(member) { return `${formatLeagueShort(member.sysGrade)}・${formatCtbaShort(member.ctbaGrade)}`; }
 
+    function normalizePosExp(member) {
+      const p = member.posExp || {};
+      return {
+        PU: Number(p.PU ?? 0),
+        B1: Number(p.B1 ?? 0),
+        B2: Number(p.B2 ?? 0),
+        B3: Number(p.B3 ?? 0),
+        MAIN: Number(p.MAIN ?? 0),
+        VIDEO: Number(p.VIDEO ?? 0),
+        TRAINEE: Number(p.TRAINEE ?? 0)
+      };
+    }
+
     function formatDesktopGradeStack(member) {
       return `
         <div class="grade-stack">
@@ -2077,17 +2106,18 @@
       `;
     }
 
-    // 第 2 點：站場經歷（緊湊省空間、不撐寬，含各組與各站位數據）
+    // 第 2 點：站場經歷（緊湊省空間、不撐寬，含各組與裁判＋紀錄兼任站位數據）
     function formatStationExpHtml(member) {
       const m = member.cupExp?.major || { regular: 0, post: 0, season: 0, total: 0 };
       const n = member.cupExp?.minor || { regular: 0, post: 0, season: 0, total: 0 };
       const dev = member.cupExp?.dev ?? 0;
-      const pos = member.posExp || {};
+      const pos = normalizePosExp(member);
 
-      const chip = (l, v) => `<span class="pos-chip ${(v ?? 0) === 0 ? 'zero' : ''}">${l} <b>${v ?? 0}</b></span>`;
-      const posChips = member.role === 'SCORER'
-        ? `${chip('主紀錄', pos.MAIN)}${chip('影像', pos.VIDEO)}${chip('見習', pos.TRAINEE)}`
-        : `${chip('PU', pos.PU)}${chip('1B', pos.B1)}${chip('2B', pos.B2)}${chip('3B', pos.B3)}`;
+      const chip = (l, v, extra = '') => `<span class="pos-chip ${extra} ${v === 0 ? 'zero' : ''}">${l} <b>${v}</b></span>`;
+      const posChips = `
+        ${chip('PU', pos.PU)}${chip('1B', pos.B1)}${chip('2B', pos.B2)}${chip('3B', pos.B3)}
+        ${chip('主紀', pos.MAIN, 'scorer-chip')}${chip('影像', pos.VIDEO, 'scorer-chip')}${chip('見習', pos.TRAINEE, 'scorer-chip')}
+      `;
 
       return `
         <div class="station-list">
@@ -2108,82 +2138,49 @@
       `;
     }
 
-    // 手機版站場經歷矩陣表格：大聯盟 / 小聯盟 / 育成組 + (主/一/二/三 或 紀/見/影) × 例行 / 季後 / 四強
+    // 手機版站場經歷矩陣表格：固定 16 欄（組別 + 大3 + 小3 + 育1 + 裁4 + 紀3），不再用 colspan 錯位，兼任紀錄全顯示
     function formatMobileStationMatrixHtml(member) {
       const m = member.cupExp?.major || { regular: 0, post: 0, season: 0, total: 0 };
       const n = member.cupExp?.minor || { regular: 0, post: 0, season: 0, total: 0 };
       const dev = Number(member.cupExp?.dev ?? 0);
-      const pos = member.posExp || {};
-
-      const isScorer = member.role === 'SCORER';
-      const posCols = isScorer
-        ? [
-            { label: '紀', val: Number(pos.MAIN ?? 0) },
-            { label: '見', val: Number(pos.TRAINEE ?? 0) },
-            { label: '影', val: Number(pos.VIDEO ?? 0) }
-          ]
-        : [
-            { label: '主', val: Number(pos.PU ?? 0) },
-            { label: '一', val: Number(pos.B1 ?? 0) },
-            { label: '二', val: Number(pos.B2 ?? 0) },
-            { label: '三', val: Number(pos.B3 ?? 0) }
-          ];
+      const pos = normalizePosExp(member);
 
       const mFour = Number(m.season ?? 0) + Number(m.total ?? 0);
       const nFour = Number(n.season ?? 0) + Number(n.total ?? 0);
-
-      const rows = [
-        {
-          label: '例行',
-          vals: [Number(m.regular ?? 0), Number(n.regular ?? 0), dev]
-        },
-        {
-          label: '季後',
-          vals: [Number(m.post ?? 0), Number(n.post ?? 0), null]
-        },
-        {
-          label: '四強',
-          vals: [mFour, nFour, null]
-        }
-      ];
-
-      const posHeaders = posCols.map(c => `<th class="m-pos-hdr">${c.label}</th>`).join('');
-      const bodyRows = rows.map((r, rIdx) => {
-        const leagueCells = r.vals.map(v => {
-          if (v === null) return `<td class="m-na">—</td>`;
-          return `<td class="${v > 0 ? 'm-val-hi' : 'm-zero'}">${v}</td>`;
-        }).join('');
-
-        const posCells = posCols.map((c, cIdx) => {
-          if (rIdx === 0) {
-            return `<td class="${c.val > 0 ? 'm-pos-val' : 'm-zero'}">${c.val}</td>`;
-          }
-          if (rIdx === 1 && cIdx === 0) {
-            return `<td class="m-na">·</td>`;
-          }
-          return `<td class="m-na"></td>`;
-        }).join('');
-
-        return `<tr><th>${r.label}</th>${leagueCells}${posCells}</tr>`;
-      }).join('');
+      const cell = (v, cls = 'm-val-hi') => `<td class="${v > 0 ? cls : 'm-zero'}">${v}</td>`;
 
       return `
-        <table class="m-station-matrix" aria-label="${member.name} 站場經歷矩陣">
-          <thead>
-            <tr>
-              <th rowspan="2">組別</th>
-              <th colspan="3">賽事層級</th>
-              <th colspan="${posCols.length}" class="m-pos-hdr">${isScorer ? '紀錄站位' : '裁判站位'}</th>
-            </tr>
-            <tr>
-              <th>大聯盟</th>
-              <th>小聯盟</th>
-              <th>育成組</th>
-              ${posHeaders}
-            </tr>
-          </thead>
-          <tbody>${bodyRows}</tbody>
-        </table>
+        <div class="m-station-scroll">
+          <table class="m-station-matrix" aria-label="${member.name} 站場經歷矩陣">
+            <thead>
+              <tr>
+                <th rowspan="2">組別</th>
+                <th colspan="3">大聯盟</th>
+                <th colspan="3">小聯盟</th>
+                <th>育成</th>
+                <th colspan="4" class="m-pos-hdr">裁判（兼任）</th>
+                <th colspan="3" class="m-sc-hdr">紀錄（兼任）</th>
+              </tr>
+              <tr>
+                <th>例</th><th>後</th><th>四</th>
+                <th>例</th><th>後</th><th>四</th>
+                <th>例</th>
+                <th class="m-pos-hdr">主</th><th class="m-pos-hdr">一</th><th class="m-pos-hdr">二</th><th class="m-pos-hdr">三</th>
+                <th class="m-sc-hdr">紀</th><th class="m-sc-hdr">影</th><th class="m-sc-hdr">見</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>場次</th>
+                ${cell(m.regular)}${cell(m.post)}${cell(mFour)}
+                ${cell(n.regular)}${cell(n.post)}${cell(nFour)}
+                ${cell(dev)}
+                ${cell(pos.PU, 'm-pos-val')}${cell(pos.B1, 'm-pos-val')}${cell(pos.B2, 'm-pos-val')}${cell(pos.B3, 'm-pos-val')}
+                ${cell(pos.MAIN, 'm-sc-val')}${cell(pos.VIDEO, 'm-sc-val')}${cell(pos.TRAINEE, 'm-sc-val')}
+              </tr>
+            </tbody>
+          </table>
+        </div>
       `;
     }
 
@@ -2220,11 +2217,11 @@
       const major = member.cupExp?.major || { regular: 0, post: 0, season: 0, total: 0 };
       const minor = member.cupExp?.minor || { regular: 0, post: 0, season: 0, total: 0 };
       const dev = Number(member.cupExp?.dev ?? 0);
-      const pos = member.posExp || {};
+      const pos = normalizePosExp(member);
       const scorerWeight = member.role === 'SCORER' ? 1.18 : 1.0;
       const posWeighted = member.role === 'SCORER'
-        ? (Number(pos.MAIN ?? 0) * 1.45 + Number(pos.VIDEO ?? 0) * 1.25 + Number(pos.TRAINEE ?? 0) * 1.0)
-        : (Number(pos.PU ?? 0) * 1.2 + Number(pos.B1 ?? 0) * 1.0 + Number(pos.B2 ?? 0) * 0.9 + Number(pos.B3 ?? 0) * 0.9);
+        ? (pos.MAIN * 1.45 + pos.VIDEO * 1.25 + pos.TRAINEE * 1.0)
+        : (pos.PU * 1.2 + pos.B1 * 1.0 + pos.B2 * 0.9 + pos.B3 * 0.9);
 
       const attRaw =
         (attDone * 0.7 +
@@ -2291,7 +2288,7 @@
           minor: { regular: 11, post: 1, season: 12, total: 24 },
           dev: 14
         },
-        posExp: { PU: 7, B1: 8, B2: 6, B3: 6 },
+        posExp: { PU: 7, B1: 8, B2: 6, B3: 6, MAIN: 0, VIDEO: 0, TRAINEE: 0 },
         suitability: '累積經驗中',
         adj: '維持現有銀級',
         assessor: '裁判長',
@@ -2318,7 +2315,7 @@
           minor: { regular: 18, post: 3, season: 21, total: 42 },
           dev: 6
         },
-        posExp: { PU: 18, B1: 10, B2: 9, B3: 9 },
+        posExp: { PU: 18, B1: 10, B2: 9, B3: 9, MAIN: 0, VIDEO: 0, TRAINEE: 0 },
         suitability: '可排高強度賽事',
         adj: '升級為 金',
         assessor: '裁判長',
@@ -2345,7 +2342,7 @@
           minor: { regular: 14, post: 2, season: 16, total: 32 },
           dev: 5
         },
-        posExp: { MAIN: 19, VIDEO: 7, TRAINEE: 4 },
+        posExp: { PU: 0, B1: 0, B2: 0, B3: 0, MAIN: 19, VIDEO: 7, TRAINEE: 4 },
         suitability: '可排高強度賽事',
         adj: '升級為 金',
         assessor: '紀錄長',
@@ -2372,7 +2369,7 @@
           minor: { regular: 4, post: 0, season: 4, total: 8 },
           dev: 8
         },
-        posExp: { MAIN: 4, VIDEO: 3, TRAINEE: 3 },
+        posExp: { PU: 0, B1: 0, B2: 0, B3: 0, MAIN: 4, VIDEO: 3, TRAINEE: 3 },
         suitability: '適合一般賽事',
         adj: '降級為 育成',
         assessor: '紀錄長',
@@ -2399,7 +2396,7 @@
           minor: { regular: 0, post: 0, season: 0, total: 0 },
           dev: 6
         },
-        posExp: { PU: 2, B1: 2, B2: 1, B3: 1 },
+        posExp: { PU: 2, B1: 2, B2: 1, B3: 1, MAIN: 0, VIDEO: 0, TRAINEE: 0 },
         suitability: '累積經驗中',
         adj: '升級為 銅',
         assessor: '裁判長',
@@ -2408,6 +2405,7 @@
     ];
     sampleMembers.forEach((m, idx) => {
       if (m.tenureYears === undefined) m.tenureYears = [4, 5, 4, 3, 1][idx] ?? 3;
+      m.posExp = normalizePosExp(m);
     });
 
     const historyRecords = [
@@ -3336,7 +3334,7 @@
         if (!raw) return;
         const data = JSON.parse(raw);
         if (Array.isArray(data.members) && data.members.length) {
-          sampleMembers.splice(0, sampleMembers.length, ...data.members);
+          sampleMembers.splice(0, sampleMembers.length, ...data.members.map(m => ({ ...m, posExp: normalizePosExp(m) })));
         }
         if (Array.isArray(data.history)) {
           historyRecords.splice(0, historyRecords.length, ...data.history);
@@ -3394,7 +3392,7 @@
           minor: { regular: 0, post: 0, season: 0, total: 0 },
           dev: 0
         },
-        posExp: role === 'SCORER' ? { MAIN: 0, VIDEO: 0, TRAINEE: 0 } : { PU: 0, B1: 0, B2: 0, B3: 0 },
+        posExp: { PU: 0, B1: 0, B2: 0, B3: 0, MAIN: 0, VIDEO: 0, TRAINEE: 0 },
         suitability: '累積經驗中',
         adj: formatKeepLabel(sysGrade),
         assessor: role === 'SCORER' ? '紀錄長' : '裁判長',
