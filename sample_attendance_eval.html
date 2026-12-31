@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BBT 出勤管理 - 裁判／紀錄考核及評鑑（v2.6.0 緊湊高密度儀表板＋修正版）</title>
+  <title>BBT 出勤管理 - 裁判／紀錄考核及評鑑（v2.6.1 整合判定＋近三年表格版）</title>
   <style>
     :root {
       --bg: #eef2f7;
@@ -1127,6 +1127,46 @@
     .action-group { width: 88px; gap: 4px; }
     .action-group .btn, .action-group .btn.sm { height: 26px; font-size: 11.5px; }
 
+
+    /* v2.6.1 整合判定徽章與近三年考核成績表格 */
+    .suit-score-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .suit-score-line .score-pill { margin-top: 0; }
+    .yr-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 4px;
+      font-size: 11px;
+      table-layout: fixed;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .yr-table th, .yr-table td {
+      padding: 2px 4px;
+      border: 1px solid #e2e8f0;
+      text-align: center;
+      font-weight: 800;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+    .yr-table th {
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 10px;
+      border-bottom: 1px solid #cbd5e1;
+    }
+    .yr-table td.hi { background: #fef3c7; color: #92400e; }
+    .yr-table td.mid { background: #dbeafe; color: #1d4ed8; }
+    .yr-table td.lo { background: #fee2e2; color: #b91c1c; }
+    .yr-table td.fast-flag { font-size: 9.5px; }
+
   </style>
 </head>
 <body>
@@ -2142,12 +2182,16 @@
     function formatStreakChipsHtml(member) {
       const st = evalStreakRecommendation(member);
       const years = ['2026', '2025', '2024'];
-      const chips = st.scores.map((v, i) => {
-        const c = v >= 85 ? 'hi' : (v >= 80 ? 'mid' : (v <= 59 ? 'lo' : ''));
-        return `<span class="streak-chip ${c}">${years[i]}:${v}</span>`;
-      }).join('');
-      const fast = st.fastTrack85 ? `<span class="streak-chip hi">⚡本年≥85可直升參考</span>` : '';
-      return `<div class="streak-row">${chips}${fast}</div>`;
+      const headCells = years.map(y => `<th>${y}</th>`).join('') + (st.fastTrack85 ? `<th>本年</th>` : '');
+      const valCells = st.scores.map(v => {
+        const cls = v >= 85 ? 'hi' : (v >= 80 ? 'mid' : (v <= 59 ? 'lo' : ''));
+        return `<td class="${cls}">${v}</td>`;
+      }).join('') + (st.fastTrack85 ? `<td class="hi fast-flag">⚡≥85</td>` : '');
+      return `
+        <table class="yr-table" aria-label="近三年考核成績">
+          <thead><tr>${headCells}</tr></thead>
+          <tbody><tr>${valCells}</tr></tbody>
+        </table>`;
     }
 
     function switchViewMode(mode) {
@@ -2248,9 +2292,9 @@
           <td class="nowrap">${formatAttCourseHtml(m)}</td>
           <td class="nowrap">${formatStationExpHtml(m)}</td>
           <td class="nowrap">
-            <div>${badgeSuit(m.suitability)}</div>
-            <div class="score-pill ${s.canRecommendPromote ? 'promote' : ''}">
-              總分 ${s.total}${s.canRecommendPromote ? ' ★可推薦晉級' : (s.canRefPromote ? ' ◆可參考晉級' : '')}
+            <div class="suit-score-line">
+              ${badgeSuit(m.suitability)}
+              <span class="score-pill ${s.canRecommendPromote ? 'promote' : ''}">總分 ${s.total}</span>
             </div>
             <div><span class="ref-badge ${evalStreakRecommendation(m).cls}">${evalStreakRecommendation(m).label}</span></div>
             ${formatStreakChipsHtml(m)}
@@ -2286,14 +2330,17 @@
             <div class="m-box-left league ${getLeagueClass(m.sysGrade)}">${formatLeagueShort(m.sysGrade)}</div>
             <div class="m-box-left ctba ${getCtbaClass(m.ctbaGrade)}">${formatCtbaShort(m.ctbaGrade)}</div>
             <div class="m-box-right">
-              ${badgeSuit(m.suitability)}
-              ${badgeAdj(m.adj)}
-              <span class="score-pill ${s.canRecommendPromote ? 'promote' : ''}">總分 ${s.total}${s.canRecommendPromote ? ' ★推薦晉級' : ''}</span>
+              <div class="suit-score-line">
+                ${badgeSuit(m.suitability)}
+                <span class="score-pill ${s.canRecommendPromote ? 'promote' : ''}">總分 ${s.total}</span>
+              </div>
+              <span class="ref-badge ${evalStreakRecommendation(m).cls}">${evalStreakRecommendation(m).label}</span>
             </div>
           </div>
           <div class="m-card-stats">
             ${formatAttCourseHtml(m)}
             ${formatStationExpHtml(m)}
+            ${formatStreakChipsHtml(m)}
           </div>
           <div class="m-card-note">
             <b>${m.assessor}：</b>${m.note}
@@ -2551,7 +2598,7 @@
 
     applyFilters();
   
-    const STORAGE_KEY_V23 = 'BBT_ATT_EVAL_V2_6_0_FULL_STATE';
+    const STORAGE_KEY_V23 = 'BBT_ATT_EVAL_V2_6_1_FULL_STATE';
     const DEFAULT_MEMBERS_V23 = structuredClone(sampleMembers);
     const DEFAULT_HISTORY_V23 = structuredClone(historyRecords);
 
