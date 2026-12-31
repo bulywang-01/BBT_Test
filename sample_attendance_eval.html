@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BBT 出勤管理 - 裁判／紀錄考核及評鑑（v2.6.4 桌機＋手機緊湊儀表板版）</title>
+  <title>BBT 出勤管理 - 裁判／紀錄考核及評鑑（v2.6.5 桌機＋手機緊湊儀表板版）</title>
   <style>
     :root {
       --bg: #eef2f7;
@@ -1489,8 +1489,6 @@
           <button class="btn primary" onclick="openBatchModal()">☑️ 批次審核</button>
           <button class="btn" onclick="openAddMemberModal()">+ 新增人員</button>
           <button class="btn" onclick="exportCsv()">匯出 CSV</button>
-          <button class="btn" onclick="exportJson()">備份 JSON</button>
-          <label class="btn" style="cursor:pointer;">匯入 JSON<input type="file" accept=".json" style="display:none;" onchange="importJson(event)" /></label>
           <button class="btn" onclick="resetDemoStorage()">重設預設</button>
         </div>
       </div>
@@ -2891,7 +2889,7 @@
 
     applyFilters();
   
-    const STORAGE_KEY_V23 = 'BBT_ATT_EVAL_V2_6_4_FULL_STATE';
+    const STORAGE_KEY_V23 = 'BBT_ATT_EVAL_V2_6_5_FULL_STATE';
     const DEFAULT_MEMBERS_V23 = structuredClone(sampleMembers);
     const DEFAULT_HISTORY_V23 = structuredClone(historyRecords);
 
@@ -3002,33 +3000,6 @@
       a.download = 'bbt_eval_v2_3_full.csv';
       a.click();
       showToast('已匯出 CSV');
-    }
-
-    function exportJson() {
-      const blob = new Blob([JSON.stringify({ members: sampleMembers, history: historyRecords }, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'bbt_eval_v2_3_full_backup.json';
-      a.click();
-      showToast('已下載 JSON 備份');
-    }
-
-    function importJson(ev) {
-      const f = ev.target.files && ev.target.files[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = () => {
-        try {
-          const data = JSON.parse(r.result);
-          if (Array.isArray(data.members)) sampleMembers.splice(0, sampleMembers.length, ...data.members);
-          if (Array.isArray(data.history)) historyRecords.splice(0, historyRecords.length, ...data.history);
-          persistV23();
-          applyFilters();
-          showToast('已匯入 JSON 備份');
-        } catch { alert('JSON 格式錯誤'); }
-      };
-      r.readAsText(f);
-      ev.target.value = '';
     }
 
     function resetDemoStorage() {
