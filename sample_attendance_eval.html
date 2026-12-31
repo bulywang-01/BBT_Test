@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BBT 出勤管理 - 裁判／紀錄考核及評鑑（v2.6.5 桌機＋手機緊湊儀表板版）</title>
+  <title>BBT 出勤管理 - 裁判／紀錄考核及評鑑（v2.6.7 桌機＋手機緊湊儀表板版）</title>
   <style>
     :root {
       --bg: #eef2f7;
@@ -812,6 +812,62 @@
       border: 1px solid #e2e8f0;
       border-radius: 8px;
       padding: 7px 10px;
+    }
+
+    /* v2.6.7 批次審核快速勾選列 */
+    .batch-quick-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 9px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      margin-bottom: 4px;
+    }
+    .batch-quick-label {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #334155;
+    }
+    .batch-chip {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #0f172a;
+      padding: 4px 9px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .batch-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .batch-score-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .batch-score-input {
+      width: 68px;
+      height: 27px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 0 6px;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: right;
+      background: #fff;
+      color: #0f172a;
+    }
+    .batch-quick-hint {
+      font-size: 11px;
+      font-weight: 800;
+      color: #1d4ed8;
+      margin-left: auto;
     }
 
     .batch-check-list {
@@ -1780,6 +1836,17 @@
             <button type="button" class="btn sm" onclick="setAllBatchChecks(false)">全不選</button>
           </div>
         </div>
+        <div class="batch-quick-bar" id="batchQuickBar">
+          <span class="batch-quick-label">快速勾選：</span>
+          <button type="button" class="batch-chip" data-batch-mode="all" onclick="applyBatchQuickSelect('all')">全部</button>
+          <button type="button" class="batch-chip" data-batch-mode="recommend" onclick="applyBatchQuickSelect('recommend')">推薦 ★</button>
+          <button type="button" class="batch-chip" data-batch-mode="suggest" onclick="applyBatchQuickSelect('suggest')">建議 ◆</button>
+          <span class="batch-score-group">
+            <button type="button" class="batch-chip" data-batch-mode="score" onclick="applyBatchQuickSelect('score')">自定分數以上</button>
+            <input id="batchScoreThreshold" type="number" class="batch-score-input" min="0" max="100" step="0.5" value="85" aria-label="自定最低總分" oninput="if (currentBatchQuickMode === 'score') applyBatchQuickSelect('score')" />
+          </span>
+          <span id="batchQuickHint" class="batch-quick-hint"></span>
+        </div>
         <div id="batchCheckList" class="batch-check-list"></div>
       </div>
 
@@ -2122,7 +2189,9 @@
     let historyMemberId = null;
     let userEditedNote = false;
     let currentFilteredList = [];
+    let batchCandidateList = [];
     let batchDraftMap = {};
+    let currentBatchQuickMode = null;
     let activeKpiFilter = { group: null, val: null };
 
     function toggleKpiFilter(group, val) {
@@ -2492,7 +2561,7 @@
       document.querySelector('.table-card').style.display = isSummary ? 'none' : '';
       document.getElementById('mobileCardList').style.display = isSummary ? 'none' : '';
       document.getElementById('summaryBoard').classList.toggle('active', isSummary);
-      if (document.getElementById('summaryBoard').classList.contains('active')) renderSummaryBoard(list);
+      if (document.getElementById('summaryBoard').classList.contains('active')) renderSummaryBoard(currentFilteredList.length ? currentFilteredList : getScopedMembers());
     }
 
     function renderSummaryBoard(list) {
@@ -2670,6 +2739,8 @@
           </div>
         </div>`;
       }).join('');
+
+      if (document.getElementById('summaryBoard').classList.contains('active')) renderSummaryBoard(list);
     }
 
     function openEvalModal(id) {
@@ -2736,10 +2807,47 @@
       return batchDraftMap[member.id];
     }
 
+    function syncBatchQuickChipStates() {
+      document.querySelectorAll('#batchQuickBar .batch-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-batch-mode') === currentBatchQuickMode);
+      });
+    }
+
+    function applyBatchQuickSelect(mode) {
+      currentBatchQuickMode = mode;
+      syncBatchQuickChipStates();
+      const hintEl = document.getElementById('batchQuickHint');
+      const threshold = Number.parseFloat(document.getElementById('batchScoreThreshold')?.value ?? '0');
+
+      const matchedIds = new Set(
+        batchCandidateList.filter(m => {
+          const s = calcMemberScore(m);
+          const st = evalStreakRecommendation(m);
+          if (mode === 'all') return true;
+          if (mode === 'recommend') return st.code === 'REC' || s.canRecommendPromote;
+          if (mode === 'suggest') return st.code === 'REF' || s.canRefPromote || (!isKeepAction(m.adj));
+          if (mode === 'score') return !Number.isNaN(threshold) && s.total >= threshold;
+          return false;
+        }).map(m => Number(m.id))
+      );
+
+      document.querySelectorAll('.batch-member-cb').forEach(cb => {
+        cb.checked = matchedIds.has(Number(cb.value));
+      });
+
+      if (hintEl) {
+        if (mode === 'score' && Number.isNaN(threshold)) hintEl.textContent = '請輸入有效分數';
+        else hintEl.textContent = matchedIds.size ? `已勾選 ${matchedIds.size} 人` : '無符合條件人員';
+      }
+      renderBatchIndividualCards();
+    }
+
     function openBatchModal() {
       const candidates = currentFilteredList.length ? currentFilteredList : getScopedMembers();
       const roleFilter = getAllowedRoleFilter();
+      batchCandidateList = candidates;
       batchDraftMap = {};
+      currentBatchQuickMode = 'all';
 
       document.getElementById('batchScopeInfo').textContent =
         roleFilter === 'UMPIRE' ? '適用範圍：裁判員（目前篩選清單）' :
@@ -2755,6 +2863,9 @@
         </label>`;
       }).join('');
 
+      syncBatchQuickChipStates();
+      const hintEl = document.getElementById('batchQuickHint');
+      if (hintEl) hintEl.textContent = `已勾選 ${candidates.length} 人`;
       renderBatchIndividualCards();
       document.getElementById('batchBackdrop').classList.add('open');
     }
@@ -2769,9 +2880,20 @@
         .filter(Boolean);
     }
 
-    function onBatchCheckToggle() { renderBatchIndividualCards(); }
+    function onBatchCheckToggle() {
+      currentBatchQuickMode = null;
+      syncBatchQuickChipStates();
+      const checkedCount = document.querySelectorAll('.batch-member-cb:checked').length;
+      const hintEl = document.getElementById('batchQuickHint');
+      if (hintEl) hintEl.textContent = `已勾選 ${checkedCount} 人`;
+      renderBatchIndividualCards();
+    }
     function setAllBatchChecks(checked) {
+      currentBatchQuickMode = checked ? 'all' : null;
+      syncBatchQuickChipStates();
       document.querySelectorAll('.batch-member-cb').forEach(cb => { cb.checked = checked; });
+      const hintEl = document.getElementById('batchQuickHint');
+      if (hintEl) hintEl.textContent = checked ? `已勾選 ${batchCandidateList.length} 人` : '已全不選';
       renderBatchIndividualCards();
     }
 
